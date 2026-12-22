@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Einen Widerspruch im Dokument erkennen</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #142e40;
+      --muted: #456270;
+      --teal: #006d68;
+      --edge: #cedbdc;
+      --mint: #a4f0db;
+      font: 100%/1.53 "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: #edf3f3;
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, h3, p { margin: 0 }
+    [hidden] { display: none !important }
+    button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0 }
+    button:focus-visible { outline: 3px solid #ffc45c; outline-offset: 4px }
+    button:hover { text-decoration: underline; text-underline-offset: .2em }
+    .frame { width: min(1120px, 92%); margin: 0 auto; padding: clamp(20px, 4vw, 52px) 0 26px }
+    .mast, .folio, .steps, .controls, footer {
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+    }
+    .mast { margin-bottom: clamp(16px, 2.5vw, 32px) }
+    .eyebrow {
+      font-size: .75rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; color: var(--teal);
+    }
+    .mast .eyebrow { display: flex; gap: .55rem; align-items: center }
+    .mast .eyebrow::before { content: ""; width: 1.6rem; height: 3px; background: currentColor }
+    h1 { font-size: clamp(1.48rem, 3.2vw, 2.2rem); letter-spacing: -.035em; line-height: 1.15; margin-top: .55rem }
+    .notice { font-size: .9rem; color: var(--muted) }
+    main { display: grid; grid-template-columns: minmax(0, 1.58fr) minmax(310px, 1fr); gap: clamp(16px, 2.1vw, 28px); align-items: start }
+    .paper, aside { border-radius: 6px; box-shadow: 0 8px 26px #1a38400a, 0 1px 3px #1a384012 }
+    .paper { background: white; border: 1px solid #dae3e4; padding: clamp(20px, 3.9vw, 48px); position: relative; scroll-margin-top: 1rem }
+    .paper::before { position: absolute; content: ""; left: 0; top: 0; width: 4.5rem; height: 4px; background: var(--teal); border-top-left-radius: 6px }
+    .folio { padding-bottom: 1rem; border-bottom: 1px solid var(--edge); font-size: .83rem; color: var(--muted) }
+    .folio strong { color: var(--teal) }
+    .paper h2 { font: 500 clamp(1.8rem, 3.1vw, 2.55rem)/1.12 Georgia, serif; letter-spacing: -.03em; margin: 1.45rem 0 }
+    h3 { font-size: 1.02rem; line-height: 1.4; letter-spacing: -.01em; margin-bottom: .45rem }
+    .paper p { color: #284354; max-width: 62ch; line-height: 1.65 }
+    .list { margin-top: 1.6rem }
+    .list h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .65rem }
+    .seal { display: inline-flex; gap: .3rem; align-items: center; font-size: .76rem; font-weight: 650; color: var(--teal); background: #e4f6f1; padding: .14rem .55rem; border-radius: .25rem }
+    .seal::before { content: "✓" }
+    table { border-collapse: collapse; width: 100%; font-size: .96rem }
+    th { text-align: left; font-weight: 500 }
+    th, td { padding: .5rem 0; border-top: 1px solid #e4ebec }
+    td { text-align: right; white-space: nowrap; padding-left: .4rem; font-variant-numeric: tabular-nums }
+    tfoot :is(th,td) { border-top: 2px solid #aebfc2; font-weight: 700; padding-top: .75rem }
+    .amount { white-space: nowrap; font-variant-numeric: tabular-nums; border-radius: .12em }
+    [data-view="finding"] .amount { background: #ffecaf; color: #543801; box-shadow: 0 0 0 .14em #ffecaf; border-bottom: 2px solid #a16102 }
+    [data-view="revision"] .amount { background: #d3f4e9; color: #005950; box-shadow: 0 0 0 .14em #d3f4e9; border-bottom: 2px solid var(--teal) }
+    #annotation { border-top: 1px solid var(--edge); margin-top: 1.3rem; padding-top: .9rem; font-size: .9rem; font-weight: 650 }
+    aside { background: var(--ink); color: #fff; padding: clamp(22px, 2.7vw, 34px) }
+    .steps { gap: .4rem; margin-bottom: 1.5rem }
+    .steps i { height: 3px; flex: 1; background: #41616e; border-radius: 1px }
+    .steps .done { background: var(--mint) }
+    aside .eyebrow { color: var(--mint) }
+    aside h2 { font-size: clamp(1.32rem, 2vw, 1.65rem); line-height: 1.2; margin: .72rem 0; letter-spacing: -.025em }
+    aside h2:focus { outline: none }
+    aside p { color: #d7e5ea; font-size: .97rem; line-height: 1.57 }
+    aside p + p { margin-top: .8rem }
+    aside strong { color: #fff }
+    .choices { margin: 1.3rem 0 .65rem; display: grid; gap: .58rem }
+    .choices button, .primary { display: flex; gap: .6rem; align-items: center; width: 100%; text-align: left; padding: .75rem .85rem; border-radius: 5px; font-size: .95rem; font-weight: 600 }
+    .choices button { border: 1px solid #65818f }
+    .choices button:hover { background: #24495b; border-color: var(--mint); text-decoration: none }
+    .choices span { color: var(--mint); font: 600 .85rem/1.1 Consolas, monospace; margin-right: .25rem }
+    .primary { margin-top: 1.4rem; color: var(--ink); background: var(--mint); justify-content: space-between }
+    .primary::after { content: "→"; font-size: 1.15rem }
+    .controls { margin-top: 1.1rem; padding-top: .95rem; border-top: 1px solid #42616d }
+    .secondary { color: #d6eeef; font-size: .9rem; padding: .35rem 0; min-height: 2.7rem; text-decoration: underline; text-underline-offset: .25em }
+    .secondary:hover { color: var(--mint) }
+    .delta { margin: 1.2rem 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .7rem; font-variant-numeric: tabular-nums }
+    .delta del { color: #cedde3; text-decoration-thickness: 2px }
+    .delta ins { font-size: 1.3rem; text-decoration: none; font-weight: 700; color: var(--mint) }
+    footer { padding-top: 1.15rem; color: var(--muted); font-size: .85rem }
+    @media (max-width: 800px) {
+      .frame { width: min(94%, 630px); padding-top: 18px }
+      main { grid-template-columns: 1fr }
+      .paper h2 { margin: 1rem 0 }
+      .paper p { font-size: .96rem; line-height: 1.55 }
+      .list { margin-top: 1rem }
+      .folio { padding-bottom: .65rem; gap: .3rem .6rem }
+      .eyebrow { font-size: .7rem }
+      th, td { padding-block: .4rem }
+      .steps { margin-bottom: 1rem }
+      .controls { margin-top: .8rem; padding-top: .5rem }
+    }
+    @media (max-width: 380px) {
+      .paper, aside { padding: 16px }
+      table { font-size: .86rem }
+    }
+    @media print {
+      :root { background: white }
+      .frame { width: 100%; padding: 0 }
+      main { display: block }
+      .paper, aside { border: 1px solid #ccc; padding: 16px; box-shadow: none; break-inside: avoid }
+      aside { margin-top: 12px; background: white }
+      aside, aside p, aside strong, .delta ins, .delta del, aside .eyebrow { color: #111 }
+      .steps, .choices, .primary, .secondary, .controls { display: none }
+    }
+  </style>
+</head>
+<body data-view="original">
+  <div class="frame">
+    <header class="mast">
+      <div>
+        <p class="eyebrow">Interaktive Arbeitsprobe</p>
+        <h1>Einen Widerspruch im Dokument erkennen</h1>
+      </div>
+      <p class="notice">Erfundener Fall · Vorbereitete Ansichten · Keine Live-Prüfung</p>
+    </header>
+    <main>
+      <article class="paper" id="paper" aria-labelledby="report">
+        <header class="folio"><span>Projektbericht · Juni 2026</span><strong id="edition">Original</strong></header>
+        <h2 id="report">Neues Licht im Leseraum</h2>
+        <h3>Zusammenfassung</h3>
+        <p>Alle sechs Leseplätze sind jetzt beleuchtet. Die Montage ist abgeschlossen. Die Materialkosten für den gesamten Auftrag betragen <strong class="amount" id="summary">1.480,00 €</strong>.</p>
+        <section class="list" aria-labelledby="materials">
+          <h3 id="materials">Materialliste <span class="seal">Freigegeben</span></h3>
+          <table aria-labelledby="materials">
+            <tbody>
+              <tr><th scope="row">6 Leseleuchten</th><td>960,00 €</td></tr>
+              <tr><th scope="row">2 Lichtschienen</th><td>580,00 €</td></tr>
+              <tr><th scope="row">6 Montagesets</th><td>300,00 €</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">Materialkosten gesamt</th><td><span class="amount">1.840,00 €</span></td></tr>
+            </tfoot>
+          </table>
+        </section>
+        <p id="annotation" hidden></p>
+      </article>
+      <aside aria-label="Dokument prüfen">
+        <div class="steps" aria-hidden="true"><i class="done"></i><i></i><i></i></div>
+        <section id="original">
+          <p class="eyebrow">01 / 03 · Selbst prüfen</p>
+          <h2 tabindex="-1">Was würdest du ändern?</h2>
+          <p>Der Bericht soll heute verschickt werden. Die freigegebene Materialliste ist verbindlich. Wo braucht der Text noch eine Korrektur?</p>
+          <div class="choices">
+            <button type="button" data-choice="summary"><span>A</span> Die Zusammenfassung</button>
+            <button type="button" data-choice="list"><span>B</span> Die Materialliste</button>
+            <button type="button" data-choice="none"><span>C</span> Keine Änderung nötig</button>
+          </div>
+          <button type="button" class="secondary" data-view="finding">Fundstellen direkt anzeigen</button>
+        </section>
+        <section id="finding" hidden>
+          <p class="eyebrow">02 / 03 · Fundstellen</p>
+          <h2 tabindex="-1" id="feedback">Zwei Beträge für denselben Auftrag</h2>
+          <p>Die Zusammenfassung nennt <strong>1.480,00 €</strong>. In der freigegebenen Liste stehen <strong>1.840,00 €</strong>. Beide Beträge betreffen dieselben Materialien.</p>
+          <p>Die Einzelposten ergeben zusammen 1.840,00 €. In der Zusammenfassung fehlen also <strong>360,00 €</strong>.</p>
+          <button type="button" class="primary" data-view="revision">Korrektur ansehen</button>
+          <div class="controls"><button type="button" class="secondary" data-view="original">Zurück zum Original</button></div>
+        </section>
+        <section id="revision" hidden>
+          <p class="eyebrow">03 / 03 · Korrigierte Fassung</p>
+          <h2 tabindex="-1">Beide Angaben stimmen überein.</h2>
+          <p>Geändert wurde nur der Betrag in der Zusammenfassung.</p>
+          <div class="delta"><del>1.480,00 €</del><span aria-hidden="true">→</span><ins>1.840,00 €</ins></div>
+          <p>Die freigegebene Liste gibt hier den Ausschlag. Ohne eine verbindliche Quelle müsste man die richtige Summe zuerst klären.</p>
+          <button type="button" class="primary" data-view="original">Noch einmal prüfen</button>
+          <div class="controls"><button type="button" class="secondary" data-view="finding">Zurück zu den Fundstellen</button></div>
+        </section>
+        <noscript>Für die interaktiven Ansichten ist JavaScript erforderlich. Die Auflösung steht auch in der README.</noscript>
+      </aside>
+    </main>
+    <footer>
+      <span>Alle Hinweise sind vorgegeben. Die Demo verwendet keine KI.</span>
+      <span>Lokal im Browser · Keine Datenübertragung</span>
+    </footer>
+  </div>
+  <script>
+    "use strict";
+    const byId = id => document.getElementById(id);
+    const views = ["original", "finding", "revision"];
+    const editions = {
+      original: ["Original", "1.480,00 €", ""],
+      finding: ["Fundstellen", "1.480,00 €", "Abweichung um 360,00 € zwischen Zusammenfassung und Materialliste."],
+      revision: ["Korrigierte Fassung", "1.840,00 €", "Nur die Zusammenfassung wurde geändert. Die Materialliste blieb unverändert."]
+    };
+    const responses = {
+      summary: "Richtig, die Zusammenfassung weicht ab.",
+      list: "Die Materialliste stimmt bereits.",
+      none: "Die beiden Summen weichen ab."
+    };
+    const neutral = byId("feedback").textContent;
+    function showView(name, choice) {
+      const [edition, amount, note] = editions[name];
+      document.body.dataset.view = name;
+      byId("edition").textContent = edition;
+      byId("summary").textContent = amount;
+      byId("annotation").textContent = note;
+      byId("annotation").hidden = !note;
+      byId("feedback").textContent = responses[choice] || neutral;
+      views.forEach(id => { byId(id).hidden = id !== name; });
+      document.querySelectorAll(".steps i").forEach((bar, i) => {
+        bar.classList.toggle("done", i <= views.indexOf(name));
+      });
+      byId(name).querySelector("h2").focus({preventScroll: true});
+      if (window.matchMedia("(max-width: 800px)").matches) {
+        byId("paper").scrollIntoView({block: "start"});
+      }
+    }
+    document.querySelectorAll("button").forEach(button => {
+      button.addEventListener("click", () => {
+        showView(button.dataset.view || "finding", button.dataset.choice);
+      });
+    });
+  </script>
+</body>
+</html>

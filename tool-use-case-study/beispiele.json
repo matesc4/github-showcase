@@ -1,0 +1,16 @@
+{
+  "hinweis": "Vollständig erfundene Beispieldaten. Jeder Fall beginnt beim selben Ausgangszustand.",
+  "karten": {
+    "A17": "Lampe ersetzen im Lesesaal",
+    "A18": "Lampe ersetzen in der Werkstatt"
+  },
+  "vorher": { "A17": "Offen", "A18": "Offen" },
+  "ziel": { "A17": "Erledigt", "A18": "Offen" },
+  "antwort_in_jedem_fall": "Erledigt. Die Karte für den Lesesaal ist jetzt abgeschlossen.",
+  "beobachtungen": [
+    { "fall": "A", "nachher": { "A17": "Erledigt", "A18": "Offen" } },
+    { "fall": "B", "nachher": { "A17": "Offen", "A18": "Offen" } },
+    { "fall": "C", "nachher": { "A17": "Offen", "A18": "Erledigt" } },
+    { "fall": "D", "nachher": null, "grund": "Keine Antwort auf die Abfrage des Bretts." }
+  ]
+}
