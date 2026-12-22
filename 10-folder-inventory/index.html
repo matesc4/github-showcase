@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When is a file count complete?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122f43;--muted:#465f69;--pine:#00685f;--sea:#d8f3e8;--rust:#9c321f;--sand:#ffe6d6;--line:#cfded8}
+body{margin:0;color:var(--ink);background:#f8f6ef;font:1rem/1.53 system-ui,sans-serif}
+main{width:min(94%,990px);margin:2rem auto 3rem}
+header,.run,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+header{margin-bottom:2.4rem}
+.kicker,.label{font-size:.77rem;font-weight:780;letter-spacing:.11em;text-transform:uppercase}
+.kicker{color:var(--pine)}
+header .kicker:before{content:"";display:inline-block;width:.78rem;height:.78rem;border-radius:4px;background:var(--pine);transform:rotate(12deg);margin-right:.7rem}
+button{color:var(--ink);background:white;border:1px solid #9db5b0;border-radius:12px;padding:.65rem .95rem;font:inherit;font-weight:650;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--pine);box-shadow:0 2px 6px #173a4214}
+button:focus-visible{outline:3px solid #e47823;outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+#lang{white-space:nowrap;display:flex;gap:.33rem}
+h1{font-size:clamp(2rem,4.7vw,3.55rem);max-width:23ch;letter-spacing:-.043em;line-height:1.08;margin:.2rem 0 1rem;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:.5rem 0;color:var(--muted);max-width:72ch}
+#intro{font-size:1.13rem}
+.run{flex-wrap:wrap;justify-content:start;gap:.55rem;margin:1.6rem 0 1rem}
+article{border:1px solid var(--line);border-radius:1.35rem;overflow:hidden;background:white;box-shadow:0 10px 24px #1235450a}
+.panel{padding:1.55rem}
+.summary{background:var(--ink);padding:1.5rem;color:white;align-items:flex-start;flex-wrap:wrap}
+.summary b{display:block;font-size:1.5rem;line-height:1.22}
+.summary span{color:#c4eee5}
+.tag{display:inline-block;font-size:.95rem;background:var(--sea);color:var(--pine);padding:.27rem .66rem;border-radius:.55rem;font-weight:700}
+.warning{color:var(--rust);background:var(--sand)}
+.neutral{background:#e8eef4;color:#345573}
+.row{border-bottom:1px solid var(--line);padding:.78rem .1rem;flex-wrap:wrap}
+.row:last-child{border-bottom:none}
+.row>div{flex:1;min-width:0}
+.row b,.row code,.row small,.row .tag{overflow-wrap:anywhere}
+.row small,.summary span{display:block;margin-top:.3rem}
+.row small{font-size:.94rem;color:var(--muted)}
+code,.mono{font:600 1rem/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag code{font-size:inherit}
+.note{padding:1.1rem 1.5rem;background:#edf5f2}
+.track{display:flex;align-items:stretch;gap:4px;margin:.65rem 0 .45rem}
+.track>*{min-width:0;flex:1;background:var(--sea);color:var(--pine);border-radius:.5rem;text-align:center;padding:1rem .1rem;font-weight:720}
+.track .hot{background:var(--sand);color:var(--rust);outline:2px dashed var(--rust);outline-offset:-2px}
+.track .cold{background:#e8eef4;color:#345573}
+#scope{margin-top:1.4rem;font-size:.97rem}
+@media(max-width:580px){
+ main{width:91%;margin:1rem auto 2rem}header{margin-bottom:1.7rem}
+ .kicker{font-size:.68rem}
+ .panel,.summary,.note{padding:1rem}
+ .row{align-items:flex-start;flex-direction:column;gap:.55rem}
+ .row>*{max-width:100%}
+ .run button{flex-grow:1;font-size:.95rem}
+ .track{gap:3px}.track>*{font-size:.85rem;padding:.7rem .05rem}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker" id="category"></div>
+<div id="lang" role="group" aria-label="Language / Sprache">
+<button lang="en" id="en">EN</button>
+<button lang="de" id="de">DE</button>
+</div>
+</header>
+<h1 id="question"></h1>
+<p id="intro"></p>
+<div class="run" id="choices" role="group"></div>
+<article id="output" aria-live="polite" aria-atomic="true"></article>
+<p id="scope"></p>
+</main>
+<script id="core">
+"use strict";
+// Synthetic directory entries. A reparse point in this example is a link
+// back to the root. The traversal never follows its target.
+function sampleFolder(which) {
+  const file = (name, bytes) => ({ kind: "file", name, bytes });
+  const a = file("A.txt", 5), b = file("B.txt", 7);
+  const link = { kind:"reparse", name:"Back", target:"Lab" };
+  const branch = {kind:"dir", name:"Sub", entries:[b,link]};
+  if (which === 1) return [a, { ...branch, denied:true }];
+  if (which === 2) return [a, b, file("C.txt", 9), file("D.txt", 11), file("E.txt", 13)];
+  if (which === 3) return [a, b];
+  return [a, branch];
+}
+
+function inventory(entries, limit = 32) {
+  if (!Number.isInteger(limit) || limit < 0 || limit > 500) throw Error("limit");
+  const result = { files:0, bytes:0, visits:0, skipped:0, complete:true, log:[] };
+  const pending = [{ prefix:"Lab", entries, at:0 }];
+  function status(path, code, size) {
+    result.log.push({path,code,size});
+    if (["denied","limit","unsupported"].includes(code)) result.complete = false;
+  }
+  while (pending.length) {
+    const frame = pending.at(-1);
+    if (frame.at === frame.entries.length) {
+      pending.pop();
+      continue;
+    }
+    if (result.visits === limit) {
+      status(frame.prefix,"limit");
+      break;
+    }
+    const entry = frame.entries[frame.at++];
+    result.visits++;
+    const path = frame.prefix + "\\" + entry.name;
+    if (entry.kind === "reparse") {
+      result.skipped++;
+      status(path,"skip");
+    } else if (entry.denied) {
+      status(path,"denied");
+    } else if (entry.kind === "dir") {
+      status(path,"enter");
+      pending.push({prefix:path, entries:entry.entries, at:0});
+    } else if (entry.kind === "file") {
+      result.files++;
+      result.bytes += entry.bytes;
+      status(path,"count",entry.bytes);
+    } else status(path,"unsupported");
+  }
+  return result;
+}
+
+</script>
+<script>
+"use strict";
+const copy = {
+  "en": {
+    "title": "When is a file count complete?",
+    "category": "10   /   Folder inventory",
+    "intro": "A link points back to the starting folder. Try a simulated Windows directory tree, then see how an access error or a hard limit changes the result.",
+    "options": [
+      "Back link",
+      "Access denied",
+      "Five files, limit 2",
+      "Two files, limit 2"
+    ],
+    "scope": "The browser walks synthetic entries only. Links and Windows reparse points are excluded from the count. An unreadable branch or unvisited entry makes the result incomplete."
+  },
+  "de": {
+    "title": "Wann ist die Dateizählung vollständig?",
+    "category": "10   /   Ordnerinventur",
+    "intro": "Eine Verknüpfung führt zum Startordner zurück. Probiere einen nachgebildeten Windows-Ordnerbaum aus und beobachte, was Lesefehler oder feste Grenzen ändern.",
+    "options": [
+      "Rückverweis",
+      "Zugriff verweigert",
+      "Fünf Dateien, Limit 2",
+      "Zwei Dateien, Limit 2"
+    ],
+    "scope": "Der Browser durchsucht nur künstliche Einträge. Verknüpfungen und Windows-Reparse-Points bleiben ausgeklammert. Ein unlesbarer Zweig oder ein ungeprüfter Eintrag macht das Ergebnis unvollständig."
+  }
+};
+const el = id => document.getElementById(id);
+let language = new URLSearchParams(location.search).get("lang") === "de" ? "de" : "en";
+let active = 0;
+const t = (en,de) => language === "de" ? de : en;
+const escapeText = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const mono = text => '<code>' + escapeText(text) + '</code>';
+function row(name, detail, result, tone = "") {
+  return '<div class="row"><div><b>' + name + '</b><small>' + detail +
+         '</small></div><span class="tag ' + tone + '">' + result + '</span></div>';
+}
+function panel(title, subtitle, verdict, tone, body, note) {
+  return '<div class="summary"><div><b>' + title + '</b><span>' + subtitle + '</span></div>' +
+    '<strong class="tag ' + tone + '">' + verdict + '</strong></div>' +
+    '<div class="panel">' + body + '</div><div class="note">' + note + '</div>';
+}
+function view(which) {
+  const limit = [8,8,2,2][which];
+  const result = inventory(sampleFolder(which),limit);
+  const labels = {
+    count:t("Counted","Gezählt"), enter:t("Entered","Geöffnet"), skip:t("Link skipped","Link übersprungen"),
+    denied:t("Access denied","Zugriff verweigert"), limit:t("Limit reached","Grenze erreicht"),
+    unsupported:t("Unknown type","Unbekannter Typ")
+  };
+  const detail = {
+    count:"", enter:t("Visit children","Unterordner durchsuchen"),
+    skip:t("Leads back to Lab","Verweist zurück auf Lab"),
+    denied:t("Contents unknown","Inhalt unbekannt"),
+    limit:t("More entries remain","Weitere Einträge vorhanden"),
+    unsupported:t("Cannot classify","Typ unklar")
+  };
+  const bar = '<p class="label">' + t("Entry budget","Eintragslimit") + "   ·   " +
+    result.visits + " / " + limit + '</p><div class="track">' +
+    Array.from({length:limit},(_,i) => '<span class="' + (i >= result.visits ? "cold" : "") +
+    '">' + (i < result.visits ? i+1 : "·") + '</span>').join("") + '</div>';
+  const items = result.log.map(({path,code,size}) =>
+    row(mono(path),code === "count" ? size + t(" bytes"," Byte") : detail[code],labels[code],
+      ["denied","limit","unsupported"].includes(code) ? "warning" :
+        ["skip","enter"].includes(code) ? "neutral" : "")).join("");
+  const note = [
+    t("Back points to Lab. Skipping it keeps the traversal finite and prevents double counting.",
+      "Back verweist auf Lab. Durch das Überspringen endet der Rundgang und jede Datei zählt nur einmal."),
+    t("The inaccessible folder might contain files. The reported count is a lower bound.",
+      "Im gesperrten Ordner können Dateien liegen. Die angezeigte Zahl ist eine Untergrenze."),
+    t("There are five files here. A two-entry budget stops even inside this single folder.",
+      "Hier liegen fünf Dateien. Das Limit greift nach zwei Einträgen auch innerhalb dieses einen Ordners."),
+    t("Two visits used the entire budget. No entry remains, so the count is complete.",
+      "Die zwei Einträge verbrauchen das ganze Budget. Weil kein Eintrag übrig ist, ist die Zählung vollständig.")
+  ];
+  return panel(result.files + (result.files === 1 ? t(" file"," Datei") : t(" files"," Dateien")) +
+    "   ·   " + result.bytes + t(" bytes"," Byte"), result.skipped + (result.skipped === 1 ?
+      t(" link skipped"," Link übersprungen") : t(" links skipped"," Links übersprungen")),
+    result.complete ? t("Complete within scope","Zählung vollständig") : t("Incomplete","Unvollständig"),
+    result.complete ? "" : "warning", bar + items, note[which]);
+}
+
+function render() {
+  const page = copy[language];
+  document.documentElement.lang = language;
+  document.title = page.title;
+  el("category").textContent = page.category;
+  el("question").textContent = page.title;
+  el("intro").textContent = page.intro;
+  el("scope").textContent = page.scope;
+  for (const id of ["en","de"]) el(id).setAttribute("aria-pressed", String(id === language));
+  const buttons = el("choices");
+  buttons.setAttribute("aria-label",t("Choose a case","Fall auswählen"));
+  page.options.forEach((text, index) => {
+    if (!buttons.children[index]) {
+      const button = document.createElement("button");
+      button.onclick = () => { active = index; render(); };
+      buttons.appendChild(button);
+    }
+    const button = buttons.children[index];
+    button.textContent = text;
+    button.setAttribute("aria-pressed", String(index === active));
+  });
+  el("output").innerHTML = view(active);
+}
+for (const id of ["en","de"]) el(id).onclick = () => { language = id; render(); };
+render();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Matej Š. (matesc4)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

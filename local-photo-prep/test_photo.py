@@ -1,5 +1,6 @@
 """Funktionsprüfungen mit synthetischen Testbildern."""
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -110,6 +111,50 @@ class PhotoTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             photo.prepare(self.target, self.target, edge=30)
         self.assertEqual(before, self.target.read_bytes())
+
+
+    def cli(self, *args):
+        return subprocess.run(
+            [sys.executable, "-B", str(HERE / "photo.py"), *map(str, args)],
+            capture_output=True, text=True, encoding="utf-8",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        )
+
+    def test_examples_are_equivalent_in_both_languages(self):
+        sample = HERE / "examples/eingabe.png"
+        before = sample.read_bytes()
+        other = self.target.with_name("de.jpg")
+        en = self.cli("--lang", "en", sample, self.target, "--edge", 720,
+                      "--cover", 573, 375, 234, 52)
+        de = self.cli(sample, other, "--kante", 720, "--abdecken", 573, 375, 234, 52)
+        self.assertEqual((en.returncode, de.returncode), (0, 0))
+        self.assertIn("JPEG saved", en.stdout)
+        self.assertIn("JPEG gespeichert", de.stdout)
+        self.assertEqual(self.target.read_bytes(), other.read_bytes())
+        self.assertEqual(sample.read_bytes(), before)
+
+    def test_localized_help(self):
+        for lang, words in (("en", ("INPUT", "WIDTH", "Longest edge")),
+                            ("de", ("EINGABE", "BREITE", "Längste Seite"))):
+            run = self.cli("--help", "--lang", lang)
+            self.assertEqual(run.returncode, 0)
+            for word in words:
+                self.assertIn(word, run.stdout)
+
+    def test_localized_invalid_cover(self):
+        for lang, word in (("de", "Rechteck"), ("en", "rectangle")):
+            run = self.cli(self.source, self.target, "--lang", lang,
+                           "--cover", 99, 0, 3, 10)
+            self.assertEqual(run.returncode, 2)
+            self.assertIn(word, run.stderr)
+            self.assertFalse(self.target.exists())
+
+    def test_english_overwrite_guard(self):
+        self.target.write_bytes(b"keep")
+        run = self.cli(self.source, self.target, "--lang=en")
+        self.assertEqual(run.returncode, 2)
+        self.assertIn("already exists", run.stderr)
+        self.assertEqual(self.target.read_bytes(), b"keep")
 
 
 if __name__ == "__main__":

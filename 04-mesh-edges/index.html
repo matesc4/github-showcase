@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What can six edges tell us?</title>
+<style>
+:root{font:17px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;color:#142d46;background:#f8f7f1;--teal:#086c62;--ink:#142d46;--muted:#4b6170;--line:#d6e0df;--mint:#d6f5e8;--warn:#923833}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1100px,94%);padding:0 12px 40px}
+header,.brand,nav,.bar,.chips{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid var(--line);justify-content:space-between}
+.brand{font-weight:760;letter-spacing:-.03em}
+nav{background:white;border:1px solid var(--line);border-radius:24px;gap:0;padding:4px}
+nav a{font-size:.88rem;text-decoration:none;padding:8px 14px;border-radius:20px;font-weight:720;color:var(--ink)}
+nav a[aria-current]{background:var(--ink);color:white}
+main{padding-top:clamp(24px,5vw,56px)}
+.label{font-size:.82rem;text-transform:uppercase;letter-spacing:.11em;font-weight:750;color:var(--teal);margin:0 0 10px}
+h1,h2,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(1.95rem,5vw,3.8rem);letter-spacing:-.05em;line-height:1.12;max-width:23em;text-wrap:balance}
+h2{font-size:1.18rem;line-height:1.3;letter-spacing:-.02em}
+#intro{max-width:70ch;color:var(--muted);font-size:1.09rem;margin:16px 0 30px}
+#demo,.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.card{background:#fff;border:1px solid var(--line);padding:clamp(14px,2.4vw,27px);border-radius:21px}
+.dark{color:white;background:var(--ink);border-color:var(--ink)}
+.dark .label,.dark .muted{color:#a7e6d9}
+button,input{font:inherit;color:inherit}
+button{color:var(--ink);background:white;border:1px solid #9aafba;padding:10px 15px;min-height:44px;border-radius:12px;font-weight:660;cursor:pointer;line-height:1.3;transition:box-shadow .16s}
+button:hover:enabled{box-shadow:0 0 0 3px #8bd1c5}
+button:disabled{opacity:.55;cursor:default}
+.primary,button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1368e6;outline-offset:3px}
+.bar{justify-content:space-between}
+.muted,footer{color:var(--muted);font-size:.94rem}
+footer{padding:20px 2px 6px;max-width:80ch}
+.tag{font-size:.88rem;font-weight:680;display:inline-block;border-radius:9px;padding:6px 11px;background:#edf2f5;color:var(--ink);overflow-wrap:anywhere}
+.good{color:#00634f;background:var(--mint)}
+.bad{color:var(--warn);background:#ffdfd9}
+.big{font-size:clamp(1.5rem,4vw,2.4rem);font-weight:730;letter-spacing:-.04em}
+.stepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stepper button{display:flex;flex-direction:column;text-align:left;gap:5px;font-size:.95rem;padding:13px 10px}
+.stepper small{opacity:.86;font-variant-numeric:tabular-nums}
+.stepper [aria-pressed=true] small{opacity:1}
+.swatch{height:110px;border-radius:14px;color:white;font-weight:720;font-size:1.5rem;display:grid;place-items:center}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:15px}
+input[type=text],input[type=search]{width:100%;border:1px solid #79919c;background:white;color:var(--ink);padding:13px 14px;border-radius:10px}
+.bands{display:grid;gap:12px}
+.band{position:relative;background:#405675;border-radius:7px;height:20px}
+.band span{position:absolute;background:#62dcc0;top:0;bottom:0;border-radius:7px}
+.band i{position:absolute;top:-5px;height:30px;width:3px;background:white}
+svg{max-width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td{text-align:left;padding:10px 4px;overflow-wrap:anywhere}
+tr+tr,tbody tr{border-top:1px solid var(--line)}
+mark{color:#08634f;background:#d6f5e8;padding:1px 3px}
+@media(max-width:710px){.pair{grid-template-columns:minmax(0,1fr)}header{padding:16px 0}.brand{gap:7px}.brand svg{width:28px}.stepper{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){body{padding:0 3px 25px}.chips{gap:8px}button{padding:10px}.brand{font-size:.95rem}nav a{padding:7px 10px}table{font-size:.83rem}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 42 36" width="38" height="32"><path d="M2 32V4h10v28zm14 0V12h10v20z" fill="#087568"/><path d="M30 32V0h10v32z" fill="#172c48"/></svg><span id="brand"></span></div>
+<nav id="languages"><a href="?lang=en" lang="en" hreflang="en" aria-label="English">EN</a><a href="?lang=de" lang="de" hreflang="de" aria-label="Deutsch">DE</a></nav></header>
+<main>
+<p class="label" id="series"></p>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<div id="demo"></div>
+<footer><span id="limit"></span></footer>
+</main>
+<script id="core">
+'use strict';
+const points = {A:[0,1.4,.08],B:[-1.6,-.65,.18],C:[1.32,-1,1.2],D:[.26,.04,-1.2]};
+const rear = ['ADB','BDC','CDA'];
+const fronts = {closed:['ABC'],open:[],extra:['ABC','ABC'],reversed:['ACB']};
+function inspect(faces) {
+  const edges = new Map();
+  for (const face of faces) {
+    if (typeof face!=='string' || !/^[A-D]{3}$/.test(face) || new Set(face).size!==3)
+      throw new TypeError();
+    for (let i=0;i<3;i++) {
+      const u=face[i], v=face[(i+1)%3];
+      const key=u<v?u+v:v+u;
+      if (!edges.has(key)) edges.set(key,[]);
+      edges.get(key).push(u+v);
+    }
+  }
+  return [...edges].sort(([a],[b])=>a<b?-1:1).map(([key,dirs])=>({
+    key,dirs,state:dirs.length===1?'open':dirs.length>2?'extra':dirs[0]===dirs[1]?'reversed':'ok'
+  }));
+}
+function project(key) {
+  const [x,y]=points[key];
+  return [270+120*x,207-116*y];
+}
+</script>
+<script id="ui">
+'use strict';
+const byId = id => document.getElementById(id);
+const lang = new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+const t = (en, de) => lang === 'de' ? de : en;
+document.documentElement.lang = lang;
+byId('languages').setAttribute('aria-label', t('Language','Sprache'));
+document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
+byId('brand').textContent = t('Working examples','Arbeitsproben');
+byId('series').textContent = '04  /  ' + t("3D geometry", "3D-Geometrie");
+byId('title').textContent = document.title = t("What can six edges tell us?", "Was verraten sechs Kanten?");
+byId('intro').textContent = t("A tetrahedron may look solid even when a triangle is missing, duplicated or reversed. Inspect each edge from the point of view of its neighboring faces.", "Ein Tetraeder kann geschlossen wirken, obwohl ein Dreieck fehlt, doppelt vorkommt oder verkehrt herum liegt. Prüfe jede Kante aus Sicht ihrer Nachbarflächen.");
+byId('limit').textContent = t("This local check uses shared vertex IDs in a triangle mesh. It cannot certify printability, detect intersections or tell whether all faces point inward together. The projection is fixed.", "Geprüft werden gemeinsame Punktkennungen im Dreiecksnetz. Der Test erkennt weder Überschneidungen noch eine insgesamt nach innen gerichtete Oberfläche. Er garantiert keine Druckbarkeit. Die Projektion ist fest.");
+const demo = byId('demo');
+function control(action, text, selected, extra='') {
+  const state = selected == null ? '' : ' aria-pressed="' + selected + '"';
+  return `<button type="button" data-action="${action}"${state} ${extra}>${text}</button>`;
+}
+function handleClick(callback) {
+  demo.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button || button.disabled) return;
+    const action = button.dataset.action;
+    callback(action);
+    // Keep keyboard focus on the same control after updating the view.
+    if (event.detail === 0) demo.querySelector('[data-action="' + action + '"]')?.focus();
+  });
+}
+const names = {closed:t('Closed','Geschlossen'),open:t('Missing face','Fläche fehlt'),
+  extra:t('Duplicate face','Doppelte Fläche'),reversed:t('Reversed face','Umgedrehte Fläche')};
+const states = {ok:t('Consistent','Korrekt'),open:t('Open','Offen'),extra:t('Triple','Dreifach'),
+  reversed:t('Same direction','Gleiche Richtung')};
+const explain = {
+  closed:t('Each edge appears once in each direction.','Jede Kante kommt einmal in jeder Richtung vor.'),
+  open:t('Removing ABC leaves three edges with one face each.','Ohne ABC gehört jede der drei Randkanten zu nur einer Fläche.'),
+  extra:t('Two identical front faces cover the same area. Each boundary edge now has three entries.','Zwei identische Vorderflächen überlagern sich. Jede Randkante ist nun dreifach belegt.'),
+  reversed:t('ACB reverses the winding of the front face. On three edges both faces now travel in the same direction.','ACB kehrt die Orientierung der Vorderfläche um. Drei Kanten laufen auf beiden Flächen in derselben Richtung.')
+};
+const colors = {ok:'#056c60',open:'#b43b43',extra:'#8b357c',reversed:'#995800'};
+let mode='open';
+function graphic(edges, description) {
+  const face = (name,fill) => `<polygon points="${[...name].map(k=>project(k).join(',')).join(' ')}" fill="${fill}"/>`;
+  const polygons = mode==='open' ? rear.map((name,i)=>face(name,['#d5e4e9','#acccd1','#e6eeed'][i])).join('') : face(fronts[mode][0],'#d6f5e8');
+  const lines = edges.map(({key,state})=>{
+    const [x,y]=project(key[0]),[u,v]=project(key[1]);
+    const hidden=mode!=='open' && key.includes('D');
+    return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${colors[state]}"
+      stroke-width="${state==='ok'?5:10}" ${hidden?'stroke-dasharray="9 10"':''}/>`;
+  }).join('');
+  const vertices = Object.keys(points).map(k=>{
+    const [x,y]=project(k);
+    const [dx,dy]={A:[-10,-18],B:[-34,18],C:[15,20],D:[14,-14]}[k];
+    return `<circle cx="${x}" cy="${y}" r="8" fill="#142d46"/>
+      <text x="${x+dx}" y="${y+dy}" font-weight="700" font-size="26" fill="#142d46">${k}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 510 365" role="img" aria-label="${description}">${polygons}${lines}${vertices}</svg>`;
+}
+function render() {
+  const faces=[...fronts[mode],...rear];
+  const edges=inspect(faces);
+  const count=edges.filter(edge=>edge.state!=='ok').length;
+  const summary=t('Flagged edges','Auffällige Kanten')+' · '+count+' / '+edges.length;
+  const rows=edges.map(({key,dirs,state})=>
+    `<tr><th scope="row">${key}</th><td>${dirs.map(d=>d[0]+'→'+d[1]).join(' · ')}</td>
+      <td style="font-weight:700;color:${colors[state]}">${states[state]}</td></tr>`).join('');
+  demo.innerHTML=`<div class="chips">${Object.keys(names).map(k=>control(k,names[k],k===mode)).join('')}</div>
+    <div class="pair" aria-live="polite">
+      <section class="card">
+        <h2>${names[mode]}</h2>${graphic(edges,names[mode]+'. '+explain[mode])}
+        <p>${explain[mode]}</p>
+      </section>
+      <section class="card stack"><h2>${summary}</h2>
+        <table><thead><tr><th scope="col">${t('Edge','Kante')}</th><th scope="col">${t('Directions','Richtungen')}</th>
+          <th scope="col">${t('Result','Befund')}</th></tr></thead><tbody>${rows}</tbody></table>
+        <p class="muted">${t('Faces','Flächen')} · ${faces.join(' / ')}</p>
+      </section>
+    </div>
+    <p class="card dark">${t('A→B and B→A form a consistent pair. Dashed edges lie behind the front face.','A→B und B→A bilden ein korrektes Paar. Gestrichelte Kanten liegen hinter der Vorderfläche.')}</p>`;
+}
+handleClick(action=>{ mode=action; render(); });
+render();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Matej Š. (matesc4)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

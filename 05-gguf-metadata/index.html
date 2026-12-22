@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you read all three fields?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122f43;--muted:#465f69;--pine:#00685f;--sea:#d8f3e8;--rust:#9c321f;--sand:#ffe6d6;--line:#cfded8}
+body{margin:0;color:var(--ink);background:#f8f6ef;font:1rem/1.53 system-ui,sans-serif}
+main{width:min(94%,990px);margin:2rem auto 3rem}
+header,.run,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+header{margin-bottom:2.4rem}
+.kicker,.label{font-size:.77rem;font-weight:780;letter-spacing:.11em;text-transform:uppercase}
+.kicker{color:var(--pine)}
+header .kicker:before{content:"";display:inline-block;width:.78rem;height:.78rem;border-radius:4px;background:var(--pine);transform:rotate(12deg);margin-right:.7rem}
+button{color:var(--ink);background:white;border:1px solid #9db5b0;border-radius:12px;padding:.65rem .95rem;font:inherit;font-weight:650;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--pine);box-shadow:0 2px 6px #173a4214}
+button:focus-visible{outline:3px solid #e47823;outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+#lang{white-space:nowrap;display:flex;gap:.33rem}
+h1{font-size:clamp(2rem,4.7vw,3.55rem);max-width:23ch;letter-spacing:-.043em;line-height:1.08;margin:.2rem 0 1rem;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:.5rem 0;color:var(--muted);max-width:72ch}
+#intro{font-size:1.13rem}
+.run{flex-wrap:wrap;justify-content:start;gap:.55rem;margin:1.6rem 0 1rem}
+article{border:1px solid var(--line);border-radius:1.35rem;overflow:hidden;background:white;box-shadow:0 10px 24px #1235450a}
+.panel{padding:1.55rem}
+.summary{background:var(--ink);padding:1.5rem;color:white;align-items:flex-start;flex-wrap:wrap}
+.summary b{display:block;font-size:1.5rem;line-height:1.22}
+.summary span{color:#c4eee5}
+.tag{display:inline-block;font-size:.95rem;background:var(--sea);color:var(--pine);padding:.27rem .66rem;border-radius:.55rem;font-weight:700}
+.warning{color:var(--rust);background:var(--sand)}
+.neutral{background:#e8eef4;color:#345573}
+.row{border-bottom:1px solid var(--line);padding:.78rem .1rem;flex-wrap:wrap}
+.row:last-child{border-bottom:none}
+.row>div{flex:1;min-width:0}
+.row b,.row code,.row small,.row .tag{overflow-wrap:anywhere}
+.row small,.summary span{display:block;margin-top:.3rem}
+.row small{font-size:.94rem;color:var(--muted)}
+code,.mono{font:600 1rem/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag code{font-size:inherit}
+.note{padding:1.1rem 1.5rem;background:#edf5f2}
+.track{display:flex;align-items:stretch;gap:4px;margin:.65rem 0 .45rem}
+.track>*{min-width:0;flex:1;background:var(--sea);color:var(--pine);border-radius:.5rem;text-align:center;padding:1rem .1rem;font-weight:720}
+.track .hot{background:var(--sand);color:var(--rust);outline:2px dashed var(--rust);outline-offset:-2px}
+.track .cold{background:#e8eef4;color:#345573}
+#scope{margin-top:1.4rem;font-size:.97rem}
+@media(max-width:580px){
+ main{width:91%;margin:1rem auto 2rem}header{margin-bottom:1.7rem}
+ .kicker{font-size:.68rem}
+ .panel,.summary,.note{padding:1rem}
+ .row{align-items:flex-start;flex-direction:column;gap:.55rem}
+ .row>*{max-width:100%}
+ .run button{flex-grow:1;font-size:.95rem}
+ .track{gap:3px}.track>*{font-size:.85rem;padding:.7rem .05rem}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker" id="category"></div>
+<div id="lang" role="group" aria-label="Language / Sprache">
+<button lang="en" id="en">EN</button>
+<button lang="de" id="de">DE</button>
+</div>
+</header>
+<h1 id="question"></h1>
+<p id="intro"></p>
+<div class="run" id="choices" role="group"></div>
+<article id="output" aria-live="polite" aria-atomic="true"></article>
+<p id="scope"></p>
+</main>
+<script id="core">
+"use strict";
+function fixtureGGUF() {
+  const bytes = [71, 71, 85, 70]; // GGUF
+  function uint(value, width) {
+    for (let n = 0; n < width; n++) {
+      bytes.push(value % 256);
+      value = Math.floor(value / 256);
+    }
+  }
+  function text(value) {
+    const encoded = new TextEncoder().encode(value);
+    uint(encoded.length, 8);
+    bytes.push(...encoded);
+  }
+  uint(3, 4);
+  uint(0, 8);
+  uint(3, 8);
+  for (const [key, value] of [
+    ["general.name", "Cedar"],
+    ["general.description", "Demo"],
+    ["general.author", "Orbit"]
+  ]) {
+    text(key);
+    uint(8, 4); // GGUF string
+    text(value);
+  }
+  return Uint8Array.from(bytes);
+}
+
+function inspectGGUF(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength > 4096) throw Error("size");
+  const source = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+  const result = { fields: [] };
+  let at = 0;
+  function take(n) {
+    if (n > bytes.length - at) {
+      throw Object.assign(Error("short"), { needed: n, left: bytes.length - at });
+    }
+    at += n;
+    return at - n;
+  }
+  const u32 = () => source.getUint32(take(4), true);
+  function bounded64(max) {
+    const count = source.getBigUint64(take(8), true);
+    if (count > BigInt(max)) throw Error("limit");
+    return Number(count);
+  }
+  function text(max) {
+    const n = bounded64(max);
+    const start = take(n);
+    return decoder.decode(bytes.subarray(start, at));
+  }
+  try {
+    if (u32() !== 0x46554747) throw Error("magic");
+    result.version = u32();
+    if (result.version !== 3) throw Error("version");
+    result.tensors = bounded64(0);
+    result.count = bounded64(8);
+    const keys = new Set();
+    for (let i = 0; i < result.count; i++) {
+      const key = text(64);
+      if (!/^[a-zA-Z0-9._]+$/.test(key) || keys.has(key)) throw Error("key");
+      keys.add(key);
+      if (u32() !== 8) throw Error("type");
+      result.fields.push({ key, value: text(128) });
+    }
+    if (at !== bytes.length) throw Error("extra");
+    return result;
+  } catch (error) {
+    throw Object.assign(error, { partial: result, offset: at });
+  }
+}
+
+</script>
+<script>
+"use strict";
+const copy = {
+  "en": {
+    "title": "Can you read all three fields?",
+    "category": "05   /   GGUF metadata",
+    "intro": "One byte can decide whether a field is complete. Compare three versions of the same tiny binary header, without loading a model.",
+    "options": [
+      "Remove one byte",
+      "Restore the byte",
+      "Inflate the length"
+    ],
+    "scope": "This reader handles a small subset of little-endian GGUF v3 with zero tensors. Reading a header says nothing about whether a model runs."
+  },
+  "de": {
+    "title": "Sind alle drei Felder lesbar?",
+    "category": "05   /   GGUF-Metadaten",
+    "intro": "Ein Byte entscheidet, ob ein Feld vollständig ist. Vergleiche drei Varianten desselben kleinen Dateikopfs, ohne ein Modell zu laden.",
+    "options": [
+      "Ein Byte entfernen",
+      "Byte ergänzen",
+      "Länge erhöhen"
+    ],
+    "scope": "Der Leser unterstützt einen kleinen Ausschnitt von GGUF v3 in Little-Endian-Reihenfolge mit null Tensoren. Ein lesbarer Kopf sagt nichts über die Lauffähigkeit eines Modells aus."
+  }
+};
+const el = id => document.getElementById(id);
+let language = new URLSearchParams(location.search).get("lang") === "de" ? "de" : "en";
+let active = 0;
+const t = (en,de) => language === "de" ? de : en;
+const escapeText = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const mono = text => '<code>' + escapeText(text) + '</code>';
+function row(name, detail, result, tone = "") {
+  return '<div class="row"><div><b>' + name + '</b><small>' + detail +
+         '</small></div><span class="tag ' + tone + '">' + result + '</span></div>';
+}
+function panel(title, subtitle, verdict, tone, body, note) {
+  return '<div class="summary"><div><b>' + title + '</b><span>' + subtitle + '</span></div>' +
+    '<strong class="tag ' + tone + '">' + verdict + '</strong></div>' +
+    '<div class="panel">' + body + '</div><div class="note">' + note + '</div>';
+}
+function view(which) {
+  const original = fixtureGGUF();
+  const bytes = which === 0 ? original.slice(0, -1) : original.slice();
+  // Last byte of the final u64 length makes the request exceed the reader's limit.
+  if (which === 2) bytes[bytes.length - 6] = 1;
+  let info, failure;
+  try { info = inspectGGUF(bytes); }
+  catch (error) { info = error.partial; failure = error; }
+  const good = !failure;
+  const subtitle = "GGUF v" + info.version + "   ·   " + info.tensors +
+    t(" tensors"," Tensoren") + "   ·   " + bytes.length + " Byte" + t("s","");
+  const body = info.fields.map(({key, value}) =>
+    row(mono(key), mono(value), t("Read","Gelesen"))).join("");
+  const tail = Array.from(bytes.slice(original.length - 5), x => x.toString(16).padStart(2,"0"));
+  if (which === 0) tail.push("—");
+  const last = good ? "" : row(mono("general.author"),
+    which === 0 ? t("Declared 5 bytes, only 4 remain.","5 Byte angegeben, nur 4 vorhanden.") :
+    t("Value length exceeds 128 bytes.","Die Länge des Werts übersteigt 128 Byte."),
+    which === 0 ? t("Truncated","Abgeschnitten") : t("Limit reached","Grenze erreicht"), "warning");
+  const data = '<p class="label">' + t("Last value in hex","Letzter Wert als Hexzahlen") + '</p>' +
+    '<div class="track">' + tail.map(hex =>
+      '<span class="' + (hex === "—" ? "hot" : which === 2 ? "cold" : "") + '">' + hex + '</span>').join("") + '</div>';
+  const notes = [
+    t("The missing 74 is the letter t in Orbit. The reader stops before decoding an incomplete value.",
+      "74 steht für das fehlende t in Orbit. Der Leser stoppt, bevor er den unvollständigen Wert decodiert."),
+    t("All text fields are readable. The sample contains no model weights.",
+      "Alle Textfelder sind lesbar. Das Beispiel enthält keine Modellgewichte."),
+    t("The bytes are still there. A changed length alone is enough for the reader to reject the value.",
+      "Die Bytes sind noch da. Schon die veränderte Längenangabe genügt, damit der Leser den Wert ablehnt.")
+  ];
+  return panel(info.fields.length + t(" of "," von ") + info.count + t(" fields read"," Feldern gelesen"),
+    subtitle, good ? t("Readable","Lesbar") : t("Read stopped","Lesen gestoppt"),
+    good ? "" : "warning", data + body + last, notes[which]);
+}
+
+function render() {
+  const page = copy[language];
+  document.documentElement.lang = language;
+  document.title = page.title;
+  el("category").textContent = page.category;
+  el("question").textContent = page.title;
+  el("intro").textContent = page.intro;
+  el("scope").textContent = page.scope;
+  for (const id of ["en","de"]) el(id).setAttribute("aria-pressed", String(id === language));
+  const buttons = el("choices");
+  buttons.setAttribute("aria-label",t("Choose a case","Fall auswählen"));
+  page.options.forEach((text, index) => {
+    if (!buttons.children[index]) {
+      const button = document.createElement("button");
+      button.onclick = () => { active = index; render(); };
+      buttons.appendChild(button);
+    }
+    const button = buttons.children[index];
+    button.textContent = text;
+    button.setAttribute("aria-pressed", String(index === active));
+  });
+  el("output").innerHTML = view(active);
+}
+for (const id of ["en","de"]) el(id).onclick = () => { language = id; render(); };
+render();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Matej Š. (matesc4)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

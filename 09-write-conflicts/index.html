@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can two edits survive one save?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122f43;--muted:#465f69;--pine:#00685f;--sea:#d8f3e8;--rust:#9c321f;--sand:#ffe6d6;--line:#cfded8}
+body{margin:0;color:var(--ink);background:#f8f6ef;font:1rem/1.53 system-ui,sans-serif}
+main{width:min(94%,990px);margin:2rem auto 3rem}
+header,.run,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+header{margin-bottom:2.4rem}
+.kicker,.label{font-size:.77rem;font-weight:780;letter-spacing:.11em;text-transform:uppercase}
+.kicker{color:var(--pine)}
+header .kicker:before{content:"";display:inline-block;width:.78rem;height:.78rem;border-radius:4px;background:var(--pine);transform:rotate(12deg);margin-right:.7rem}
+button{color:var(--ink);background:white;border:1px solid #9db5b0;border-radius:12px;padding:.65rem .95rem;font:inherit;font-weight:650;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--pine);box-shadow:0 2px 6px #173a4214}
+button:focus-visible{outline:3px solid #e47823;outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+#lang{white-space:nowrap;display:flex;gap:.33rem}
+h1{font-size:clamp(2rem,4.7vw,3.55rem);max-width:23ch;letter-spacing:-.043em;line-height:1.08;margin:.2rem 0 1rem;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:.5rem 0;color:var(--muted);max-width:72ch}
+#intro{font-size:1.13rem}
+.run{flex-wrap:wrap;justify-content:start;gap:.55rem;margin:1.6rem 0 1rem}
+article{border:1px solid var(--line);border-radius:1.35rem;overflow:hidden;background:white;box-shadow:0 10px 24px #1235450a}
+.panel{padding:1.55rem}
+.summary{background:var(--ink);padding:1.5rem;color:white;align-items:flex-start;flex-wrap:wrap}
+.summary b{display:block;font-size:1.5rem;line-height:1.22}
+.summary span{color:#c4eee5}
+.tag{display:inline-block;font-size:.95rem;background:var(--sea);color:var(--pine);padding:.27rem .66rem;border-radius:.55rem;font-weight:700}
+.warning{color:var(--rust);background:var(--sand)}
+.neutral{background:#e8eef4;color:#345573}
+.row{border-bottom:1px solid var(--line);padding:.78rem .1rem;flex-wrap:wrap}
+.row:last-child{border-bottom:none}
+.row>div{flex:1;min-width:0}
+.row b,.row code,.row small,.row .tag{overflow-wrap:anywhere}
+.row small,.summary span{display:block;margin-top:.3rem}
+.row small{font-size:.94rem;color:var(--muted)}
+code,.mono{font:600 1rem/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag code{font-size:inherit}
+.note{padding:1.1rem 1.5rem;background:#edf5f2}
+.track{display:flex;align-items:stretch;gap:4px;margin:.65rem 0 .45rem}
+.track>*{min-width:0;flex:1;background:var(--sea);color:var(--pine);border-radius:.5rem;text-align:center;padding:1rem .1rem;font-weight:720}
+.track .hot{background:var(--sand);color:var(--rust);outline:2px dashed var(--rust);outline-offset:-2px}
+.track .cold{background:#e8eef4;color:#345573}
+#scope{margin-top:1.4rem;font-size:.97rem}
+@media(max-width:580px){
+ main{width:91%;margin:1rem auto 2rem}header{margin-bottom:1.7rem}
+ .kicker{font-size:.68rem}
+ .panel,.summary,.note{padding:1rem}
+ .row{align-items:flex-start;flex-direction:column;gap:.55rem}
+ .row>*{max-width:100%}
+ .run button{flex-grow:1;font-size:.95rem}
+ .track{gap:3px}.track>*{font-size:.85rem;padding:.7rem .05rem}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker" id="category"></div>
+<div id="lang" role="group" aria-label="Language / Sprache">
+<button lang="en" id="en">EN</button>
+<button lang="de" id="de">DE</button>
+</div>
+</header>
+<h1 id="question"></h1>
+<p id="intro"></p>
+<div class="run" id="choices" role="group"></div>
+<article id="output" aria-live="polite" aria-atomic="true"></article>
+<p id="scope"></p>
+</main>
+<script id="core">
+"use strict";
+function writeIfCurrent(state, proposal) {
+  if (state.version !== proposal.base) return { state, conflict: { ...proposal } };
+  return { state: { version: state.version + 1, title: proposal.title } };
+}
+
+// One simulation step represents one indivisible version check and write.
+function race(first, mode = "guard") {
+  let state = { version: 1, title: "Sol" };
+  const draft = {
+    A: { author: "A", base: state.version, title: "Luna" },
+    B: { author: "B", base: state.version, title: "Nova" }
+  };
+  const history = [];
+  let pending;
+  for (const id of first === "A" ? ["A","B"] : ["B","A"]) {
+    const proposal = draft[id];
+    const before = state.version;
+    const update = mode === "blind"
+      ? { state: { version: before + 1, title: proposal.title } }
+      : writeIfCurrent(state, proposal);
+    state = update.state;
+    pending = update.conflict;
+    history.push({ proposal, before, state, status: pending ? "conflict" :
+      before !== proposal.base ? "overwritten" : "saved" });
+  }
+  if (mode === "review" && pending) {
+    // The sample's explicit editorial choice, never an automatic retry.
+    const proposal = {
+      author: pending.author, base: state.version, title: "Luna + Nova"
+    };
+    const merged = writeIfCurrent(state, proposal);
+    history.push({proposal, before:state.version, state:merged.state, status:"reviewed"});
+    state = merged.state;
+    pending = merged.conflict;
+  }
+  return { state, history, pending };
+}
+
+</script>
+<script>
+"use strict";
+const copy = {
+  "en": {
+    "title": "Can two edits survive one save?",
+    "category": "09   /   Write conflicts",
+    "intro": "A and B both edit the same title from version 1. Choose who saves first, then compare the result with an unchecked write.",
+    "options": [
+      "A then B",
+      "B then A",
+      "Review together",
+      "Skip the check"
+    ],
+    "scope": "The browser simulates ordered writes in memory. An optional Python example uses two SQLite connections. The version check works only when every writer follows the same rule."
+  },
+  "de": {
+    "title": "Bleiben beide Änderungen erhalten?",
+    "category": "09   /   Schreibkonflikte",
+    "intro": "A und B bearbeiten denselben Titel ab Version 1. Entscheide, wer zuerst speichert, und vergleiche das Ergebnis mit einem ungeprüften Schreibzugriff.",
+    "options": [
+      "Erst A, dann B",
+      "Erst B, dann A",
+      "Gemeinsam prüfen",
+      "Prüfung auslassen"
+    ],
+    "scope": "Die Browserdemo simuliert die Reihenfolge im Speicher. Ein optionales Python-Beispiel nutzt zwei SQLite-Verbindungen. Die Versionsprüfung wirkt nur, wenn alle Beteiligten dieselbe Regel einhalten."
+  }
+};
+const el = id => document.getElementById(id);
+let language = new URLSearchParams(location.search).get("lang") === "de" ? "de" : "en";
+let active = 0;
+const t = (en,de) => language === "de" ? de : en;
+const escapeText = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const mono = text => '<code>' + escapeText(text) + '</code>';
+function row(name, detail, result, tone = "") {
+  return '<div class="row"><div><b>' + name + '</b><small>' + detail +
+         '</small></div><span class="tag ' + tone + '">' + result + '</span></div>';
+}
+function panel(title, subtitle, verdict, tone, body, note) {
+  return '<div class="summary"><div><b>' + title + '</b><span>' + subtitle + '</span></div>' +
+    '<strong class="tag ' + tone + '">' + verdict + '</strong></div>' +
+    '<div class="panel">' + body + '</div><div class="note">' + note + '</div>';
+}
+function view(which) {
+  const {state, history, pending} = race(which === 1 ? "B" : "A",
+    which === 2 ? "review" : which === 3 ? "blind" : "guard");
+  const statuses = {
+    saved:t("Saved","Gespeichert"), conflict:t("Conflict","Konflikt"),
+    reviewed:t("Merged after review","Nach Prüfung kombiniert"),
+    overwritten:t("Overwritten","Überschrieben")
+  };
+  const bar = '<p class="label">' + t("Stored title after each step","Gespeicherter Titel nach jedem Schritt") +
+    '</p><div class="track"><span class="cold">v1<br>Sol</span>' +
+    history.map(item => '<span class="' + (item.status === "overwritten" ? "hot" :
+      item.status === "conflict" ? "cold" : "") + '">v' + item.state.version +
+      '<br>' + escapeText(item.state.title) + '</span>').join("") + '</div>';
+  const entries = history.map(({proposal, before, status},i) =>
+    row((i+1) + "   ·   " + proposal.author + "   →   " + mono(proposal.title),
+      t("Based on v","Basis v") + proposal.base + t("   ·   Stored v","   ·   Gespeichert v") + before,
+      statuses[status], status === "conflict" || status === "overwritten" ? "warning" : "")
+  ).join("");
+  const message = pending ?
+    t("Unsaved draft kept for review","Entwurf zur Prüfung erhalten") +
+      "   ·   " + pending.author + "   →   " + mono(pending.title) :
+    which === 2 ?
+    t("After a review, B explicitly combines the titles and saves against version 2.",
+      "Nach der Prüfung verbindet B beide Titel und speichert ausdrücklich auf Basis von Version 2.") :
+    t("Both writes appear successful. Luna disappears because B never checks the version.",
+      "Beide Versuche wirken erfolgreich. Luna verschwindet, weil B die Version nicht prüft.");
+  const verdict = pending ? t("Draft retained","Entwurf erhalten") :
+    which === 2 ? t("Reviewed","Geprüft") : t("First edit lost","Erste Änderung verloren");
+  return panel("v" + state.version + "   ·   " + state.title,
+    t("Final stored title","Zuletzt gespeicherter Titel"), verdict, which === 3 ? "warning" : "",
+    bar + entries, message);
+}
+
+function render() {
+  const page = copy[language];
+  document.documentElement.lang = language;
+  document.title = page.title;
+  el("category").textContent = page.category;
+  el("question").textContent = page.title;
+  el("intro").textContent = page.intro;
+  el("scope").textContent = page.scope;
+  for (const id of ["en","de"]) el(id).setAttribute("aria-pressed", String(id === language));
+  const buttons = el("choices");
+  buttons.setAttribute("aria-label",t("Choose a case","Fall auswählen"));
+  page.options.forEach((text, index) => {
+    if (!buttons.children[index]) {
+      const button = document.createElement("button");
+      button.onclick = () => { active = index; render(); };
+      buttons.appendChild(button);
+    }
+    const button = buttons.children[index];
+    button.textContent = text;
+    button.setAttribute("aria-pressed", String(index === active));
+  });
+  el("output").innerHTML = view(active);
+}
+for (const id of ["en","de"]) el(id).onclick = () => { language = id; render(); };
+render();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Matej Š. (matesc4)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

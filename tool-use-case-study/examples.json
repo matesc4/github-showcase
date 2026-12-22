@@ -1,0 +1,44 @@
+{
+  "note": "All data is fictional. Each case starts with the same board.",
+  "cards": {
+    "A17": "Replace the lamp in the reading room",
+    "A18": "Replace the lamp in the workshop"
+  },
+  "before": {
+    "A17": "Open",
+    "A18": "Open"
+  },
+  "target": {
+    "A17": "Done",
+    "A18": "Open"
+  },
+  "reply_in_every_case": "Done. The reading room card is now complete.",
+  "observations": [
+    {
+      "case": "A",
+      "after": {
+        "A17": "Done",
+        "A18": "Open"
+      }
+    },
+    {
+      "case": "B",
+      "after": {
+        "A17": "Open",
+        "A18": "Open"
+      }
+    },
+    {
+      "case": "C",
+      "after": {
+        "A17": "Open",
+        "A18": "Done"
+      }
+    },
+    {
+      "case": "D",
+      "after": null,
+      "reason": "No reply from the board."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Café without typing the accent</title>
+<style>
+:root{font:17px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;color:#142d46;background:#f8f7f1;--teal:#086c62;--ink:#142d46;--muted:#4b6170;--line:#d6e0df;--mint:#d6f5e8;--warn:#923833}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1100px,94%);padding:0 12px 40px}
+header,.brand,nav,.bar,.chips{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid var(--line);justify-content:space-between}
+.brand{font-weight:760;letter-spacing:-.03em}
+nav{background:white;border:1px solid var(--line);border-radius:24px;gap:0;padding:4px}
+nav a{font-size:.88rem;text-decoration:none;padding:8px 14px;border-radius:20px;font-weight:720;color:var(--ink)}
+nav a[aria-current]{background:var(--ink);color:white}
+main{padding-top:clamp(24px,5vw,56px)}
+.label{font-size:.82rem;text-transform:uppercase;letter-spacing:.11em;font-weight:750;color:var(--teal);margin:0 0 10px}
+h1,h2,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(1.95rem,5vw,3.8rem);letter-spacing:-.05em;line-height:1.12;max-width:23em;text-wrap:balance}
+h2{font-size:1.18rem;line-height:1.3;letter-spacing:-.02em}
+#intro{max-width:70ch;color:var(--muted);font-size:1.09rem;margin:16px 0 30px}
+#demo,.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.card{background:#fff;border:1px solid var(--line);padding:clamp(14px,2.4vw,27px);border-radius:21px}
+.dark{color:white;background:var(--ink);border-color:var(--ink)}
+.dark .label,.dark .muted{color:#a7e6d9}
+button,input{font:inherit;color:inherit}
+button{color:var(--ink);background:white;border:1px solid #9aafba;padding:10px 15px;min-height:44px;border-radius:12px;font-weight:660;cursor:pointer;line-height:1.3;transition:box-shadow .16s}
+button:hover:enabled{box-shadow:0 0 0 3px #8bd1c5}
+button:disabled{opacity:.55;cursor:default}
+.primary,button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1368e6;outline-offset:3px}
+.bar{justify-content:space-between}
+.muted,footer{color:var(--muted);font-size:.94rem}
+footer{padding:20px 2px 6px;max-width:80ch}
+.tag{font-size:.88rem;font-weight:680;display:inline-block;border-radius:9px;padding:6px 11px;background:#edf2f5;color:var(--ink);overflow-wrap:anywhere}
+.good{color:#00634f;background:var(--mint)}
+.bad{color:var(--warn);background:#ffdfd9}
+.big{font-size:clamp(1.5rem,4vw,2.4rem);font-weight:730;letter-spacing:-.04em}
+.stepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stepper button{display:flex;flex-direction:column;text-align:left;gap:5px;font-size:.95rem;padding:13px 10px}
+.stepper small{opacity:.86;font-variant-numeric:tabular-nums}
+.stepper [aria-pressed=true] small{opacity:1}
+.swatch{height:110px;border-radius:14px;color:white;font-weight:720;font-size:1.5rem;display:grid;place-items:center}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:15px}
+input[type=text],input[type=search]{width:100%;border:1px solid #79919c;background:white;color:var(--ink);padding:13px 14px;border-radius:10px}
+.bands{display:grid;gap:12px}
+.band{position:relative;background:#405675;border-radius:7px;height:20px}
+.band span{position:absolute;background:#62dcc0;top:0;bottom:0;border-radius:7px}
+.band i{position:absolute;top:-5px;height:30px;width:3px;background:white}
+svg{max-width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td{text-align:left;padding:10px 4px;overflow-wrap:anywhere}
+tr+tr,tbody tr{border-top:1px solid var(--line)}
+mark{color:#08634f;background:#d6f5e8;padding:1px 3px}
+@media(max-width:710px){.pair{grid-template-columns:minmax(0,1fr)}header{padding:16px 0}.brand{gap:7px}.brand svg{width:28px}.stepper{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){body{padding:0 3px 25px}.chips{gap:8px}button{padding:10px}.brand{font-size:.95rem}nav a{padding:7px 10px}table{font-size:.83rem}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 42 36" width="38" height="32"><path d="M2 32V4h10v28zm14 0V12h10v20z" fill="#087568"/><path d="M30 32V0h10v32z" fill="#172c48"/></svg><span id="brand"></span></div>
+<nav id="languages"><a href="?lang=en" lang="en" hreflang="en" aria-label="English">EN</a><a href="?lang=de" lang="de" hreflang="de" aria-label="Deutsch">DE</a></nav></header>
+<main>
+<p class="label" id="series"></p>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<div id="demo"></div>
+<footer><span id="limit"></span></footer>
+</main>
+<script id="core">
+'use strict';
+const data = [
+  {id:7,title:'Café Luma'}, {id:70,title:'Café Luma'}, {id:8,title:'Bühne Sol'},
+  {id:16,title:'Straße Lima'}, {id:22,title:'Café Zéphyr'}, {id:31,title:'Atelier Río'}
+];
+function fold(text) {
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/ß/g,'ss');
+}
+function search(query, rows=data) {
+  const tokens=query.split(/\s+/u).filter(Boolean);
+  const ids=tokens.filter(s=>s.startsWith('#'));
+  const words=tokens.filter(s=>!s.startsWith('#')).map(fold);
+  return rows.map(({id,title})=>{
+    const value=fold(title);
+    const idOK=ids.every(token=>token==='#'+id);
+    const titleOK=words.every(word=>word.length>0 && value.includes(word));
+    return {id,title,idOK,titleOK,match:idOK && titleOK};
+  });
+}
+</script>
+<script id="ui">
+'use strict';
+const byId = id => document.getElementById(id);
+const lang = new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+const t = (en, de) => lang === 'de' ? de : en;
+document.documentElement.lang = lang;
+byId('languages').setAttribute('aria-label', t('Language','Sprache'));
+document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
+byId('brand').textContent = t('Working examples','Arbeitsproben');
+byId('series').textContent = '08  /  ' + t("Text search", "Textsuche");
+byId('title').textContent = document.title = t("Find Café without typing the accent", "Café finden, auch ohne Akzent");
+byId('intro').textContent = t("Two entries have the same title. Find one by combining plain text with its row number. Try “cafe #7” and then remove the number to see what changes.", "Zwei Einträge tragen denselben Titel. Kombiniere Text und Zeilennummer, um einen davon zu finden. Probiere „cafe #7“ und entferne dann die Nummer.");
+byId('limit').textContent = t("This is a simple filter for Latin-script examples. It has no spell correction, stemming or language-specific sorting. “ü” matches “u” but not “ue”. Original labels remain unchanged.", "Der einfache Filter ist für Beispiele in lateinischer Schrift ausgelegt. Er bietet keine Rechtschreibkorrektur, Wortstammanalyse oder sprachspezifische Sortierung. „ü“ entspricht „u“, aber nicht „ue“. Die Originaltexte bleiben unverändert.");
+const demo = byId('demo');
+function control(action, text, selected, extra='') {
+  const state = selected == null ? '' : ' aria-pressed="' + selected + '"';
+  return `<button type="button" data-action="${action}"${state} ${extra}>${text}</button>`;
+}
+function handleClick(callback) {
+  demo.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button || button.disabled) return;
+    const action = button.dataset.action;
+    callback(action);
+    // Keep keyboard focus on the same control after updating the view.
+    if (event.detail === 0) demo.querySelector('[data-action="' + action + '"]')?.focus();
+  });
+}
+const samples=['cafe #7','luma cafe','strasse','buhne','cafe #70'];
+demo.innerHTML=`<section class="card stack">
+  <label for="q"><strong>${t('Search titles and row IDs','Titel und Zeilenkennungen durchsuchen')}</strong></label>
+  <input id="q" type="search" autocomplete="off" spellcheck="false" aria-describedby="hint">
+  <div class="chips">${samples.map((query,i)=>control(String(i),query)).join('')}${control('clear',t('Clear','Leeren'))}</div>
+  <p class="muted" id="hint">${t('All terms must match. #7 is exact. Accents are optional. ß and ss are equivalent.','Alle Begriffe müssen passen. #7 gilt exakt. Akzente sind optional. ß und ss gelten als gleich.')}</p>
+  </section>
+  <div class="pair">
+    <section class="card"><h2 id="summary" aria-live="polite"></h2><div class="stack" style="margin-top:20px" id="found"></div></section>
+    <section class="card"><h2>${t('Why others were excluded','Warum andere ausscheiden')}</h2>
+      <div id="skipped" class="stack" style="margin-top:20px"></div></section>
+  </div>`;
+const input=byId('q');
+function render() {
+  const results=search(input.value);
+  const hits=results.filter(row=>row.match);
+  const misses=results.filter(row=>!row.match);
+  byId('summary').textContent=t('Matches','Treffer')+' · '+hits.length+' / '+results.length;
+  // Only fixed sample labels are rendered. The query stays in the search field.
+  byId('found').innerHTML=hits.map(({id,title})=>
+    `<div class="row"><strong><mark>#${id}</mark> ${title}</strong><span class="muted">${fold(title)}</span></div>`
+  ).join('') || t('No matches. Try fewer terms.','Keine Treffer. Probiere weniger Begriffe.');
+  byId('skipped').innerHTML=misses.map(({id,title,titleOK,idOK})=>{
+    const reason = !idOK && !titleOK ? t('ID and title','Kennung und Titel') : !idOK ? t('ID','Kennung') : t('Title','Titel');
+    return `<div class="row"><span>#${id} · ${title}</span><span class="tag">${reason}</span></div>`;
+  }).join('') || t('All entries match.','Alle Einträge passen.');
+}
+handleClick(action=>{
+  input.value=action==='clear'?'':samples[Number(action)];
+  render();
+});
+input.addEventListener('input',render);
+input.value=samples[0];
+render();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Matej Š. (matesc4)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

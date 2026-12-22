@@ -1,8 +1,14 @@
+**Deutsch** · [English](README.en.md) · [Alle 13 Beispiele](../README.de.md)
+
 # Hat das Werkzeug wirklich gehandelt?
 
 **„Erledigt. Die Karte für den Lesesaal ist jetzt abgeschlossen.“** Diese Antwort erscheint in vier Varianten desselben Auftrags. Nur in einer davon lässt sich das gewünschte Ergebnis am Aufgabenbrett bestätigen.
 
 Alle vier Fälle sind erfunden. Sie zeigen, wie sich bei einem lokalen KI-Assistenten die gemeldete Aktion mit dem sichtbaren Ergebnis vergleichen lässt.
+
+![A und C zeigen je eine erledigte Karte mit unterschiedlicher Kennung.](preview.de.svg)
+
+**[Portfolio als ZIP herunterladen](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Entpacke das Archiv, öffne die oberste `index.html` und wähle **DE**. Die Demo läuft offline.
 
 ## Ein Auftrag, zwei ähnliche Karten
 
@@ -32,6 +38,12 @@ Auch **B und D** unterscheiden sich. In B liegt eine Aufnahme mit zwei offenen K
 
 ## Selbst nachprüfen
 
-Die [synthetischen Beispieldaten](beispiele.json) enthalten den Ausgangszustand, das Ziel und die vier Beobachtungen. Die gemeinsame Antwort gilt für alle Fälle. Vergleiche zunächst nur die Zahl der erledigten Karten und anschließend die Spalte jeder Kartenkennung. Ein fehlender Zustand ist als `null` erfasst.
+Wähle „Nur erledigte Karten zählen“ und wechsle zwischen A und C. Schalte die Option wieder aus. Vergleiche danach B und D.
+
+Die [deutschen Beispieldaten](beispiele.json) und die [englische Fassung](examples.json) enthalten den Ausgangszustand, das Ziel und die vier Beobachtungen. Die gemeinsame Antwort gilt für alle Fälle. Vergleiche zunächst nur die Zahl der erledigten Karten und anschließend die Spalte jeder Kartenkennung. Ein fehlender Zustand ist als `null` erfasst.
 
 **Grenze der Aussage.** Selbst in Fall A belegt der Vergleich nur den passenden Zustand zum Zeitpunkt der Abfrage. Wer die Änderung ausgelöst hat, lässt sich daraus allein nicht bestimmen. Es wurden weder ein reales Modell noch ein Werkzeug getestet. Aus den vier Beispielen ergibt sich keine Erfolgsquote.
+
+## Interaktion testen
+
+Mit Node.js ab Version 20 führt `node --test test.mjs` den eingebetteten Code in einer vereinfachten Nachbildung der Seite aus. Der Test prüft beide Sprachen ohne Netzwerkzugriff.

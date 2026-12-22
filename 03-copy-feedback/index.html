@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How long should “Copied” stay?</title>
+<style>
+:root{font:17px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;color:#142d46;background:#f8f7f1;--teal:#086c62;--ink:#142d46;--muted:#4b6170;--line:#d6e0df;--mint:#d6f5e8;--warn:#923833}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1100px,94%);padding:0 12px 40px}
+header,.brand,nav,.bar,.chips{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid var(--line);justify-content:space-between}
+.brand{font-weight:760;letter-spacing:-.03em}
+nav{background:white;border:1px solid var(--line);border-radius:24px;gap:0;padding:4px}
+nav a{font-size:.88rem;text-decoration:none;padding:8px 14px;border-radius:20px;font-weight:720;color:var(--ink)}
+nav a[aria-current]{background:var(--ink);color:white}
+main{padding-top:clamp(24px,5vw,56px)}
+.label{font-size:.82rem;text-transform:uppercase;letter-spacing:.11em;font-weight:750;color:var(--teal);margin:0 0 10px}
+h1,h2,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(1.95rem,5vw,3.8rem);letter-spacing:-.05em;line-height:1.12;max-width:23em;text-wrap:balance}
+h2{font-size:1.18rem;line-height:1.3;letter-spacing:-.02em}
+#intro{max-width:70ch;color:var(--muted);font-size:1.09rem;margin:16px 0 30px}
+#demo,.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.card{background:#fff;border:1px solid var(--line);padding:clamp(14px,2.4vw,27px);border-radius:21px}
+.dark{color:white;background:var(--ink);border-color:var(--ink)}
+.dark .label,.dark .muted{color:#a7e6d9}
+button,input{font:inherit;color:inherit}
+button{color:var(--ink);background:white;border:1px solid #9aafba;padding:10px 15px;min-height:44px;border-radius:12px;font-weight:660;cursor:pointer;line-height:1.3;transition:box-shadow .16s}
+button:hover:enabled{box-shadow:0 0 0 3px #8bd1c5}
+button:disabled{opacity:.55;cursor:default}
+.primary,button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1368e6;outline-offset:3px}
+.bar{justify-content:space-between}
+.muted,footer{color:var(--muted);font-size:.94rem}
+footer{padding:20px 2px 6px;max-width:80ch}
+.tag{font-size:.88rem;font-weight:680;display:inline-block;border-radius:9px;padding:6px 11px;background:#edf2f5;color:var(--ink);overflow-wrap:anywhere}
+.good{color:#00634f;background:var(--mint)}
+.bad{color:var(--warn);background:#ffdfd9}
+.big{font-size:clamp(1.5rem,4vw,2.4rem);font-weight:730;letter-spacing:-.04em}
+.stepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stepper button{display:flex;flex-direction:column;text-align:left;gap:5px;font-size:.95rem;padding:13px 10px}
+.stepper small{opacity:.86;font-variant-numeric:tabular-nums}
+.stepper [aria-pressed=true] small{opacity:1}
+.swatch{height:110px;border-radius:14px;color:white;font-weight:720;font-size:1.5rem;display:grid;place-items:center}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:15px}
+input[type=text],input[type=search]{width:100%;border:1px solid #79919c;background:white;color:var(--ink);padding:13px 14px;border-radius:10px}
+.bands{display:grid;gap:12px}
+.band{position:relative;background:#405675;border-radius:7px;height:20px}
+.band span{position:absolute;background:#62dcc0;top:0;bottom:0;border-radius:7px}
+.band i{position:absolute;top:-5px;height:30px;width:3px;background:white}
+svg{max-width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td{text-align:left;padding:10px 4px;overflow-wrap:anywhere}
+tr+tr,tbody tr{border-top:1px solid var(--line)}
+mark{color:#08634f;background:#d6f5e8;padding:1px 3px}
+@media(max-width:710px){.pair{grid-template-columns:minmax(0,1fr)}header{padding:16px 0}.brand{gap:7px}.brand svg{width:28px}.stepper{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){body{padding:0 3px 25px}.chips{gap:8px}button{padding:10px}.brand{font-size:.95rem}nav a{padding:7px 10px}table{font-size:.83rem}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 42 36" width="38" height="32"><path d="M2 32V4h10v28zm14 0V12h10v20z" fill="#087568"/><path d="M30 32V0h10v32z" fill="#172c48"/></svg><span id="brand"></span></div>
+<nav id="languages"><a href="?lang=en" lang="en" hreflang="en" aria-label="English">EN</a><a href="?lang=de" lang="de" hreflang="de" aria-label="Deutsch">DE</a></nav></header>
+<main>
+<p class="label" id="series"></p>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<div id="demo"></div>
+<footer><span id="limit"></span></footer>
+</main>
+<script id="core">
+'use strict';
+const colors = {blue:'#1C58BA',teal:'#056C60'};
+function clock(protect) {
+  let now=0, seq=0, pending=[], open=true, message=null, clipboard=null;
+  function advance(ms) {
+    if (!Number.isSafeInteger(ms) || ms<0 || !Number.isSafeInteger(now+ms)) throw new RangeError();
+    const target = now + ms;
+    while (pending.length) {
+      pending.sort((a,b)=>a.time-b.time);
+      if (pending[0].time>target) break;
+      const task = pending.shift();
+      now = task.time;
+      if (!open || (protect && task.id!==seq)) continue;
+      if (task.kind==='reply') {
+        clipboard = task.color;
+        message = {id:task.id,color:task.color,until:now+2000};
+        pending.push({kind:'hide',id:task.id,time:message.until});
+      } else if (message && (!protect || message.id===task.id)) {
+        message = null;
+      }
+    }
+    now = target;
+  }
+  function copy(color,delay=0) {
+    if (!open) return;
+    if (!Object.hasOwn(colors,color) || !Number.isSafeInteger(delay) || delay<0) throw new RangeError();
+    // Remove the previous confirmation when a new attempt starts.
+    message = null;
+    pending.push({kind:'reply',id:++seq,color,time:now+delay});
+    advance(0);
+  }
+  function close() { open=false; ++seq; message=null; pending=[]; }
+  function reopen() { open=true; }
+  function state() { return {now,open,clipboard,message:message && {...message},queued:pending.length}; }
+  return {advance,copy,close,reopen,state};
+}
+</script>
+<script id="ui">
+'use strict';
+const byId = id => document.getElementById(id);
+const lang = new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+const t = (en, de) => lang === 'de' ? de : en;
+document.documentElement.lang = lang;
+byId('languages').setAttribute('aria-label', t('Language','Sprache'));
+document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
+byId('brand').textContent = t('Working examples','Arbeitsproben');
+byId('series').textContent = '03  /  ' + t("Feedback and timers", "Rückmeldung und Timer");
+byId('title').textContent = document.title = t("How long should “Copied” stay?", "Wie lange bleibt „Kopiert“ sichtbar?");
+byId('intro').textContent = t("Copy two colors in quick succession. Advance a virtual clock to see whether the first timer cuts the second confirmation short.", "Kopiere zwei Farben kurz hintereinander. Bewege die virtuelle Uhr und prüfe, ob der erste Timer die zweite Bestätigung zu früh ausblendet.");
+byId('limit').textContent = t("Time advances only when you use a control. The clipboard and replies are simulated in memory. The demo never accesses the system clipboard or changes your files.", "Zeit vergeht nur per Knopfdruck. Zwischenablage und Antworten werden im Arbeitsspeicher simuliert. Die Demo greift weder auf die echte Zwischenablage noch auf deine Dateien zu.");
+const demo = byId('demo');
+function control(action, text, selected, extra='') {
+  const state = selected == null ? '' : ' aria-pressed="' + selected + '"';
+  return `<button type="button" data-action="${action}"${state} ${extra}>${text}</button>`;
+}
+function handleClick(callback) {
+  demo.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button || button.disabled) return;
+    const action = button.dataset.action;
+    callback(action);
+    // Keep keyboard focus on the same control after updating the view.
+    if (event.detail === 0) demo.querySelector('[data-action="' + action + '"]')?.focus();
+  });
+}
+let clocks;
+function initialize(preset) {
+  clocks = [clock(false),clock(true)];
+  if (preset) for (const timer of clocks) {
+    timer.copy('blue');
+    timer.advance(1500);
+    timer.copy('teal');
+  }
+}
+function panel(timer,index) {
+  const {now,message,clipboard,queued,open} = timer.state();
+  const remaining = message ? message.until-now : 0;
+  return `<article class="card stack">
+    <h2>${index?t('Newest action only','Nur jüngste Aktion'):t('Every timer can hide it','Jeder Timer darf löschen')}</h2>
+    <div class="swatch" style="background:${message?colors[message.color]:'#495f6f'}">
+      ${!open?t('Closed','Geschlossen'):message?t('Copied','Kopiert')+' · '+message.id:t('No message','Keine Meldung')}</div>
+    <div class="bands"><div class="bar">${t('Time remaining','Restzeit')}<strong>${remaining} ms</strong></div>
+      <div class="band"><span style="width:${remaining/20}%"></span></div></div>
+    <div class="row">${t('Simulated clipboard','Simulierte Zwischenablage')}<strong>${colors[clipboard] || '—'}</strong></div>
+    <div class="row">${t('Queued actions','Ausstehende Aktionen')}<strong>${queued}</strong></div>
+  </article>`;
+}
+function render() {
+  const {now,open} = clocks[1].state();
+  const disabled = open?'':'disabled';
+  demo.innerHTML = `<section class="card stack">
+    <div class="bar"><span class="big">${now} ms</span><div class="chips">
+      ${control('reset',t('Reset','Zurücksetzen'))}
+      ${control('preset',t('Two copies','Zwei Kopien'))}
+      ${control('toggle',open?t('Close','Schließen'):t('Reopen','Öffnen'))}</div></div>
+    <p>${t('The preset copies blue at 0 ms and teal at 1500 ms. Try +500, +1499, then +1.','Vorgabe mit Blau bei 0 ms und Petrol bei 1500 ms. Probiere +500, +1499 und dann +1.')}</p>
+    <div class="chips">
+      ${control('blue',t('Copy blue','Blau kopieren'),null,disabled+' style="background:#1c58ba;color:white"')}
+      ${control('teal',t('Copy teal','Petrol kopieren'),null,disabled+' style="background:#056c60;color:white"')}
+      ${control('delay',t('Delayed blue','Blau verzögert')+' (+500 ms)',null,disabled)}
+    </div>
+    <div class="chips"><strong>${t('Advance','Vorspulen')}</strong>
+      ${[500,1499,1,1500,2000].map(n=>control(String(n),'+'+n+' ms')).join('')}</div>
+  </section>
+  <div class="pair" aria-live="polite">${clocks.map(panel).join('')}</div>`;
+}
+handleClick(action => {
+  if (action==='reset'||action==='preset') initialize(action==='preset');
+  else for (const timer of clocks) {
+    if (action==='toggle') timer.state().open?timer.close():timer.reopen();
+    else if (action==='delay') timer.copy('blue',500);
+    else if (Object.hasOwn(colors,action)) timer.copy(action);
+    else timer.advance(Number(action));
+  }
+  render();
+});
+initialize(true);
+render();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Matej Š. (matesc4)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

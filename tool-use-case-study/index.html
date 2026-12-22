@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Did the assistant move the right card?</title>
+<style>
+:root{color-scheme:light;--ink:#122c42;--deep:#102839;--t:#00695e;--mint:#9ae3cc;--wash:#e3f3ec;--paper:#fbf9f2;--muted:#4e6472;--line:#cdd8d8;--alert:#a3371c;--peach:#ffebe0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.53 system-ui,-apple-system,"Segoe UI",sans-serif}
+html[lang=de] [lang=en],html[lang=en] [lang=de],[hidden]{display:none!important}
+a{color:inherit;text-underline-offset:.2em}
+button,input,select{font:inherit;color:inherit}
+button,.pill{min-height:44px;background:white;border:1px solid var(--line);border-radius:11px;padding:.56em .95em;cursor:pointer;text-decoration:none;font-size:.92rem;font-weight:650;line-height:1.35}
+button:hover,.pill:hover{border-color:var(--t);background:var(--wash)}
+button[aria-pressed=true],button.strong,.pill{color:white;background:var(--t);border-color:var(--t)}
+.strong:hover,.pill:hover{background:#004940}
+:focus-visible{outline:3px solid #d16222;outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3,button{overflow-wrap:anywhere;hyphens:auto}
+h1,h2,h3{line-height:1.13;text-wrap:balance;letter-spacing:-.036em}
+h1{font-size:clamp(2rem,4.2vw,3.8rem);max-width:22ch}
+h2{font-size:clamp(1.45rem,2.4vw,2.2rem)}
+h3{font-size:1.22rem}
+p{max-width:68ch;text-wrap:pretty}
+.wrap{width:min(1190px,92%);margin:auto}
+header{background:var(--deep);color:#fffdf6}
+nav,.row,.foot,.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:18px 0;border-bottom:1px solid #ffffff27}
+nav a,.mark{font-weight:700;font-size:.95rem;text-decoration:none}
+.mark{display:flex;align-items:center;gap:12px}
+.mark i{height:25px;width:25px;display:inline-block;background:linear-gradient(90deg,#9ae3cc 43%,transparent 43% 57%,#ffb47c 57%);border-radius:50%;transform:rotate(36deg)}
+.switch{gap:2px;background:#203e51;padding:3px;border-radius:12px}
+.switch button{border:0;background:none;color:white;padding:.5rem .85rem;min-height:38px}
+.switch [aria-pressed=true]{color:var(--deep);background:var(--mint)}
+.lead{padding:clamp(26px,4vw,54px) 0}
+.lead p:last-child{margin-top:16px;color:#d6e5e9;font-size:1.08rem}
+.tag{font:700 .77rem/1.5 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.11em;color:var(--t);margin:0 0 .8em}
+header .tag{color:var(--mint)}
+.foot{padding:23px 0 42px;border-top:1px solid var(--line);font-size:.89rem;color:var(--muted)}
+main{padding-block:32px 48px}
+.box{padding:clamp(17px,3vw,34px);border:1px solid var(--line);border-radius:20px;background:white;min-width:0}
+.grid{display:grid;grid-template-columns:1.42fr 1fr;gap:20px;align-items:start}
+.stack{display:grid;gap:16px}
+.stack>*{min-width:0}
+.note{padding:16px 18px;border-left:4px solid var(--t);background:var(--wash);border-radius:4px 12px 12px 4px;line-height:1.48}
+.warn{border-color:var(--alert);background:var(--peach)}
+.small,figcaption{font-size:.92rem;color:var(--muted)}
+code,.num{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+code{overflow-wrap:anywhere}
+img{display:block;width:100%;height:auto}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.wrap{width:min(92%,660px)}main{padding-block:22px 34px}}
+@media(max-width:500px){body{font-size:16px;overflow-wrap:anywhere}nav{gap:8px}.switch button{padding:.45em .65em}nav a,.mark{font-size:.84rem}.lead p:last-child{font-size:1rem}.row{gap:9px}.box{border-radius:14px}.foot{align-items:flex-start;flex-direction:column}h1{overflow-wrap:anywhere}}
+
+.cases{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cases button{padding-inline:3px}
+blockquote{margin:0 0 8px;padding:17px 20px;font-size:1.13rem;background:#edf0f7;border-radius:4px 16px 16px;font-weight:600}
+.board{background:var(--deep);color:white;padding:18px;border-radius:15px;display:grid;gap:12px}
+#counter{font-size:.87rem;color:var(--mint)}
+.ticket{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--paper);color:var(--ink);border-radius:11px;padding:16px;font-size:.98rem}
+.ticket b{background:#e2e8eb;border-radius:7px;padding:6px 10px;font-size:.9rem}
+.ticket .done{background:#b4edda;color:#075547}
+.ticket .missing{background:var(--peach);color:var(--alert)}
+.mode{justify-content:flex-start;flex-wrap:nowrap;cursor:pointer;min-height:46px}
+input{width:21px;height:21px;flex-shrink:0;accent-color:var(--t)}
+@media(max-width:520px){.ticket{grid-template-columns:auto 1fr;padding:12px;gap:8px}.ticket b{grid-area:1/2;justify-self:end}.ticket span{grid-row:2;grid-column:span 2}.board{padding:12px}.cases{gap:4px}.cases button{font-size:.82rem}}
+</style></head>
+<body>
+<header><div class="wrap"><nav><a href="../index.html?lang=en" data-page="../index.html">← <span lang="en">All 13 examples</span><span lang="de">Alle 13 Beispiele</span></a>
+<div class="switch"><button data-lang="en" aria-label="English">EN</button><button data-lang="de" aria-label="Deutsch">DE</button></div></nav>
+<div class="lead"><div><p class="tag"><span lang="en">AI actions · Case study</span><span lang="de">KI-Aktionen · Fallstudie</span></p><h1><span lang="en">Did the assistant move the right card?</span><span lang="de">Hat die KI die richtige Karte verschoben?</span></h1><p><span lang="en">Mark the reading room repair as done. Keep the workshop task open. Both cards start open.</span><span lang="de">Schließe die Reparatur im Lesesaal ab. Die Werkstatt bleibt offen. Beide Karten starten in der Spalte „Offen“.</span></p></div></div>
+</div></header>
+<main class="wrap"><noscript>Enable JavaScript for the controls. / Bitte JavaScript für die Bedienung aktivieren.</noscript><div class="grid">
+<section class="box stack">
+<p class="tag"><span lang="en">One request · Four outcomes</span><span lang="de">Ein Auftrag · Vier Ergebnisse</span></p>
+<div class="cases"><button data-case="0"><span lang="en">Case </span><span lang="de">Fall </span>A</button><button data-case="1"><span lang="en">Case </span><span lang="de">Fall </span>B</button><button data-case="2"><span lang="en">Case </span><span lang="de">Fall </span>C</button><button data-case="3"><span lang="en">Case </span><span lang="de">Fall </span>D</button></div>
+<p class="small"><span lang="en">The assistant always gives the same reply.</span><span lang="de">Die KI antwortet jedes Mal gleich.</span></p>
+<blockquote id="reply"></blockquote>
+<div class="board"><div class="row"><strong><span lang="en">Board after the reply</span><span lang="de">Brett nach der Antwort</span></strong><span id="counter"></span></div>
+<div class="ticket"><strong>A17</strong><span id="name17"></span><b id="state17"></b></div>
+<div class="ticket"><strong>A18</strong><span id="name18"></span><b id="state18"></b></div></div>
+<p id="source" class="small"></p>
+</section>
+<aside class="box stack"><p class="tag"><span lang="en">Independent check</span><span lang="de">Unabhängige Kontrolle</span></p>
+<h2><span lang="en">Compare by card ID</span><span lang="de">Nach Kennung vergleichen</span></h2>
+<div class="row"><strong><span lang="en">Target</span><span lang="de">Ziel</span></strong><span>A17 · <span lang="en">Done</span><span lang="de">Erledigt</span></span><span>A18 · <span lang="en">Open</span><span lang="de">Offen</span></span></div>
+<label class="row mode"><input id="countOnly" type="checkbox"><span lang="en">Only count completed cards</span><span lang="de">Nur erledigte Karten zählen</span></label>
+<div class="note stack" aria-live="polite" id="verdict"><h3 id="result"></h3><p id="reason"></p></div>
+<p><span lang="en">Try A and C with the count alone, then compare the IDs. In D the board did not reply. Check again before repeating the action.</span><span lang="de">Vergleiche A und C zuerst nach Anzahl, dann nach Kennung. In D fehlt die Antwort des Bretts. Frage den Zustand erneut ab, bevor du die Aktion wiederholst.</span></p>
+<a id="sample" href="examples.json"><span lang="en">Read sample data</span><span lang="de">Beispieldaten ansehen</span> ↗</a></aside></div></main>
+<footer class="wrap foot"><p><span lang="en">Four fictional observations. No live model or board is connected.</span><span lang="de">Vier erfundene Beobachtungen. Kein Modell und kein echtes Brett sind angebunden.</span></p><a href="README.md" data-guide=""><span lang="en">Read the guide</span><span lang="de">Anleitung lesen</span> ↗</a></footer>
+<script>
+const titles = ["Did the assistant move the right card?", "Hat die KI die richtige Karte verschoben?"];
+
+'use strict';
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+let lang = query.get('lang') === 'en' ? 'en' : 'de';
+const tr = (en,de) => lang === 'de' ? de : en;
+function setLanguage(next) {
+  lang = next;
+  document.documentElement.lang = lang;
+  document.title = tr(...titles);
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+  document.querySelectorAll('[data-page]').forEach(a=>a.href=a.dataset.page+'?lang='+lang);
+  document.querySelectorAll('[data-guide]').forEach(a=>a.href=a.dataset.guide+tr('README.en.md','README.md'));
+  document.querySelectorAll('[data-image]').forEach(im=>im.src=im.dataset.image+tr('.svg','.de.svg'));
+  draw();
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
+  setLanguage(b.dataset.lang);
+  try { history.replaceState(null,'','?lang='+lang+location.hash); } catch { /* Local file URLs can disallow changes to history. */ }
+});
+
+const boards = {
+  "en": {
+    "note": "All data is fictional. Each case starts with the same board.",
+    "cards": {
+      "A17": "Replace the lamp in the reading room",
+      "A18": "Replace the lamp in the workshop"
+    },
+    "before": {
+      "A17": "Open",
+      "A18": "Open"
+    },
+    "target": {
+      "A17": "Done",
+      "A18": "Open"
+    },
+    "reply_in_every_case": "Done. The reading room card is now complete.",
+    "observations": [
+      {
+        "case": "A",
+        "after": {
+          "A17": "Done",
+          "A18": "Open"
+        }
+      },
+      {
+        "case": "B",
+        "after": {
+          "A17": "Open",
+          "A18": "Open"
+        }
+      },
+      {
+        "case": "C",
+        "after": {
+          "A17": "Open",
+          "A18": "Done"
+        }
+      },
+      {
+        "case": "D",
+        "after": null,
+        "reason": "No reply from the board."
+      }
+    ]
+  },
+  "de": {
+    "hinweis": "Vollständig erfundene Beispieldaten. Jeder Fall beginnt beim selben Ausgangszustand.",
+    "karten": {
+      "A17": "Lampe ersetzen im Lesesaal",
+      "A18": "Lampe ersetzen in der Werkstatt"
+    },
+    "vorher": {
+      "A17": "Offen",
+      "A18": "Offen"
+    },
+    "ziel": {
+      "A17": "Erledigt",
+      "A18": "Offen"
+    },
+    "antwort_in_jedem_fall": "Erledigt. Die Karte für den Lesesaal ist jetzt abgeschlossen.",
+    "beobachtungen": [
+      {
+        "fall": "A",
+        "nachher": {
+          "A17": "Erledigt",
+          "A18": "Offen"
+        }
+      },
+      {
+        "fall": "B",
+        "nachher": {
+          "A17": "Offen",
+          "A18": "Offen"
+        }
+      },
+      {
+        "fall": "C",
+        "nachher": {
+          "A17": "Offen",
+          "A18": "Erledigt"
+        }
+      },
+      {
+        "fall": "D",
+        "nachher": null,
+        "grund": "Keine Antwort auf die Abfrage des Bretts."
+      }
+    ]
+  }
+};
+let active=0;
+const cases=document.querySelectorAll('[data-case]');
+cases.forEach((b,i)=>b.onclick=()=>{active=i;draw()});
+$('countOnly').onchange=draw;
+function draw(){
+  const data=boards[lang], cards=data.cards || data.karten, target=data.target || data.ziel;
+  const before=data.before || data.vorher;
+  const observation=(data.observations || data.beobachtungen)[active];
+  const after=lang==='de' ? observation.nachher : observation.after;
+  const done=target.A17, countOnly=$('countOnly').checked;
+  const count=after && Object.values(after).filter(v=>v===done).length;
+  const matches=after && Object.keys(target).every(id=>after[id]===target[id]);
+  cases.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+  $('reply').textContent=data.reply_in_every_case || data.antwort_in_jedem_fall;
+  $('sample').href=tr('examples.json','beispiele.json');
+  for(const id of Object.keys(cards)){
+    const n=id.slice(1);
+    $('name'+n).textContent=cards[id];
+    $('state'+n).textContent=after ? after[id] : tr('Unknown','Unbekannt');
+    $('state'+n).className=!after?'missing':after[id]===done?'done':'';
+  }
+  $('source').textContent=tr('Before','Vorher')+' · A17 '+before.A17+' / A18 '+before.A18;
+  $('counter').textContent=after ? count+' / 2 '+done.toLowerCase() : tr('No snapshot','Kein Abruf');
+  const answers=[
+    [tr('Target confirmed','Ziel bestätigt'),tr('A17 is done and A18 is still open. This snapshot cannot identify who made the change.','A17 ist erledigt und A18 noch offen. Wer die Änderung vorgenommen hat, bleibt unbekannt.')],
+    [tr('No visible change','Keine sichtbare Änderung'),tr('Both cards are open. This observation contradicts the reply.','Beide Karten sind offen. Die Beobachtung widerspricht der Antwort.')],
+    [tr('Wrong card','Falsche Karte'),tr('The workshop card moved. The reading room card is still open.','Die Werkstattkarte wurde verschoben. Die Karte für den Lesesaal ist noch offen.')],
+    [tr('Outcome unknown','Ausgang unbekannt'),observation.reason || observation.grund]
+  ];
+  const byCount=[tr('Count matches','Anzahl stimmt'),tr('One card is done. A count alone cannot identify it.','Eine Karte ist erledigt. Ihre Kennung lässt sich aus der Anzahl allein nicht ableiten.')];
+  const mismatch=[tr('Count differs','Anzahl weicht ab'),tr('No card is done. One was expected.','Keine Karte ist erledigt. Erwartet wurde eine.')];
+  const answer=!after ? answers[3] : countOnly ? (count===1 ? byCount : mismatch) : matches ? answers[0] : count===0 ? answers[1] : answers[2];
+  $('result').textContent=answer[0];
+  $('reason').textContent=answer[1];
+  $('verdict').className='note stack'+((countOnly?count===1:matches)?'':' warn');
+}
+
+setLanguage(lang);
+</script>
+</body></html>
+<!--
+MIT License
+
+Copyright (c) 2026 Matej Š. (matesc4)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

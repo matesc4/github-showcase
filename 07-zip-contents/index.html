@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is this the ZIP you meant to share?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122f43;--muted:#465f69;--pine:#00685f;--sea:#d8f3e8;--rust:#9c321f;--sand:#ffe6d6;--line:#cfded8}
+body{margin:0;color:var(--ink);background:#f8f6ef;font:1rem/1.53 system-ui,sans-serif}
+main{width:min(94%,990px);margin:2rem auto 3rem}
+header,.run,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+header{margin-bottom:2.4rem}
+.kicker,.label{font-size:.77rem;font-weight:780;letter-spacing:.11em;text-transform:uppercase}
+.kicker{color:var(--pine)}
+header .kicker:before{content:"";display:inline-block;width:.78rem;height:.78rem;border-radius:4px;background:var(--pine);transform:rotate(12deg);margin-right:.7rem}
+button{color:var(--ink);background:white;border:1px solid #9db5b0;border-radius:12px;padding:.65rem .95rem;font:inherit;font-weight:650;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--pine);box-shadow:0 2px 6px #173a4214}
+button:focus-visible{outline:3px solid #e47823;outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+#lang{white-space:nowrap;display:flex;gap:.33rem}
+h1{font-size:clamp(2rem,4.7vw,3.55rem);max-width:23ch;letter-spacing:-.043em;line-height:1.08;margin:.2rem 0 1rem;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:.5rem 0;color:var(--muted);max-width:72ch}
+#intro{font-size:1.13rem}
+.run{flex-wrap:wrap;justify-content:start;gap:.55rem;margin:1.6rem 0 1rem}
+article{border:1px solid var(--line);border-radius:1.35rem;overflow:hidden;background:white;box-shadow:0 10px 24px #1235450a}
+.panel{padding:1.55rem}
+.summary{background:var(--ink);padding:1.5rem;color:white;align-items:flex-start;flex-wrap:wrap}
+.summary b{display:block;font-size:1.5rem;line-height:1.22}
+.summary span{color:#c4eee5}
+.tag{display:inline-block;font-size:.95rem;background:var(--sea);color:var(--pine);padding:.27rem .66rem;border-radius:.55rem;font-weight:700}
+.warning{color:var(--rust);background:var(--sand)}
+.neutral{background:#e8eef4;color:#345573}
+.row{border-bottom:1px solid var(--line);padding:.78rem .1rem;flex-wrap:wrap}
+.row:last-child{border-bottom:none}
+.row>div{flex:1;min-width:0}
+.row b,.row code,.row small,.row .tag{overflow-wrap:anywhere}
+.row small,.summary span{display:block;margin-top:.3rem}
+.row small{font-size:.94rem;color:var(--muted)}
+code,.mono{font:600 1rem/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag code{font-size:inherit}
+.note{padding:1.1rem 1.5rem;background:#edf5f2}
+.track{display:flex;align-items:stretch;gap:4px;margin:.65rem 0 .45rem}
+.track>*{min-width:0;flex:1;background:var(--sea);color:var(--pine);border-radius:.5rem;text-align:center;padding:1rem .1rem;font-weight:720}
+.track .hot{background:var(--sand);color:var(--rust);outline:2px dashed var(--rust);outline-offset:-2px}
+.track .cold{background:#e8eef4;color:#345573}
+#scope{margin-top:1.4rem;font-size:.97rem}
+@media(max-width:580px){
+ main{width:91%;margin:1rem auto 2rem}header{margin-bottom:1.7rem}
+ .kicker{font-size:.68rem}
+ .panel,.summary,.note{padding:1rem}
+ .row{align-items:flex-start;flex-direction:column;gap:.55rem}
+ .row>*{max-width:100%}
+ .run button{flex-grow:1;font-size:.95rem}
+ .track{gap:3px}.track>*{font-size:.85rem;padding:.7rem .05rem}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker" id="category"></div>
+<div id="lang" role="group" aria-label="Language / Sprache">
+<button lang="en" id="en">EN</button>
+<button lang="de" id="de">DE</button>
+</div>
+</header>
+<h1 id="question"></h1>
+<p id="intro"></p>
+<div class="run" id="choices" role="group"></div>
+<article id="output" aria-live="polite" aria-atomic="true"></article>
+<p id="scope"></p>
+</main>
+<script id="core">
+"use strict";
+// Generated from synthetic entries with Python's zipfile (ZIP_STORED).
+// Each fixture has a central directory and ordinary local file records.
+function sampleZip(which) {
+  const fixtures = [
+    "UEsDBBQAAAAAAAAAIQCjeJIFAwAAAAMAAAAHAAAAZG90LnR4dGRvdFBLAwQUAAAAAAAAACEABVfQQQMAAAADAAAACAAAAHRvbmUudHh0NDQwUEsDBBQAAAAAAAAAIQA2JEHPAgAAAAIAAAAHAAAAdG1wLnR4dDAxUEsBAhQAFAAAAAAAAAAhAKN4kgUDAAAAAwAAAAcAAAAAAAAAAAAAAIABAAAAAGRvdC50eHRQSwECFAAUAAAAAAAAACEABVfQQQMAAAADAAAACAAAAAAAAAAAAAAAgAEoAAAAdG9uZS50eHRQSwECFAAUAAAAAAAAACEANiRBzwIAAAACAAAABwAAAAAAAAAAAAAAgAFRAAAAdG1wLnR4dFBLBQYAAAAAAwADAKAAAAB4AAAAAAA=",
+    "UEsDBBQAAAAAAAAAIQCjeJIFAwAAAAMAAAAHAAAAZG90LnR4dGRvdFBLAwQUAAAAAAAAACEAk2fXNgMAAAADAAAACAAAAHRvbmUudHh0NDQxUEsBAhQAFAAAAAAAAAAhAKN4kgUDAAAAAwAAAAcAAAAAAAAAAAAAAIABAAAAAGRvdC50eHRQSwECFAAUAAAAAAAAACEAk2fXNgMAAAADAAAACAAAAAAAAAAAAAAAgAEoAAAAdG9uZS50eHRQSwUGAAAAAAIAAgBrAAAAUQAAAAAA",
+    "UEsDBBQAAAAAAAAAIQCjeJIFAwAAAAMAAAAHAAAAZG90LnR4dGRvdFBLAQIUABQAAAAAAAAAIQCjeJIFAwAAAAMAAAAHAAAAAAAAAAAAAACAAQAAAABkb3QudHh0UEsFBgAAAAABAAEANQAAACgAAAAAAA==",
+    "UEsDBBQAAAAAAAAAIQCjeJIFAwAAAAMAAAAHAAAAZG90LnR4dGRvdFBLAwQUAAAAAAAAACEABVfQQQMAAAADAAAACAAAAHRvbmUudHh0NDQwUEsDBBQAAAAAAAAAIQCjeJIFAwAAAAMAAAAHAAAAZG90LnR4dGRvdFBLAQIUABQAAAAAAAAAIQCjeJIFAwAAAAMAAAAHAAAAAAAAAAAAAACAAQAAAABkb3QudHh0UEsBAhQAFAAAAAAAAAAhAAVX0EEDAAAAAwAAAAgAAAAAAAAAAAAAAIABKAAAAHRvbmUudHh0UEsBAhQAFAAAAAAAAAAhAKN4kgUDAAAAAwAAAAcAAAAAAAAAAAAAAIABUQAAAGRvdC50eHRQSwUGAAAAAAMAAwCgAAAAeQAAAAAA",
+    "UEsDBBQAAAAAAAAAIQCjeJIFAwAAAAMAAAAHAAAAZG90LnR4dGRvdFBLAwQUAAAAAAAAACEABVfQQQMAAAADAAAACAAAAHRvbmUudHh0NDQwUEsBAhQAFAAAAAAAAAAhAKN4kgUDAAAAAwAAAAcAAAAAAAAAAAAAAIABAAAAAGRvdC50eHRQSwECFAAUAAAAAAAAACEABVfQQQMAAAADAAAACAAAAAAAAAAAAAAAgAEoAAAAdG9uZS50eHRQSwUGAAAAAAIAAgBrAAAAUQAAAAAA"
+];
+  return Uint8Array.from(atob(fixtures[which]), ch => ch.charCodeAt(0));
+}
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++)
+      crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+// Strictly for the built-in layout. Index records by the central directory
+// and cross-check their local headers before inspecting the payload slices.
+function storedEntries(bytes) {
+  function check(condition) { if (!condition) throw Error("layout"); }
+  check(bytes instanceof Uint8Array && bytes.length >= 22 && bytes.length <= 4096);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const u32 = at => view.getUint32(at, true);
+  const u16 = at => view.getUint16(at, true);
+  const end = bytes.length - 22;
+  check(u32(end) === 0x06054b50 && u16(end+20) === 0 && u32(end+4) === 0);
+  const count = u16(end+10);
+  const directory = u32(end+16);
+  check(count <= 8 && count === u16(end+8) && directory + u32(end+12) === end);
+  let p = directory;
+  let local = 0;
+  const entries = [];
+  for (let i = 0; i < count; i++) {
+    check(p + 46 <= end && u32(p) === 0x02014b50);
+    check(local + 30 <= directory && local === u32(p+42) && u32(local) === 0x04034b50);
+    check(u32(p+8) === 0 && u32(local+6) === 0); // no flags or compression
+    check(u32(p+30) === 0 && u16(p+34) === 0 && u16(local+28) === 0);
+    const length = u32(p+20);
+    const n = u16(p+28);
+    check(n > 0 && n <= 64 && n === u16(local+26));
+    check(length === u32(p+24) && length === u32(local+18) && length === u32(local+22));
+    const data = local + 30 + n;
+    check(data + length <= directory && p + 46 + n <= end);
+    const nameBytes = bytes.subarray(p+46, p+46+n);
+    check(nameBytes.every((byte,j) => byte === bytes[local+30+j]));
+    const name = String.fromCharCode(...nameBytes);
+    check(/^[A-Za-z0-9_-]+[.][a-z]+$/.test(name));
+    const payload = bytes.subarray(data, data + length);
+    const crc = crc32(payload);
+    if (u32(p+16) !== crc || u32(local+14) !== crc) throw Error("crc");
+    entries.push({name, payload});
+    local = data + length;
+    p += 46 + n;
+  }
+  check(local === directory && p === end);
+  return entries;
+}
+
+function compareZip(bytes) {
+  const encode = text => new TextEncoder().encode(text);
+  const expected = new Map([["dot.txt", encode("dot")], ["tone.txt", encode("440")]]);
+  const seen = new Set();
+  const report = [];
+  for (const {name, payload} of storedEntries(bytes)) {
+    const wanted = expected.get(name);
+    let status = "match";
+    if (seen.has(name)) status = "duplicate";
+    else if (!wanted) status = "extra";
+    else if (wanted.length !== payload.length || wanted.some((b,i) => b !== payload[i]))
+      status = "changed";
+    report.push({name, wanted, payload, status});
+    seen.add(name);
+  }
+  for (const [name,wanted] of expected)
+    if (!seen.has(name)) report.push({name, wanted, status: "missing"});
+  return report;
+}
+
+</script>
+<script>
+"use strict";
+const copy = {
+  "en": {
+    "title": "Is this the ZIP you meant to share?",
+    "category": "07   /   ZIP contents",
+    "intro": "An archive can pass its checksum tests and still contain a changed file. Compare the names and bytes with a separate reference.",
+    "options": [
+      "Extra file",
+      "Changed bytes",
+      "Missing file",
+      "Duplicate name",
+      "Exact match"
+    ],
+    "scope": "Five tiny synthetic ZIP archives are embedded in this page. The reader accepts only their simple uncompressed layout. It never writes files to disk."
+  },
+  "de": {
+    "title": "Ist das die richtige ZIP-Datei?",
+    "category": "07   /   ZIP-Inhalte",
+    "intro": "Ein Archiv kann alle Prüfsummen bestehen und dennoch eine geänderte Datei enthalten. Vergleiche Namen und Bytes mit einer getrennten Vorgabe.",
+    "options": [
+      "Zusätzliche Datei",
+      "Geänderte Bytes",
+      "Fehlende Datei",
+      "Doppelter Name",
+      "Genau passend"
+    ],
+    "scope": "Die Seite enthält fünf kleine künstliche ZIP-Archive. Der Leser unterstützt nur deren einfachen Aufbau ohne Kompression. Er schreibt keine Dateien auf die Festplatte."
+  }
+};
+const el = id => document.getElementById(id);
+let language = new URLSearchParams(location.search).get("lang") === "de" ? "de" : "en";
+let active = 0;
+const t = (en,de) => language === "de" ? de : en;
+const escapeText = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const mono = text => '<code>' + escapeText(text) + '</code>';
+function row(name, detail, result, tone = "") {
+  return '<div class="row"><div><b>' + name + '</b><small>' + detail +
+         '</small></div><span class="tag ' + tone + '">' + result + '</span></div>';
+}
+function panel(title, subtitle, verdict, tone, body, note) {
+  return '<div class="summary"><div><b>' + title + '</b><span>' + subtitle + '</span></div>' +
+    '<strong class="tag ' + tone + '">' + verdict + '</strong></div>' +
+    '<div class="panel">' + body + '</div><div class="note">' + note + '</div>';
+}
+function view(which) {
+  const bytes = sampleZip(which);
+  const records = compareZip(bytes);
+  const ok = records.every(item => item.status === "match");
+  const statuses = {
+    match:t("Match","Identisch"), duplicate:t("Duplicate","Doppelt"),
+    changed:t("Changed","Geändert"), extra:t("Unexpected","Unerwartet"), missing:t("Missing","Fehlt")
+  };
+  const display = bytes => bytes ? mono(new TextDecoder().decode(bytes)) : "—";
+  const body = records.map(({name,wanted,payload,status}) =>
+    row(mono(name),t("Expected ","Erwartet ") + display(wanted) +
+       t("   ·   Found ","   ·   Gefunden ") + display(payload), statuses[status],
+       status === "match" ? "" : "warning")
+  ).join("");
+  const notes = [
+    t("The archive can be read. The extra file still disqualifies it.",
+      "Das Archiv ist lesbar. Die zusätzliche Datei schließt es trotzdem aus."),
+    t("Both versions have three bytes. The archive's CRC matches 441, but the reference requires 440.",
+      "Beide Varianten haben drei Byte. Die CRC des Archivs passt zu 441, die Vorgabe verlangt 440."),
+    t("Every stored file passes its check. One required file never arrived.",
+      "Jede enthaltene Datei besteht ihre Prüfung. Eine erforderliche Datei fehlt im Archiv."),
+    t("A name must occur exactly once, even if both copies have identical bytes.",
+      "Jeder Name darf nur einmal vorkommen, auch wenn beide Kopien dieselben Bytes enthalten."),
+    t("Each name occurs exactly once and every byte matches the reference.",
+      "Jeder Name kommt genau einmal vor und jedes Byte stimmt mit der Vorgabe überein.")
+  ];
+  return panel(t("All CRCs match","Alle CRC-Prüfsummen stimmen"),
+    "ZIP   ·   " + bytes.length + t(" bytes"," Byte"),
+    ok ? t("Content matches","Inhalt passt") : t("Content differs","Inhalt weicht ab"),
+    ok ? "" : "warning",body,notes[which]);
+}
+
+function render() {
+  const page = copy[language];
+  document.documentElement.lang = language;
+  document.title = page.title;
+  el("category").textContent = page.category;
+  el("question").textContent = page.title;
+  el("intro").textContent = page.intro;
+  el("scope").textContent = page.scope;
+  for (const id of ["en","de"]) el(id).setAttribute("aria-pressed", String(id === language));
+  const buttons = el("choices");
+  buttons.setAttribute("aria-label",t("Choose a case","Fall auswählen"));
+  page.options.forEach((text, index) => {
+    if (!buttons.children[index]) {
+      const button = document.createElement("button");
+      button.onclick = () => { active = index; render(); };
+      buttons.appendChild(button);
+    }
+    const button = buttons.children[index];
+    button.textContent = text;
+    button.setAttribute("aria-pressed", String(index === active));
+  });
+  el("output").innerHTML = view(active);
+}
+for (const id of ["en","de"]) el(id).onclick = () => { language = id; render(); };
+render();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Matej Š. (matesc4)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

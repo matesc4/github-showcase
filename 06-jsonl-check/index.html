@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which lines can you keep?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122f43;--muted:#465f69;--pine:#00685f;--sea:#d8f3e8;--rust:#9c321f;--sand:#ffe6d6;--line:#cfded8}
+body{margin:0;color:var(--ink);background:#f8f6ef;font:1rem/1.53 system-ui,sans-serif}
+main{width:min(94%,990px);margin:2rem auto 3rem}
+header,.run,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+header{margin-bottom:2.4rem}
+.kicker,.label{font-size:.77rem;font-weight:780;letter-spacing:.11em;text-transform:uppercase}
+.kicker{color:var(--pine)}
+header .kicker:before{content:"";display:inline-block;width:.78rem;height:.78rem;border-radius:4px;background:var(--pine);transform:rotate(12deg);margin-right:.7rem}
+button{color:var(--ink);background:white;border:1px solid #9db5b0;border-radius:12px;padding:.65rem .95rem;font:inherit;font-weight:650;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--pine);box-shadow:0 2px 6px #173a4214}
+button:focus-visible{outline:3px solid #e47823;outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+#lang{white-space:nowrap;display:flex;gap:.33rem}
+h1{font-size:clamp(2rem,4.7vw,3.55rem);max-width:23ch;letter-spacing:-.043em;line-height:1.08;margin:.2rem 0 1rem;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:.5rem 0;color:var(--muted);max-width:72ch}
+#intro{font-size:1.13rem}
+.run{flex-wrap:wrap;justify-content:start;gap:.55rem;margin:1.6rem 0 1rem}
+article{border:1px solid var(--line);border-radius:1.35rem;overflow:hidden;background:white;box-shadow:0 10px 24px #1235450a}
+.panel{padding:1.55rem}
+.summary{background:var(--ink);padding:1.5rem;color:white;align-items:flex-start;flex-wrap:wrap}
+.summary b{display:block;font-size:1.5rem;line-height:1.22}
+.summary span{color:#c4eee5}
+.tag{display:inline-block;font-size:.95rem;background:var(--sea);color:var(--pine);padding:.27rem .66rem;border-radius:.55rem;font-weight:700}
+.warning{color:var(--rust);background:var(--sand)}
+.neutral{background:#e8eef4;color:#345573}
+.row{border-bottom:1px solid var(--line);padding:.78rem .1rem;flex-wrap:wrap}
+.row:last-child{border-bottom:none}
+.row>div{flex:1;min-width:0}
+.row b,.row code,.row small,.row .tag{overflow-wrap:anywhere}
+.row small,.summary span{display:block;margin-top:.3rem}
+.row small{font-size:.94rem;color:var(--muted)}
+code,.mono{font:600 1rem/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag code{font-size:inherit}
+.note{padding:1.1rem 1.5rem;background:#edf5f2}
+.track{display:flex;align-items:stretch;gap:4px;margin:.65rem 0 .45rem}
+.track>*{min-width:0;flex:1;background:var(--sea);color:var(--pine);border-radius:.5rem;text-align:center;padding:1rem .1rem;font-weight:720}
+.track .hot{background:var(--sand);color:var(--rust);outline:2px dashed var(--rust);outline-offset:-2px}
+.track .cold{background:#e8eef4;color:#345573}
+#scope{margin-top:1.4rem;font-size:.97rem}
+@media(max-width:580px){
+ main{width:91%;margin:1rem auto 2rem}header{margin-bottom:1.7rem}
+ .kicker{font-size:.68rem}
+ .panel,.summary,.note{padding:1rem}
+ .row{align-items:flex-start;flex-direction:column;gap:.55rem}
+ .row>*{max-width:100%}
+ .run button{flex-grow:1;font-size:.95rem}
+ .track{gap:3px}.track>*{font-size:.85rem;padding:.7rem .05rem}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker" id="category"></div>
+<div id="lang" role="group" aria-label="Language / Sprache">
+<button lang="en" id="en">EN</button>
+<button lang="de" id="de">DE</button>
+</div>
+</header>
+<h1 id="question"></h1>
+<p id="intro"></p>
+<div class="run" id="choices" role="group"></div>
+<article id="output" aria-live="polite" aria-atomic="true"></article>
+<p id="scope"></p>
+</main>
+<script id="core">
+"use strict";
+function sampleLines(index) {
+  return [
+    '{"n":1}\n{?}\n{"n":2,"n":3}\n{"n":4}',
+    '{"x":"A\u2028B\u2029C"}\r\n{"n":4}',
+    '{"n":1}\n{"x":"' + "ñ".repeat(13) + '"}\n{"n":4}\n',
+    '{"a":{"n":1},"b":{"n":2}}\n{"a":{"n":1,"\\u006e":2}}'
+  ][index];
+}
+
+// Run only after JSON.parse has established the grammar. Each object owns
+// its key set. Quoted values and escaped quotes cannot introduce new keys.
+function hasDuplicate(line) {
+  const scope = [];
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === "{") scope.push(new Set());
+    else if (ch === "}") scope.pop();
+    else if (ch === '"') {
+      const start = i;
+      while (line[++i] !== '"') if (line[i] === "\\") i++;
+      const end = i + 1;
+      while (line[i+1] === " " || line[i+1] === "\t" || line[i+1] === "\r") i++;
+      if (line[i+1] === ":") {
+        const key = JSON.parse(line.slice(start, end));
+        const keys = scope.at(-1);
+        if (keys.has(key)) return true;
+        keys.add(key);
+      }
+    }
+  }
+  return false;
+}
+
+function checkLines(text) {
+  const encoder = new TextEncoder();
+  if (text.length > 4096 || encoder.encode(text).length > 4096) throw Error("size");
+  const lines = text.split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  return lines.map((raw, index) => {
+    const end = index < lines.length - 1 || text.endsWith("\n");
+    const line = end && raw.endsWith("\r") ? raw.slice(0, -1) : raw;
+    const bytes = encoder.encode(line).length;
+    const report = { number: index + 1, bytes, code: "ok" };
+    if (bytes > 32) report.code = "long";
+    else {
+      try { JSON.parse(line); }
+      catch { report.code = "syntax"; return report; }
+      if (hasDuplicate(line)) report.code = "duplicate";
+    }
+    return report;
+  });
+}
+
+</script>
+<script>
+"use strict";
+const copy = {
+  "en": {
+    "title": "Which lines can you keep?",
+    "category": "06   /   JSON Lines",
+    "intro": "A broken record can interrupt an entire import. Inspect each line on its own and see exactly where the next usable record starts.",
+    "options": [
+      "Mixed records",
+      "Unicode separators",
+      "Byte limit",
+      "Nested objects"
+    ],
+    "scope": "The demo checks small, already decoded JavaScript strings. It reports syntax and key collisions, without checking a schema or validating the original file encoding."
+  },
+  "de": {
+    "title": "Welche Zeilen sind noch brauchbar?",
+    "category": "06   /   JSON Lines",
+    "intro": "Ein fehlerhafter Datensatz kann einen ganzen Import unterbrechen. Prüfe jede Zeile einzeln und sieh, wo der nächste brauchbare Datensatz beginnt.",
+    "options": [
+      "Gemischte Daten",
+      "Unicode-Trennzeichen",
+      "Bytegrenze",
+      "Verschachtelte Objekte"
+    ],
+    "scope": "Die Demo prüft kleine, bereits decodierte JavaScript-Zeichenketten auf Syntaxfehler und doppelte Schlüssel. Das Datenschema und die ursprüngliche Dateicodierung bleiben ungeprüft."
+  }
+};
+const el = id => document.getElementById(id);
+let language = new URLSearchParams(location.search).get("lang") === "de" ? "de" : "en";
+let active = 0;
+const t = (en,de) => language === "de" ? de : en;
+const escapeText = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const mono = text => '<code>' + escapeText(text) + '</code>';
+function row(name, detail, result, tone = "") {
+  return '<div class="row"><div><b>' + name + '</b><small>' + detail +
+         '</small></div><span class="tag ' + tone + '">' + result + '</span></div>';
+}
+function panel(title, subtitle, verdict, tone, body, note) {
+  return '<div class="summary"><div><b>' + title + '</b><span>' + subtitle + '</span></div>' +
+    '<strong class="tag ' + tone + '">' + verdict + '</strong></div>' +
+    '<div class="panel">' + body + '</div><div class="note">' + note + '</div>';
+}
+function view(which) {
+  const source = sampleLines(which);
+  const items = source.split(/\r?\n/);
+  const result = checkLines(source);
+  const accepted = result.filter(({code}) => code === "ok").length;
+  const labels = {
+    ok: t("Accepted","Gültig"), syntax: t("Syntax error","Syntaxfehler"),
+    duplicate: t("Repeated key","Doppelter Schlüssel"), long: t("Over 32 bytes","Über 32 Byte")
+  };
+  const display = text => text.replaceAll("\u2028","⟨U+2028⟩").replaceAll("\u2029","⟨U+2029⟩");
+  const body = result.map(({number,bytes,code},i) =>
+    row(mono(display(items[i])),
+      t("Line ","Zeile ") + number + "   ·   " + bytes + t(" bytes"," Byte"),
+      labels[code],code === "ok" ? "" : "warning")
+  ).join("");
+  const notes = [
+    t("The final line is complete even without a newline. A later value for n on line 3 would hide the earlier one.",
+      "Die letzte Zeile ist auch ohne Abschlussumbruch vollständig. In Zeile 3 würde der spätere Wert für n den ersten verdecken."),
+    t("The markers show two actual Unicode separators inside a string. Only the line feed between the records creates a new line.",
+      "Die Markierungen zeigen zwei echte Unicode-Trennzeichen im Text. Erst das LF zwischen den Datensätzen beginnt eine neue Zeile."),
+    t("Each ñ takes two UTF-8 bytes. The long line is skipped, then checking resumes on the next line.",
+      "Jedes ñ belegt zwei UTF-8-Byte. Nach der zu langen Zeile geht die Prüfung mit der nächsten Zeile weiter."),
+    t("Different objects may each have an n. Within one object the escaped spelling \\u006e is the same key as n.",
+      "Verschiedene Objekte dürfen jeweils ein n enthalten. Innerhalb eines Objekts bezeichnet auch \\u006e den Schlüssel n.")
+  ];
+  return panel(accepted + t(" of "," von ") + result.length + t(" lines accepted"," Zeilen gültig"),
+    t("UTF-8   ·   32 bytes per line","UTF-8   ·   32 Byte je Zeile"),
+    accepted === result.length ? t("Complete","Vollständig") : t("Check flagged lines","Markierte Zeilen prüfen"),
+    accepted === result.length ? "" : "warning",body,notes[which]);
+}
+
+function render() {
+  const page = copy[language];
+  document.documentElement.lang = language;
+  document.title = page.title;
+  el("category").textContent = page.category;
+  el("question").textContent = page.title;
+  el("intro").textContent = page.intro;
+  el("scope").textContent = page.scope;
+  for (const id of ["en","de"]) el(id).setAttribute("aria-pressed", String(id === language));
+  const buttons = el("choices");
+  buttons.setAttribute("aria-label",t("Choose a case","Fall auswählen"));
+  page.options.forEach((text, index) => {
+    if (!buttons.children[index]) {
+      const button = document.createElement("button");
+      button.onclick = () => { active = index; render(); };
+      buttons.appendChild(button);
+    }
+    const button = buttons.children[index];
+    button.textContent = text;
+    button.setAttribute("aria-pressed", String(index === active));
+  });
+  el("output").innerHTML = view(active);
+}
+for (const id of ["en","de"]) el(id).onclick = () => { language = id; render(); };
+render();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Matej Š. (matesc4)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

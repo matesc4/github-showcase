@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>What actually changed?</title>
+<style>
+:root{color-scheme:light;--ink:#122c42;--deep:#102839;--t:#00695e;--mint:#9ae3cc;--wash:#e3f3ec;--paper:#fbf9f2;--muted:#4e6472;--line:#cdd8d8;--alert:#a3371c;--peach:#ffebe0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.53 system-ui,-apple-system,"Segoe UI",sans-serif}
+html[lang=de] [lang=en],html[lang=en] [lang=de],[hidden]{display:none!important}
+a{color:inherit;text-underline-offset:.2em}
+button,input,select{font:inherit;color:inherit}
+button,.pill{min-height:44px;background:white;border:1px solid var(--line);border-radius:11px;padding:.56em .95em;cursor:pointer;text-decoration:none;font-size:.92rem;font-weight:650;line-height:1.35}
+button:hover,.pill:hover{border-color:var(--t);background:var(--wash)}
+button[aria-pressed=true],button.strong,.pill{color:white;background:var(--t);border-color:var(--t)}
+.strong:hover,.pill:hover{background:#004940}
+:focus-visible{outline:3px solid #d16222;outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3,button{overflow-wrap:anywhere;hyphens:auto}
+h1,h2,h3{line-height:1.13;text-wrap:balance;letter-spacing:-.036em}
+h1{font-size:clamp(2rem,4.2vw,3.8rem);max-width:22ch}
+h2{font-size:clamp(1.45rem,2.4vw,2.2rem)}
+h3{font-size:1.22rem}
+p{max-width:68ch;text-wrap:pretty}
+.wrap{width:min(1190px,92%);margin:auto}
+header{background:var(--deep);color:#fffdf6}
+nav,.row,.foot,.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:18px 0;border-bottom:1px solid #ffffff27}
+nav a,.mark{font-weight:700;font-size:.95rem;text-decoration:none}
+.mark{display:flex;align-items:center;gap:12px}
+.mark i{height:25px;width:25px;display:inline-block;background:linear-gradient(90deg,#9ae3cc 43%,transparent 43% 57%,#ffb47c 57%);border-radius:50%;transform:rotate(36deg)}
+.switch{gap:2px;background:#203e51;padding:3px;border-radius:12px}
+.switch button{border:0;background:none;color:white;padding:.5rem .85rem;min-height:38px}
+.switch [aria-pressed=true]{color:var(--deep);background:var(--mint)}
+.lead{padding:clamp(26px,4vw,54px) 0}
+.lead p:last-child{margin-top:16px;color:#d6e5e9;font-size:1.08rem}
+.tag{font:700 .77rem/1.5 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.11em;color:var(--t);margin:0 0 .8em}
+header .tag{color:var(--mint)}
+.foot{padding:23px 0 42px;border-top:1px solid var(--line);font-size:.89rem;color:var(--muted)}
+main{padding-block:32px 48px}
+.box{padding:clamp(17px,3vw,34px);border:1px solid var(--line);border-radius:20px;background:white;min-width:0}
+.grid{display:grid;grid-template-columns:1.42fr 1fr;gap:20px;align-items:start}
+.stack{display:grid;gap:16px}
+.stack>*{min-width:0}
+.note{padding:16px 18px;border-left:4px solid var(--t);background:var(--wash);border-radius:4px 12px 12px 4px;line-height:1.48}
+.warn{border-color:var(--alert);background:var(--peach)}
+.small,figcaption{font-size:.92rem;color:var(--muted)}
+code,.num{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+code{overflow-wrap:anywhere}
+img{display:block;width:100%;height:auto}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.wrap{width:min(92%,660px)}main{padding-block:22px 34px}}
+@media(max-width:500px){body{font-size:16px;overflow-wrap:anywhere}nav{gap:8px}.switch button{padding:.45em .65em}nav a,.mark{font-size:.84rem}.lead p:last-child{font-size:1rem}.row{gap:9px}.box{border-radius:14px}.foot{align-items:flex-start;flex-direction:column}h1{overflow-wrap:anywhere}}
+
+.lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:5%}
+.lead h1{font-size:clamp(2.5rem,5vw,4.45rem);max-width:17ch}
+.lead p{max-width:52ch}
+.feature{position:relative;display:block;padding:13px;border:1px solid #ffffff38;background:#ffffff0b;border-radius:19px;text-decoration:none}
+.feature img{border-radius:11px}
+.feature .row{padding:11px 5px 1px;font-size:.9rem;font-weight:650;color:var(--mint)}
+.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:25px}
+.filters button{border-radius:40px}
+output{margin-left:auto;font:600 .85rem Consolas,monospace;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+article{position:relative;background:white;border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:box-shadow .16s,border-color .16s}
+article:hover,article:focus-within{box-shadow:0 9px 26px #173a4e12;border-color:var(--t)}
+.art{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;aspect-ratio:1.84;background:#f0f3ef;border-bottom:1px solid var(--line);overflow:hidden}
+.art>img{max-width:100%;height:100%;max-height:100%;object-fit:contain;min-height:0}
+.pair{position:relative;width:100%;height:100%}
+.pair img{position:absolute;height:100%;object-fit:cover}
+.pair img+img{clip-path:inset(0 0 0 72%)}
+.pair:after{content:'';position:absolute;inset:0 auto 0 72%;width:2px;background:white}
+.content{padding:21px;display:flex;flex-direction:column;flex:1}
+.content .tag{font-size:.72rem}
+.content h2{font-size:1.39rem;letter-spacing:-.026em}
+.content h2 a{text-decoration:none}
+.content h2 a:after{content:'';position:absolute;inset:0}
+.content p{font-size:.96rem;color:var(--muted);margin:12px 0 18px}
+.bottom{margin-top:auto;border-top:1px solid #e6eae9;padding-top:12px;font-size:.88rem;color:var(--t);font-weight:700}
+.bottom a{position:relative;padding:.4em 0;z-index:1;font-weight:500;color:var(--muted)}
+[data-group=reason] .tag{color:#684e8e}
+[data-group=visual] .tag{color:#8f451e}
+[data-group=screen] .tag{color:#285784}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.lead{grid-template-columns:1fr;gap:22px}.feature{max-width:490px}.lead h1{font-size:clamp(2.15rem,8vw,3.3rem)}.content{padding:16px}.cards{gap:16px}}
+@media(max-width:630px){.cards{grid-template-columns:1fr}.filters button{font-size:.8rem;padding:.5em .8em}.filters{gap:6px}.content{padding:20px}}
+</style></head>
+<body>
+<header><div class="wrap"><nav><div class="mark"><i></i><span lang="en">Software portfolio</span><span lang="de">Software-Portfolio</span></div>
+<div class="switch"><button data-lang="en" aria-label="English">EN</button><button data-lang="de" aria-label="Deutsch">DE</button></div></nav>
+<div class="lead"><div><p class="tag"><span lang="en">13 interactive examples · Offline</span><span lang="de">13 interaktive Beispiele · Offline</span></p><h1><span lang="en">What actually changed?</span><span lang="de">Was hat sich wirklich geändert?</span></h1><p><span lang="en">Trace a late reply, check an AI action or find the mismatch in a report. Every example gives you a small, repeatable test.</span><span lang="de">Verfolge eine verspätete Antwort, prüfe eine KI-Aktion oder finde den Widerspruch in einem Bericht. Jeden Versuch kannst du selbst wiederholen.</span></p></div><a class="feature" data-page="tool-use-case-study/index.html" href="tool-use-case-study/index.html?lang=en"><img alt="" data-image="tool-use-case-study/preview" src="tool-use-case-study/preview.svg"><div class="row"><span lang="en">Start with the task board</span><span lang="de">Mit dem Aufgabenbrett starten</span><span>↗</span></div></a></div>
+</div></header>
+<main class="wrap"><noscript>Enable JavaScript for the controls. / Bitte JavaScript für die Bedienung aktivieren.</noscript><div class="filters"><button data-topic="all"><span lang="en">All 13</span><span lang="de">Alle 13</span></button><button data-topic="screen"><span lang="en">Interface timing</span><span lang="de">Zeitverhalten</span></button><button data-topic="data"><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></button><button data-topic="reason"><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></button><button data-topic="visual"><span lang="en">Images & geometry</span><span lang="de">Bilder & Geometrie</span></button><output id="count" aria-live="polite"></output></div><div class="cards"><article data-group="visual">
+<div class="art"><div class="pair"><img src="local-photo-prep/examples/eingabe.png" alt=""><img src="local-photo-prep/examples/ausgabe.jpg" alt=""></div></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Images & geometry</span><span lang="de">Bilder & Geometrie</span></span><span>A</span></div>
+<h2><a href="local-photo-prep/index.html?lang=en" data-page="local-photo-prep/index.html"><span lang="en">Cover an ID before resizing</span><span lang="de">Kennung vor dem Verkleinern abdecken</span></a></h2>
+<p><span lang="en">Compare a 960 × 600 test image with the masked 720 × 450 JPEG.</span><span lang="de">Vergleiche das Testbild mit 960 × 600 Pixeln und das abgedeckte JPEG mit 720 × 450 Pixeln.</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="local-photo-prep/" href="local-photo-prep/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="reason">
+<div class="art"><img src="tool-use-case-study/preview.svg" data-image="tool-use-case-study/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></span><span>B</span></div>
+<h2><a href="tool-use-case-study/index.html?lang=en" data-page="tool-use-case-study/index.html"><span lang="en">Did the assistant move the right card?</span><span lang="de">Hat die KI die richtige Karte verschoben?</span></a></h2>
+<p><span lang="en">Four identical replies, four board states. In two cases the count looks right.</span><span lang="de">Vier gleiche Antworten, vier Zustände. In zwei Fällen stimmt die Anzahl der erledigten Karten.</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="tool-use-case-study/" href="tool-use-case-study/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="reason">
+<div class="art"><img src="document-review-demo/preview.svg" data-image="document-review-demo/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></span><span>C</span></div>
+<h2><a href="document-review-demo/index.html?lang=en" data-page="document-review-demo/index.html"><span lang="en">Two totals for one project</span><span lang="de">Zwei Summen für einen Auftrag</span></a></h2>
+<p><span lang="en">Check a €1,480 summary against three approved line items. Which figure changes?</span><span lang="de">Prüfe die Angabe von 1.480 € anhand von drei freigegebenen Positionen. Welche Zahl ändert sich?</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="document-review-demo/" href="document-review-demo/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="screen">
+<div class="art"><img src="01-late-responses/preview.svg" data-image="01-late-responses/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Interface timing</span><span lang="de">Zeitverhalten</span></span><span>01</span></div>
+<h2><a href="01-late-responses/index.html?lang=en" data-page="01-late-responses/index.html"><span lang="en">When the oldest reply arrives last</span><span lang="de">Wenn die älteste Antwort zuletzt kommt</span></a></h2>
+<p><span lang="en">Open A, B and A again. A request number keeps the new blue palette on screen.</span><span lang="de">Öffne A, B und wieder A. Eine Aufrufnummer hält die neue blaue Palette im Bild.</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="01-late-responses/" href="01-late-responses/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="screen">
+<div class="art"><img src="02-save-while-typing/preview.svg" data-image="02-save-while-typing/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Interface timing</span><span lang="de">Zeitverhalten</span></span><span>02</span></div>
+<h2><a href="02-save-while-typing/index.html?lang=en" data-page="02-save-while-typing/index.html"><span lang="en">Typing while a save is pending</span><span lang="de">Tippen während des Speicherns</span></a></h2>
+<p><span lang="en">The save confirms Alpha. The editor must keep Beta as an unsaved draft.</span><span lang="de">Die Bestätigung gilt für Alpha. Beta muss als ungespeicherter Entwurf erhalten bleiben.</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="02-save-while-typing/" href="02-save-while-typing/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="screen">
+<div class="art"><img src="03-copy-feedback/preview.svg" data-image="03-copy-feedback/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Interface timing</span><span lang="de">Zeitverhalten</span></span><span>03</span></div>
+<h2><a href="03-copy-feedback/index.html?lang=en" data-page="03-copy-feedback/index.html"><span lang="en">Two clicks, two timers</span><span lang="de">Zwei Klicks, zwei Timer</span></a></h2>
+<p><span lang="en">Click again after 1.5 seconds. The second message should last until 3.5 seconds.</span><span lang="de">Nach 1,5 Sekunden folgt der zweite Klick. Die zweite Meldung soll bis Sekunde 3,5 bleiben.</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="03-copy-feedback/" href="03-copy-feedback/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="visual">
+<div class="art"><img src="04-mesh-edges/preview.svg" data-image="04-mesh-edges/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Images & geometry</span><span lang="de">Bilder & Geometrie</span></span><span>04</span></div>
+<h2><a href="04-mesh-edges/index.html?lang=en" data-page="04-mesh-edges/index.html"><span lang="en">Which mesh edges are wrong?</span><span lang="de">Welche Netzkanten sind fehlerhaft?</span></a></h2>
+<p><span lang="en">Remove, duplicate or flip one face of a tetrahedron. Compare the three affected edges.</span><span lang="de">Entferne, verdopple oder drehe eine Fläche des Tetraeders um. Vergleiche die drei betroffenen Kanten.</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="04-mesh-edges/" href="04-mesh-edges/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="reason">
+<div class="art"><img src="05-gguf-metadata/preview.svg" data-image="05-gguf-metadata/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></span><span>05</span></div>
+<h2><a href="05-gguf-metadata/index.html?lang=en" data-page="05-gguf-metadata/index.html"><span lang="en">Read a GGUF header</span><span lang="de">Einen GGUF-Kopf lesen</span></a></h2>
+<p><span lang="en">Inspect three text fields and zero tensors. Cut one byte and find where the reader stops.</span><span lang="de">Prüfe drei Textfelder und null Tensoren. Was passiert, wenn das letzte Byte fehlt?</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="05-gguf-metadata/" href="05-gguf-metadata/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="data">
+<div class="art"><img src="06-jsonl-check/preview.svg" data-image="06-jsonl-check/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></span><span>06</span></div>
+<h2><a href="06-jsonl-check/index.html?lang=en" data-page="06-jsonl-check/index.html"><span lang="en">Recover valid JSONL rows</span><span lang="de">Gültige JSONL-Zeilen retten</span></a></h2>
+<p><span lang="en">Keep rows 1 and 4. Distinguish broken syntax from a duplicate key.</span><span lang="de">Behalte Zeile 1 und 4. Unterscheide einen Syntaxfehler von einem doppelten Schlüssel.</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="06-jsonl-check/" href="06-jsonl-check/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="data">
+<div class="art"><img src="07-zip-contents/preview.svg" data-image="07-zip-contents/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></span><span>07</span></div>
+<h2><a href="07-zip-contents/index.html?lang=en" data-page="07-zip-contents/index.html"><span lang="en">One extra file in a ZIP</span><span lang="de">Eine Datei zu viel im ZIP</span></a></h2>
+<p><span lang="en">An archive can open correctly and still contain a file outside the approved list.</span><span lang="de">Ein lesbares Archiv kann eine Datei enthalten, die auf der Freigabeliste fehlt.</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="07-zip-contents/" href="07-zip-contents/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="data">
+<div class="art"><img src="08-accent-search/preview.svg" data-image="08-accent-search/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></span><span>08</span></div>
+<h2><a href="08-accent-search/index.html?lang=en" data-page="08-accent-search/index.html"><span lang="en">Find Café on line 7</span><span lang="de">Café in Zeile 7 finden</span></a></h2>
+<p><span lang="en">Search for “cafe #7” across accents while keeping line 70 out of the results.</span><span lang="de">Suche mit „cafe #7“ auch nach „Café“. Zeile 70 soll dabei kein Treffer sein.</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="08-accent-search/" href="08-accent-search/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="data">
+<div class="art"><img src="09-write-conflicts/preview.svg" data-image="09-write-conflicts/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></span><span>09</span></div>
+<h2><a href="09-write-conflicts/index.html?lang=en" data-page="09-write-conflicts/index.html"><span lang="en">Two writers, one version</span><span lang="de">Zwei Schreibzugriffe, eine Version</span></a></h2>
+<p><span lang="en">Both writers start from the same version. The second must detect the first change.</span><span lang="de">Beide starten mit derselben Version. Der zweite Schreibversuch muss die erste Änderung erkennen.</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="09-write-conflicts/" href="09-write-conflicts/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article><article data-group="data">
+<div class="art"><img src="10-folder-inventory/preview.svg" data-image="10-folder-inventory/preview" loading="lazy" alt=""></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></span><span>10</span></div>
+<h2><a href="10-folder-inventory/index.html?lang=en" data-page="10-folder-inventory/index.html"><span lang="en">Count files without looping</span><span lang="de">Dateien ohne Endlosschleife zählen</span></a></h2>
+<p><span lang="en">Count two files, skip a link back to the parent and check what makes a count incomplete.</span><span lang="de">Zähle zwei Dateien, überspringe einen Rückverweis und prüfe, wann die Zählung unvollständig ist.</span></p>
+<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="10-folder-inventory/" href="10-folder-inventory/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article></div></main>
+<footer class="wrap foot"><p><span lang="en">Fictional data throughout. The demos run locally.</span><span lang="de">Alle Daten sind erfunden. Die Demos laufen lokal.</span></p><a href="README.md" data-guide=""><span lang="en">Read the guide</span><span lang="de">Anleitung lesen</span> ↗</a></footer>
+<details class="wrap" style="padding-bottom:32px"><summary style="cursor:pointer;font-size:.95rem;color:var(--t);font-weight:650"><span lang="de">MIT-Lizenz</span><span lang="en">MIT License</span></summary><pre style="font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere" lang="en-US">MIT License
+
+Copyright (c) 2026 Matej Š. (matesc4)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+<script>
+const titles = ["What actually changed?", "Was hat sich wirklich geändert?"];
+
+'use strict';
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+let lang = query.get('lang') === 'de' ? 'de' : 'en';
+const tr = (en,de) => lang === 'de' ? de : en;
+function setLanguage(next) {
+  lang = next;
+  document.documentElement.lang = lang;
+  document.title = tr(...titles);
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+  document.querySelectorAll('[data-page]').forEach(a=>a.href=a.dataset.page+'?lang='+lang);
+  document.querySelectorAll('[data-guide]').forEach(a=>a.href=a.dataset.guide+(a.dataset.guide?tr('README.en.md','README.md'):tr('README.md','README.de.md')));
+  document.querySelectorAll('[data-image]').forEach(im=>im.src=im.dataset.image+tr('.svg','.de.svg'));
+  draw();
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
+  setLanguage(b.dataset.lang);
+  try { history.replaceState(null,'','?lang='+lang+location.hash); } catch { /* Local file URLs can disallow changes to history. */ }
+});
+
+
+let topic='all';
+const filters=document.querySelectorAll('[data-topic]');
+function draw(){
+  let count=0;
+  filters.forEach(button=>button.setAttribute('aria-pressed',String(topic===button.dataset.topic)));
+  document.querySelectorAll('[data-group]').forEach(card=>{
+    card.hidden=topic!=='all' && card.dataset.group!==topic;
+    if(!card.hidden) count++;
+  });
+  $('count').textContent=count+tr(' of ',' von ')+'13';
+}
+filters.forEach(b=>b.onclick=()=>{topic=b.dataset.topic;draw()});
+
+setLanguage(lang);
+</script>
+</body></html>
