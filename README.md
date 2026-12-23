@@ -8,11 +8,11 @@ Independent bilingual work samples focused on Linux and Kubernetes operations, l
 
 | Work sample | What it demonstrates |
 | --- | --- |
-| **[Kubernetes readiness & rollback lab](11-incident-triage/kind-lab/README.en.md)** | A real disposable kind cluster, an intentionally broken readiness probe, retained old ready endpoints and verified Deployment rollback. [Observed CI evidence](https://github.com/matesc4/github-showcase/actions/runs/51333254262/job/158585616980). |
+| **[Kubernetes readiness & rollback lab](11-incident-triage/kind-lab/README.en.md)** | What happens when new pods fail their readiness check? A temporary Kubernetes cluster built with `kind` shows which endpoints stay ready and how to verify the rollback. |
 | **[Incident triage](11-incident-triage/README.en.md)** | Six fictional Kubernetes/OpenShift-style incident snapshots; freshness, scope, conflicting observations and conservative conclusions. |
 | **[GGUF comparison](12-gguf-comparator/README.en.md) & [evidence recovery](13-evidence-recovery/README.en.md)** | Bounded binary-metadata parsing and typed-byte comparisons; independently checked task outputs and selective, idempotent recovery. |
 
-**Evidence:** [All three CI jobs passed on 23 December 2026](https://github.com/matesc4/github-showcase/actions/runs/51333254262). The hosted kind lab observed two ready endpoints before and after the intentional regression, with two original ready endpoints retained during the stalled rollout. HTTP succeeded at the sampled checkpoints. See the [lab's scope and limitations](11-incident-triage/kind-lab/README.en.md) and [security policy](SECURITY.md).
+In the [CI run on 23 December 2026](https://github.com/matesc4/github-showcase/actions/runs/51333254262), all three jobs passed. The two original endpoints were still ready when the rollout stalled. The HTTP check succeeded before the change, during the stall and after rollback. [Results and limits](11-incident-triage/kind-lab/README.en.md) · [Latest runs](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml) · [Security policy](SECURITY.md)
 
 **Scope:** All browser demonstrations use invented data and run offline. The separate kind CI lab uses only a synthetic HTTP workload in an ephemeral Kubernetes cluster. These are portfolio experiments, not production incidents, employer code, private datasets or evidence of a live OpenShift deployment.
 

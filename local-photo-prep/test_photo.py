@@ -105,6 +105,15 @@ class PhotoTests(unittest.TestCase):
             photo.prepare(tiff, self.target)
         self.assertFalse(self.target.exists())
 
+    def test_tiff_content_rejected_despite_allowed_extension(self):
+        for suffix in (".jpg", ".jpeg", ".png"):
+            with self.subTest(suffix=suffix):
+                source = self.source.with_name("sample-tiff" + suffix)
+                Image.new("RGB", (12, 12), "white").save(source, format="TIFF")
+                with self.assertRaises(UnidentifiedImageError):
+                    photo.prepare(source, self.target)
+                self.assertFalse(self.target.exists())
+
     def test_animation_rejected(self):
         Image.new("RGB", (10, 10), "red").save(
             self.source, save_all=True, append_images=[Image.new("RGB", (10, 10), "blue")]

@@ -14,6 +14,12 @@ Der Regler vergleicht zwei vorbereitete Dateien. Das Python-Programm erzeugt die
 
 Die reduzierte Arbeitsprobe ist eigenständig für diese Demo geschrieben. Das Testgerät und die Kennung sind erfunden.
 
+## Vor der Installation
+
+Für den Bildvergleich im Browser brauchst du kein Python. Wenn du das Python-Werkzeug ausprobierst, verwende nur die mitgelieferten oder andere vertrauenswürdige Testbilder.
+
+[Pillow 13.0.0 ist von CVE-2026-137940 betroffen](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9). Der Bildhelfer öffnet nur JPEG und PNG und nutzt die betroffenen `ImageMath`-Operationen nicht. Die Bibliothek selbst bleibt betroffen. [Versionsstand und Tests](../SECURITY.md#bekannter-sicherheitshinweis-zu-pillow)
+
 ## Das Beispiel ausführen
 
 Im Verzeichnis mit `photo.py` beginnen. Geprüft mit Python 3.12 und Pillow 13.0.0 unter Windows. Die folgenden Beispiele nutzen Python 3.13. Die Installation benötigt Zugriff auf das Python-Paket, die Bildverarbeitung selbst läuft lokal.
@@ -56,7 +62,3 @@ Die Reihenfolge ist wichtig. Beim Verkleinern fließen benachbarte Pixel ineinan
 ## Interaktion testen
 
 Mit Node.js ab Version 20 führt `node --test test.mjs` den eingebetteten Code in einer vereinfachten Nachbildung der Seite aus. Der Test prüft beide Sprachen ohne Netzwerkzugriff.
-
-## Sicherheitshinweis
-
-Stand 23.12.2026: Die [Pillow-Sicherheitsmeldung CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) betrifft unter anderem Pillow 13.0.0. Dieses Beispiel beschraenkt den Decoder auf JPEG und PNG, verwendet keine ImageMath-Ausdruecke und enthaelt einen Test, der die Ablehnung von TIFF prueft. Das gefaehrdete Verfahren wird hier nicht aufgerufen. Es ist kein allgemeiner Sicherheitsfix fuer Pillow; laut Advisory ist noch keine gepatchte Version ausgewiesen. Aktualisiere die Abhaengigkeit nach einem verifizierten Release.
