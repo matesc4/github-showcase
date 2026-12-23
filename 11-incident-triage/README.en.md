@@ -37,3 +37,7 @@ Background references (official Kubernetes documentation): [Pod lifecycle](https
 
 [English showcase overview](../README.md) · [Deutsch](README.md)
 
+
+## Companion: reproducible Kubernetes workload lab
+
+The [kind readiness and rollback lab](kind-lab/README.en.md) runs separately on a disposable GitHub-hosted Kubernetes cluster. The browser exercise above remains a fictional simulation. The lab tests an intentional readiness-probe regression in a toy workload, checks Service endpoints and rolls back only the Deployment. It does not test OpenShift or a production cluster.

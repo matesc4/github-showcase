@@ -37,3 +37,7 @@ Hintergrundwissen (offizielle Kubernetes-Dokumentation): [Pod-Lebenszyklus](http
 
 [Deutsche Showcase-Übersicht](../README.de.md) · [English](README.en.md)
 
+
+## Ergänzung: reproduzierbares Kubernetes-Workload-Lab
+
+Das [kind-Lab für Readiness und Rollback](kind-lab/README.md) läuft getrennt auf einem kurzlebigen Kubernetes-Testcluster eines GitHub-gehosteten Runners. Die obige Browser-Demo bleibt eine fiktive Simulation. Das Lab prüft eine absichtlich fehlerhafte Readiness-Probe eines Beispiel-Workloads, kontrolliert Service-Endpunkte und setzt nur das Deployment zurück. Es testet weder OpenShift noch einen Produktionscluster.

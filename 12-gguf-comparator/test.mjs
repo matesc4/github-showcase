@@ -155,3 +155,30 @@ test("versioned display checksum stays stable for the toy example",()=>{
  assert.equal(r.scheme,"gguf-metadata-v1/fnv1a32");
  assert.equal(r.tokenizer.left,"04e6f477");assert.equal(r.template.left,"d9dd40fb");assert.equal(r.template.right,"2b75401f");
 });
+
+test("CLI rejects a directory and, on Linux, a named pipe without blocking",()=>{
+ const dir=mkdtempSync(join(tmpdir(),"gguf-file-type-"));
+ try{
+  const valid=join(dir,"valid.gguf");writeFileSync(valid,C.fixture());
+  const cli=fileURLToPath(new URL("./compare.mjs",import.meta.url));
+  function rejects(path){
+   const r=spawnSync(process.execPath,[cli,path,valid],{encoding:"utf8",timeout:3000});
+   assert.ifError(r.error);assert.equal(r.status,1);assert.match(r.stderr,/not a regular file/);
+   assert.equal(r.stdout,"");
+  }
+  rejects(dir);
+  if(process.platform==="linux"){
+   const pipe=join(dir,"fixture.fifo");
+   const made=spawnSync("mkfifo",[pipe],{encoding:"utf8",timeout:3000});
+   assert.ifError(made.error);assert.equal(made.status,0,made.stderr);
+   rejects(pipe);
+  }
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test("colliding display checksums do not produce a false metadata match",()=>{
+ const a=C.fixture({template:"fabb7c1a"}),b=C.fixture({template:"bb3c719f"});
+ const r=compare(a,b).template;
+ assert.equal(r.left,"4ab1a688");assert.equal(r.right,r.left);
+ assert.equal(r.status,"different");
+});

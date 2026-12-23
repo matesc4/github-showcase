@@ -1,4 +1,4 @@
-[Deutsch](README.md) · **English** · [All 13 examples](../README.md)
+[Deutsch](README.md) · **English** · [All examples](../README.md)
 
 # Can you read all three fields?
 
