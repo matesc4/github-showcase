@@ -8,11 +8,11 @@ Eigenständige zweisprachige Arbeitsproben mit Schwerpunkt Linux- und Kubernetes
 
 | Arbeitsprobe | Was sie zeigt |
 | --- | --- |
-| **[Kubernetes-Lab: Readiness und Rollback](11-incident-triage/kind-lab/README.md)** | Echter Wegwerf-kind-Cluster, gezielt fehlerhafte Readiness-Probe, weiter bereite alte Endpunkte und geprüftes Deployment-Rollback. [Beobachtete CI-Ergebnisse](https://github.com/matesc4/github-showcase/actions/runs/51333254262/job/158585616980). |
+| **[Kubernetes-Lab zu Readiness und Rollback](11-incident-triage/kind-lab/README.md)** | Was passiert, wenn neue Pods die Readiness-Prüfung nicht bestehen? In einem temporären Kubernetes-Cluster mit `kind` lässt sich prüfen, welche Endpunkte bereit bleiben und ob der Rollback gelingt. |
 | **[Incident-Triage](11-incident-triage/README.md)** | Sechs fiktive Kubernetes-/OpenShift-nahe Störungsbilder: Aktualität, Geltungsbereich, widersprüchliche Beobachtungen und vorsichtige Schlussfolgerungen. |
 | **[GGUF-Metadatenvergleich](12-gguf-comparator/README.md) & [Belegprüfung und Wiederaufnahme](13-evidence-recovery/README.md)** | Begrenzter Binärparser und Vergleich typisierter Bytes; unabhängig geprüfte Arbeitsergebnisse und gezielte, wiederholbare Wiederaufnahme. |
 
-**Belege:** [Alle drei CI-Jobs waren am 23. Dezember 2026 erfolgreich](https://github.com/matesc4/github-showcase/actions/runs/51333254262). Im gehosteten kind-Lab wurden vor und nach dem absichtlichen Fehler zwei bereite Endpunkte beobachtet. Während des stockenden Rollouts blieben die beiden ursprünglichen bereiten Endpunkte erhalten. Die HTTP-Prüfung gelang an den Messpunkten. Siehe [Umfang und Grenzen des Labs](11-incident-triage/kind-lab/README.md) und [Sicherheitsrichtlinie](SECURITY.md).
+Beim [CI-Lauf vom 23. Dezember 2026](https://github.com/matesc4/github-showcase/actions/runs/51333254262) waren alle drei Jobs erfolgreich. Als der Rollout stockte, waren die beiden ursprünglichen Endpunkte weiterhin bereit. Die HTTP-Prüfung gelang vor der Änderung, während des Stillstands und nach dem Rollback. [Ergebnisse und Grenzen](11-incident-triage/kind-lab/README.md) · [Aktuelle Läufe](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml) · [Sicherheitsrichtlinie](SECURITY.md)
 
 **Abgrenzung:** Alle Browser-Demos arbeiten offline mit erfundenen Daten. Das separate kind-CI-Lab nutzt ausschließlich eine künstliche HTTP-Anwendung in einem temporären Kubernetes-Cluster. Es handelt sich um Portfolio-Experimente, nicht um Produktionsvorfälle, Arbeitgeber-Code, private Datensätze oder den Nachweis eines laufenden OpenShift-Deployments.
 

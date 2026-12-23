@@ -12,6 +12,12 @@ A fictional test device carries a visible ID. The Python tool rotates the image 
 
 The slider compares two prepared files at the same display width. To make the output yourself, run the commands below from the folder containing [photo.py](photo.py). The only dependency is [Pillow](requirements.txt). Installation needs access to the package. Processing runs locally.
 
+## Before installing
+
+The browser comparison needs no Python installation. If you run the Python tool, use the included examples or other trusted test images only.
+
+[Pillow 13.0.0 is affected by CVE-2026-137940](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9). The tool opens only JPEG and PNG and does not use the affected `ImageMath` operations. The library itself remains affected. [Release status and tests](../SECURITY.md#known-dependency-advisory)
+
 ## Windows · PowerShell
 
 ```powershell
@@ -48,7 +54,3 @@ Resizing blends neighbouring pixels. Replacing the pixels first prevents the cov
 ## Test the interaction
 
 With Node.js 20 or later, run `node --test test.mjs` to exercise the embedded script against a lightweight model of the page. The test covers both languages offline.
-
-## Security note
-
-As of 2026-12-23, the [Pillow advisory CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) includes Pillow 13.0.0. This example restricts decoding to JPEG and PNG, uses no ImageMath expressions, and has a test covering disallowed TIFF input. The affected operation is not called here. This is not a general Pillow security fix; the advisory lists no patched release yet. Update the dependency after a verified fixed release.

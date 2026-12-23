@@ -1,36 +1,42 @@
-# Wegwerf-Kubernetes: Readiness und Rollback prüfen
+**Deutsch** · [English](README.en.md) · [Alle Arbeitsproben](../../README.de.md)
 
-Diese Prüfung ergänzt die [fiktive Incident-Triage-Demo](../README.md). Sie führt einen echten Cluster-Versuch mit einem künstlichen HTTP-Inhalt `ready\n` aus, kein OpenShift-Deployment und keinen Produktionsvorfall.
+# Kubernetes-Lab zu Readiness und Rollback
+
+Ein neuer Pod läuft, besteht aber die Readiness-Prüfung nicht. Was passiert mit den bisherigen Endpunkten? Dieses Lab ergänzt die [fiktive Störungsanalyse](../README.md) um einen Versuch in einem temporären Kubernetes-Cluster mit `kind`. Eine kleine Testanwendung antwortet per HTTP mit `ready`.
 
 ## Beobachtetes Ergebnis
 
-[GitHub-Actions-Lauf 51333254262, Job 158585616980](https://github.com/matesc4/github-showcase/actions/runs/51333254262/job/158585616980) war am 23. Dezember 2026 mit kind v0.33.0 und Kubernetes v1.37.0 erfolgreich. Das bereinigte Job-Protokoll hält fest:
+Am 23. Dezember 2026 lief der [Test auf GitHub Actions](https://github.com/matesc4/github-showcase/actions/runs/51333254262/job/158585616980) mit kind v0.33.0 und Kubernetes v1.37.0. Das vollständige Protokoll erfordert eine GitHub-Anmeldung. [Weitere Läufe](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml)
 
-| Messpunkt | Beobachtetes Ergebnis | HTTP |
+| Messpunkt | Beobachtung | HTTP-Antwort |
 | --- | --- | --- |
-| Ausgangszustand | 2 bereite Replikate, 2 bereite Endpunkte | `ready` |
-| Gezielter Fehler | `ProgressDeadlineExceeded`; 2 ursprüngliche bereite Endpunkte behalten, 1 neuer laufender, aber nicht bereiter Pod | `ready` |
-| Workload-Rollback | 2 bereite Replikate, 2 bereite Endpunkte, Probe wiederhergestellt | `ready` |
+| Vor der Änderung | Zwei Replikate und zwei Endpunkte waren bereit. | `ready` |
+| Rollout blockiert | `ProgressDeadlineExceeded`. Beide ursprünglichen Endpunkte waren weiterhin bereit. Der neue Pod lief, war aber nicht bereit. | `ready` |
+| Nach dem Rollback | Der ursprüngliche Prüfpfad war wiederhergestellt. Zwei Replikate und zwei Endpunkte waren bereit. | `ready` |
 
-Die Bereinigung des benannten Clusters wurde abgeschlossen. Dies sind Stichproben, kein Nachweis lückenloser Verfügbarkeit oder eines Produktions-SLA.
+Der Test entfernte den Cluster anschließend. Die drei HTTP-Stichproben lassen keinen Schluss auf die Verfügbarkeit zwischen den Messpunkten zu.
 
 ## Sicher ausführen
 
-Ausschließlich in einem neuen GitHub-gehosteten Ubuntu-Linux-x64-Actions-Job (nicht selbst gehostet). Token nur lesend, keine gespeicherten Checkout-Zugangsdaten oder Repository-Secrets, kein `pull_request_target`, Job-Zeitlimit 20 Minuten. Node.js 24 und Docker werden benötigt. Das Skript verweigert nicht gehostete Systeme. Der verifizierte Lauf ist oben verlinkt; spätere Revisionen sind im Workflow-Verlauf einzusehen. Im Ordner dieser Dateien ausführen:
+Für den vollständigen Versuch ist ein neuer, von GitHub gehosteter Ubuntu-Linux-Runner (x64) mit Node.js 24 und Docker erforderlich. Der [Workflow](../../.github/workflows/ci.yml) begrenzt den Job auf 20 Minuten. Verwende nur Leserechte, speichere beim Checkout keine Zugangsdaten und übergib keine Repository-Secrets. Verwende kein `pull_request_target`. Das Skript lehnt lokale und selbst gehostete Runner ab.
+
+Im Lab-Verzeichnis prüft der erste Befehl die Auswertung ohne Cluster. Der zweite startet den Versuch im beschriebenen Actions-Job.
 
 ```sh
 node --test test.mjs
 node run.mjs
 ```
 
-Der erste Befehl prüft die Beleg-Auswertung ohne Cluster. Der zweite lädt die festgelegte kind-Version mit geprüftem Release-SHA-256; für kubectl v1.37.0 wird die Prüfsumme des offiziellen Release-Endpunkts geprüft. Er erstellt einen zufällig benannten Wegwerf-kind-Cluster, benutzt eine separate kubeconfig und bei jedem Aufruf einen expliziten Kontext und Namespace. Bei der Bereinigung wird nur dieser namentlich bestimmte Cluster gelöscht. Keine externen Ports, keine Nutzung des Arbeitsplatz-Kontexts, kein externes Deployment. Knoten-, Workload- und Client-Images sind per Digest festgelegt. Ein eigener Client prüft HTTP über den internen Service. In Workload und Client wird kein Service-Account-Token eingehängt.
+Das Skript prüft den Download von kind anhand der hinterlegten SHA-256-Prüfsumme und kubectl v1.37.0 anhand der offiziellen Prüfsumme. Es erstellt einen zufällig benannten Cluster mit eigener kubeconfig und gibt Kontext und Namespace explizit an. Die Bereinigung entfernt ausschließlich diesen Cluster.
+
+Die Images für Knoten, Testanwendung und Client sind per Digest festgelegt. Ein eigener Client prüft den clusterinternen Service per HTTP. Weder Anwendung noch Client erhalten ein Service-Account-Token. Die Anwendung wird ausschließlich im Testcluster bereitgestellt.
 
 ## Akzeptanzkriterien
 
-1. Zwei aktualisierte und verfügbare Replikate, genau zwei bereite Pod-UIDs in den EndpointSlices und eine HTTP-Antwort `ready` aus dem Cluster.
-2. Nur den Workload-Readiness-Pfad von `/healthz` auf einen fehlenden Pfad ändern. Ein zusätzlicher Pod ist zulässig, kein bisher verfügbarer Pod darf laut Rollout-Strategie ausfallen. Bei der aktuellen Deployment-Generation `ProgressDeadlineExceeded`, einen neuen laufenden, aber nicht bereiten Pod und dieselben zwei alten bereiten EndpointSlice-UIDs beobachten. Die HTTP-Prüfung gelingt weiterhin.
-3. Nur die Deployment-Revision zurücksetzen, nicht die Cluster-Version. Zwei aktualisierte und verfügbare Replikate, zwei bereite Endpunkte, wiederhergestellte Probe und eine neue erfolgreiche HTTP-Prüfung beobachten.
-4. Nur eine bereinigte Zusammenfassung der beobachteten Anzahlen, Zustände, Uhrzeit, Versionen und HTTP-Ergebnisse ausgeben; keine Rohdaten, UIDs, IPs, Zugangsdaten oder Dateipfade. Die Zusammenfassung wird erst nach erfolgreichen Prüfungen und Bereinigung des benannten Clusters ausgegeben. Stichproben beweisen keine lückenlose Verfügbarkeit dazwischen.
+1. Zwei aktualisierte Replikate sind verfügbar. Die EndpointSlices verweisen auf genau zwei bereite Pods. Der Client erhält `ready`.
+2. Der Test ändert den Prüfpfad von `/healthz` auf `/missing`. Der Rollout der aktuellen Deployment-Generation erreicht `ProgressDeadlineExceeded`. Ein zusätzlicher Pod hat den Status `Running` und `Ready=False`. Die beiden ursprünglichen Pod-UIDs stimmen mit den bereiten Endpunkten überein. Der Client erhält erneut `ready`.
+3. Der Rollback stellt die vorige Deployment-Revision und den Prüfpfad `/healthz` wieder her. Die Kubernetes-Version bleibt gleich. Zwei aktualisierte Replikate sind verfügbar, zwei Endpunkte sind bereit und der Client erhält `ready`.
+4. Erst nach allen Prüfungen und erfolgreicher Bereinigung gibt das Skript die Zusammenfassung aus. Sie enthält Anzahlen, Zustände, Zeitpunkt, Versionen und HTTP-Ergebnisse. Rohdaten, UIDs, IP-Adressen, Zugangsdaten und Dateipfade bleiben außen vor.
 
 ## Quellen und Grenzen
 

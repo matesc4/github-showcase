@@ -1,18 +1,20 @@
-# Disposable Kubernetes readiness and rollback check
+[Deutsch](README.md) · **English** · [All examples](../../README.md)
 
-This pairs with the [fictional incident triage demo](../README.en.md). It runs a real cluster test using only a synthetic `ready\n` HTTP fixture; it is not an OpenShift deployment or a production incident.
+# Kubernetes readiness and rollback lab
+
+A new pod is running but fails its readiness check. What happens to the existing endpoints? This lab extends the [fictional incident triage exercise](../README.en.md) with a test in a temporary Kubernetes cluster created with `kind`. A small synthetic workload responds to HTTP requests with `ready`.
 
 ## Observed result
 
-[Hosted GitHub Actions run 51333254262, job 158585616980](https://github.com/matesc4/github-showcase/actions/runs/51333254262/job/158585616980) succeeded on 23 December 2026 with kind v0.33.0 and Kubernetes v1.37.0. The sanitized job log records:
+The [GitHub Actions job on 23 December 2026](https://github.com/matesc4/github-showcase/actions/runs/51333254262/job/158585616980) ran with kind v0.33.0 and Kubernetes v1.37.0. Viewing the full log requires signing in to GitHub. [More runs](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml)
 
-| Checkpoint | Observed result | HTTP |
+| Checkpoint | Observation | HTTP response |
 | --- | --- | --- |
-| Baseline | 2 ready replicas, 2 ready endpoints | `ready` |
-| Intentional regression | `ProgressDeadlineExceeded`; 2 original ready endpoints retained, 1 new Running but not Ready pod | `ready` |
-| Workload rollback | 2 ready replicas, 2 ready endpoints, probe restored | `ready` |
+| Before the change | Two replicas and two endpoints were ready. | `ready` |
+| Rollout stalled | `ProgressDeadlineExceeded`. Both original endpoints were still ready. The new pod was running but not ready. | `ready` |
+| After rollback | The original probe path was restored. Two replicas and two endpoints were ready. | `ready` |
 
-Named-cluster cleanup completed. These are sampled measurements, not continuous availability or production SLA evidence.
+The job then removed the cluster. Three successful HTTP samples cannot establish availability between checkpoints.
 
 ## Run safely
 
