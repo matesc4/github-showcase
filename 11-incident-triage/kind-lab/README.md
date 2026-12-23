@@ -1,10 +1,22 @@
 # Wegwerf-Kubernetes: Readiness und Rollback prüfen
 
-Diese Prüfung ergänzt die fiktive **Incident-Triage**-Demo eine Ebene darüber. Sie beschreibt einen echten Cluster-Versuch, kein OpenShift-Deployment, keinen Produktionsvorfall und keine Behauptung, dass der Versuch bereits ausgeführt wurde. Die einzige Anwendungsdatei enthält den künstlichen Text `ready\n`.
+Diese Prüfung ergänzt die [fiktive Incident-Triage-Demo](../README.md). Sie führt einen echten Cluster-Versuch mit einem künstlichen HTTP-Inhalt `ready\n` aus, kein OpenShift-Deployment und keinen Produktionsvorfall.
+
+## Beobachtetes Ergebnis
+
+[GitHub-Actions-Lauf 51333254262, Job 158585616980](https://github.com/matesc4/github-showcase/actions/runs/51333254262/job/158585616980) war am 23. Dezember 2026 mit kind v0.33.0 und Kubernetes v1.37.0 erfolgreich. Das bereinigte Job-Protokoll hält fest:
+
+| Messpunkt | Beobachtetes Ergebnis | HTTP |
+| --- | --- | --- |
+| Ausgangszustand | 2 bereite Replikate, 2 bereite Endpunkte | `ready` |
+| Gezielter Fehler | `ProgressDeadlineExceeded`; 2 ursprüngliche bereite Endpunkte behalten, 1 neuer laufender, aber nicht bereiter Pod | `ready` |
+| Workload-Rollback | 2 bereite Replikate, 2 bereite Endpunkte, Probe wiederhergestellt | `ready` |
+
+Die Bereinigung des benannten Clusters wurde abgeschlossen. Dies sind Stichproben, kein Nachweis lückenloser Verfügbarkeit oder eines Produktions-SLA.
 
 ## Sicher ausführen
 
-Ausschließlich in einem neuen GitHub-gehosteten Ubuntu-Linux-x64-Actions-Job (nicht selbst gehostet). Token nur lesend, keine gespeicherten Checkout-Zugangsdaten oder Repository-Secrets, kein `pull_request_target`, Job-Zeitlimit 20 Minuten. Node.js 24 und Docker werden benötigt. Das Skript verweigert nicht gehostete Systeme. Das tatsächliche Ergebnis ist nach Ausführung im übergeordneten Workflow nachzulesen. Im Ordner dieser Dateien ausführen:
+Ausschließlich in einem neuen GitHub-gehosteten Ubuntu-Linux-x64-Actions-Job (nicht selbst gehostet). Token nur lesend, keine gespeicherten Checkout-Zugangsdaten oder Repository-Secrets, kein `pull_request_target`, Job-Zeitlimit 20 Minuten. Node.js 24 und Docker werden benötigt. Das Skript verweigert nicht gehostete Systeme. Der verifizierte Lauf ist oben verlinkt; spätere Revisionen sind im Workflow-Verlauf einzusehen. Im Ordner dieser Dateien ausführen:
 
 ```sh
 node --test test.mjs

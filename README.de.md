@@ -1,10 +1,22 @@
 [English](README.md) · **Deutsch**
 
-# Software zum Nachprüfen
+# Cloud & Platform Engineering | Nachprüfbare Software
 
-Eine Antwort kommt zu spät, eine Summe klingt plausibel, eine KI meldet „Erledigt“. In 16 kleinen Experimenten kannst du selbst prüfen, ob das Ergebnis stimmt. Alle Daten sind erfunden.
+Eigenständige zweisprachige Arbeitsproben mit Schwerpunkt Linux- und Kubernetes-Betrieb, lokale KI-Werkzeuge, zuverlässige Automatisierung und beleggestützte Prüfung. Jedes Beispiel ist bewusst klein gehalten, um es selbst nachzustellen, zu prüfen und kritisch zu hinterfragen.
 
-**[Alle 16 Demos als ZIP herunterladen](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Entpacke das Archiv, öffne die oberste `index.html` und wähle **DE**. Alle Demos laufen offline. Die [Galerie](index.html?lang=de) und einzelne HTML-Dateien zeigen auf GitHub den Quelltext.
+## Einstieg
+
+| Arbeitsprobe | Was sie zeigt |
+| --- | --- |
+| **[Kubernetes-Lab: Readiness und Rollback](11-incident-triage/kind-lab/README.md)** | Echter Wegwerf-kind-Cluster, gezielt fehlerhafte Readiness-Probe, weiter bereite alte Endpunkte und geprüftes Deployment-Rollback. [Beobachtete CI-Ergebnisse](https://github.com/matesc4/github-showcase/actions/runs/51333254262/job/158585616980). |
+| **[Incident-Triage](11-incident-triage/README.md)** | Sechs fiktive Kubernetes-/OpenShift-nahe Störungsbilder: Aktualität, Geltungsbereich, widersprüchliche Beobachtungen und vorsichtige Schlussfolgerungen. |
+| **[GGUF-Metadatenvergleich](12-gguf-comparator/README.md) & [Belegprüfung und Wiederaufnahme](13-evidence-recovery/README.md)** | Begrenzter Binärparser und Vergleich typisierter Bytes; unabhängig geprüfte Arbeitsergebnisse und gezielte, wiederholbare Wiederaufnahme. |
+
+**Belege:** [Alle drei CI-Jobs waren am 23. Dezember 2026 erfolgreich](https://github.com/matesc4/github-showcase/actions/runs/51333254262). Im gehosteten kind-Lab wurden vor und nach dem absichtlichen Fehler zwei bereite Endpunkte beobachtet. Während des stockenden Rollouts blieben die beiden ursprünglichen bereiten Endpunkte erhalten. Die HTTP-Prüfung gelang an den Messpunkten. Siehe [Umfang und Grenzen des Labs](11-incident-triage/kind-lab/README.md) und [Sicherheitsrichtlinie](SECURITY.md).
+
+**Abgrenzung:** Alle Browser-Demos arbeiten offline mit erfundenen Daten. Das separate kind-CI-Lab nutzt ausschließlich eine künstliche HTTP-Anwendung in einem temporären Kubernetes-Cluster. Es handelt sich um Portfolio-Experimente, nicht um Produktionsvorfälle, Arbeitgeber-Code, private Datensätze oder den Nachweis eines laufenden OpenShift-Deployments.
+
+**[Alle 16 Demos als ZIP herunterladen](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Entpacke das Archiv, öffne die oberste `index.html` und wähle **DE**. Die [Galerie](index.html?lang=de) und einzelne HTML-Dateien zeigen auf GitHub den Quelltext.
 
 ## Vorher und nachher · lokale Bildvorbereitung
 
@@ -56,15 +68,31 @@ Die Vorschauen zeigen konkrete Testfälle. Die einzelnen Anleitungen erklären, 
 
 ## Tests ausführen
 
-Jede Arbeitsprobe enthält einen Test für ihre interaktive Seite. Mit Node.js ab Version 22 kannst du sie im Hauptordner gemeinsam ausführen.
+Aus dem Hauptordner des Repositorys mit Node.js 24:
 
 ~~~sh
 node --test "*/test.mjs"
+node --test 11-incident-triage/kind-lab/test.mjs
 ~~~
 
-Die Tests verwenden eine vereinfachte Nachbildung der Seite. Die Anleitungen für die Python-Beispiele enthalten zusätzliche Tests.
+Die Offline-Tests prüfen deterministische Logik und vereinfachte DOM-Modelle, nicht einen vollständig gerenderten Browser. Die Lab-Tests prüfen außerdem die Beleg-Auswertung und das Manifest, ohne einen Cluster anzulegen.
 
-Der GitHub-Actions-Workflow startet die Node-Demotests und die Tests des Python-Bildhelfers in getrennten Jobs. Er verwendet nur Leserechte und führt kein Deployment durch.
+Für die Python-Beispiele Python 3.13 verwenden (wie in CI). Die Bildabhängigkeit nur bei Bedarf in einer temporären virtuellen Umgebung installieren; zuvor den [bekannten Pillow-Sicherheitshinweis](SECURITY.md) lesen:
+
+~~~sh
+python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps -r local-photo-prep/requirements.txt
+python -B -m unittest discover -s local-photo-prep -v
+python -B -m unittest discover -s 09-write-conflicts -v
+python -B -m unittest discover -s 10-folder-inventory -v
+~~~
+
+Der [GitHub-Actions-Workflow](.github/workflows/ci.yml) startet drei getrennte Jobs:
+
+- **Offline demo tests**: Node.js-Logik und simulierte Seiten.
+- **Local image helper tests**: Python-Bildvorbereitung, SQLite-Schreibkonflikte und begrenzte Ordnerinventur.
+- **Disposable Kubernetes readiness and rollback**: Manifest- und Belegtests, danach das echte kind-Lab ausschließlich auf einem temporären GitHub-gehosteten Linux-Runner. Kein Produktionskontext, kein externes Deployment.
+
+Der Workflow hat ausschließlich Repository-Leserechte und benötigt keine Repository-Secrets. [Verlauf](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml) · [Verifizierter Lauf vom 23. Dezember 2026](https://github.com/matesc4/github-showcase/actions/runs/51333254262).
 
 ## Lizenz
 

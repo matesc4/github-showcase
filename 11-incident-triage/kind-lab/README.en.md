@@ -1,10 +1,22 @@
 # Disposable Kubernetes readiness and rollback check
 
-This pairs with the fictional **incident triage** demo one level above. It is an actual cluster test recipe, not an OpenShift deployment, a production incident, or a claim that the check has already run. The only application content is a synthetic `ready\n` text file.
+This pairs with the [fictional incident triage demo](../README.en.md). It runs a real cluster test using only a synthetic `ready\n` HTTP fixture; it is not an OpenShift deployment or a production incident.
+
+## Observed result
+
+[Hosted GitHub Actions run 51333254262, job 158585616980](https://github.com/matesc4/github-showcase/actions/runs/51333254262/job/158585616980) succeeded on 23 December 2026 with kind v0.33.0 and Kubernetes v1.37.0. The sanitized job log records:
+
+| Checkpoint | Observed result | HTTP |
+| --- | --- | --- |
+| Baseline | 2 ready replicas, 2 ready endpoints | `ready` |
+| Intentional regression | `ProgressDeadlineExceeded`; 2 original ready endpoints retained, 1 new Running but not Ready pod | `ready` |
+| Workload rollback | 2 ready replicas, 2 ready endpoints, probe restored | `ready` |
+
+Named-cluster cleanup completed. These are sampled measurements, not continuous availability or production SLA evidence.
 
 ## Run safely
 
-Use a new GitHub-hosted Ubuntu Linux x64 Actions job (never self-hosted). Use a read-only token, do not persist checkout credentials or pass repository secrets, avoid `pull_request_target`, and set a 20-minute job timeout. Node.js 24 and Docker are needed. The script refuses non-hosted environments. See the parent workflow for the actual hosted result, if and when run. Run in the directory containing these files:
+Use a new GitHub-hosted Ubuntu Linux x64 Actions job (never self-hosted). Use a read-only token, do not persist checkout credentials or pass repository secrets, avoid `pull_request_target`, and set a 20-minute job timeout. Node.js 24 and Docker are needed. The script refuses non-hosted environments. See the workflow run above for the verified result and subsequent runs for later revisions. Run in the directory containing these files:
 
 ```sh
 node --test test.mjs

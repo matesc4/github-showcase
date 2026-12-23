@@ -1,9 +1,10 @@
+import { fixtureScripts } from "../test-support/fixture-scripts.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
-const [core,ui]=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const [core,ui]=fixtureScripts(html, ['<script id="core">','<script id="ui">']);
 const env={};
 runInNewContext(core,env);
 const {fixtures,assess}=env;
