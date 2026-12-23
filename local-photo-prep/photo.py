@@ -94,7 +94,7 @@ class PhotoParser(argparse.ArgumentParser):
 
     def fail(self, message):
         label = "Fehler" if self.de else "Error"
-        self.exit(2, f"{label} · {message}\\n")
+        self.exit(2, f"{label} · {message}\n")
 
 
 def main(argv=None) -> None:

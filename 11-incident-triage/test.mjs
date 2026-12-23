@@ -91,3 +91,13 @@ test("offline page renders all scenarios in both languages and keeps selection",
   }
 });
 
+
+test("escape helper preserves untrusted text without emitting markup or attributes",()=>{
+ const element=()=>({children:[],appendChild(v){this.children.push(v)},setAttribute(k,v){this[k]=v}});
+ const ids=new Map([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],element()]));
+ const document={documentElement:{},getElementById:id=>ids.get(id),createElement:element};
+ const ctx={document,location:{search:"?lang=en"},URLSearchParams};
+ runInNewContext(core+"\n"+ui,ctx);
+ const probe="<img src=x onerror='demo()'> & \"";
+ assert.equal(runInNewContext("esc",ctx)(probe),"&lt;img src=x onerror=&#39;demo()&#39;&gt; &amp; &quot;");
+});

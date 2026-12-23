@@ -1,4 +1,4 @@
-**Deutsch** · [English](README.en.md) · [Alle 13 Beispiele](../README.de.md)
+**Deutsch** · [English](README.en.md) · [Alle Arbeitsproben](../README.de.md)
 
 # Café finden, auch ohne Akzent
 

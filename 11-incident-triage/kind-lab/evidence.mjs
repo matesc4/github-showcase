@@ -1,0 +1,49 @@
+// Pure evidence checks; only synthetic Kubernetes JSON is handled here.
+import assert from "node:assert/strict";
+
+export function readyEndpointUIDs(slices) {
+  assert.ok(Array.isArray(slices.items), "missing EndpointSlice list");
+  const ready = slices.items.flatMap(slice => {
+    assert.ok(Array.isArray(slice.endpoints), "missing endpoints");
+    return slice.endpoints.filter(ep => ep.conditions?.ready === true &&
+      ep.conditions?.terminating !== true).map(ep => {
+      assert.equal(ep.targetRef?.kind, "Pod", "ready endpoint has no Pod target");
+      assert.ok(typeof ep.targetRef.uid === "string" && ep.targetRef.uid.length > 0,
+        "ready endpoint has no Pod UID");
+      return ep.targetRef.uid;
+    });
+  });
+  assert.equal(new Set(ready).size, ready.length, "duplicate ready endpoints");
+  return ready.sort();
+}
+export const generationObserved = deploy =>
+  Number.isInteger(deploy.metadata?.generation) &&
+  deploy.status?.observedGeneration === deploy.metadata.generation;
+export const complete = deploy => generationObserved(deploy) &&
+  deploy.spec?.replicas === 2 && deploy.status?.replicas === 2 &&
+  deploy.status?.updatedReplicas === 2 && deploy.status?.readyReplicas === 2 &&
+  deploy.status?.availableReplicas === 2;
+export const progressDeadlineExceeded = deploy => generationObserved(deploy) &&
+  deploy.status.conditions?.some(c => c.type === "Progressing" && c.status === "False" &&
+    c.reason === "ProgressDeadlineExceeded") === true;
+export function assertBlocked(deploy, pods, slices, baseline) {
+  assert.equal(deploy.spec.template.spec.containers[0].readinessProbe.httpGet.path, "/missing");
+  assert.ok(progressDeadlineExceeded(deploy), "expected rollout deadline failure");
+  assert.deepEqual(readyEndpointUIDs(slices), baseline, "old ready endpoints changed");
+  const active = pods.items.filter(p => !p.metadata.deletionTimestamp);
+  const old = active.filter(p => baseline.includes(p.metadata.uid));
+  assert.equal(old.length, 2, "old pod count");
+  assert.ok(old.every(p => p.status.conditions?.some(c => c.type === "Ready" && c.status === "True")));
+  const fresh = active.filter(p => !baseline.includes(p.metadata.uid));
+  assert.equal(fresh.length, 1, "one surge pod expected");
+  assert.equal(fresh[0].status.phase, "Running");
+  assert.ok(fresh[0].status.conditions?.some(c => c.type === "Ready" && c.status === "False"),
+    "new pod should be Running but not Ready");
+  return {oldReadyEndpoints: 2, newRunningNotReady: 1, reason: "ProgressDeadlineExceeded"};
+}
+export function assertRecovered(deploy, slices) {
+  assert.ok(complete(deploy), "two updated and available replicas expected");
+  assert.equal(deploy.spec.template.spec.containers[0].readinessProbe.httpGet.path, "/healthz");
+  assert.equal(readyEndpointUIDs(slices).length, 2);
+  return {readyReplicas: 2, readyEndpoints: 2};
+}

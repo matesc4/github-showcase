@@ -155,6 +155,8 @@ class PhotoTests(unittest.TestCase):
                            "--cover", 99, 0, 3, 10)
             self.assertEqual(run.returncode, 2)
             self.assertIn(word, run.stderr)
+            self.assertTrue(run.stderr.endswith("\n"))
+            self.assertFalse(run.stderr.endswith("\\n"))
             self.assertFalse(self.target.exists())
 
     def test_english_overwrite_guard(self):

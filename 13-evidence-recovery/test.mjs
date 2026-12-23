@@ -99,3 +99,15 @@ test("offline interface renders and all actions work in both languages",()=>{
     assert.equal(get("guide").href,language==="en"?"README.md":"README.en.md");
   }
 });
+
+test("evidence output is rendered as literal text, never HTML",()=>{
+ const elems=new Map([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],{
+  setAttribute(k,v){this[k]=v},set innerHTML(value){throw new Error("unexpected HTML sink")}
+ }]));
+ const document={documentElement:{},getElementById:id=>elems.get(id)};
+ const c={document,location:{search:"?lang=en",hash:""},URLSearchParams,history:{replaceState(){}}};
+ runInNewContext(core+"\n"+ui,c);
+ const probe="<img src=x onerror='demo()'>";
+ runInNewContext("job.outputs.A.result="+JSON.stringify(probe)+";render()",c);
+ assert.ok(elems.get("foundA").textContent.includes(probe));
+});

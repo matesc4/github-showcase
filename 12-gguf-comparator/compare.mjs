@@ -1,11 +1,14 @@
-import {openSync, fstatSync, readSync, closeSync} from "node:fs";
+import {openSync, statSync, fstatSync, readSync, closeSync, constants} from "node:fs";
 import core from "./core.js";
 const paths=process.argv.slice(2);
 if(paths.length!==2){
   console.error("Usage: node compare.mjs LEFT.gguf RIGHT.gguf");process.exitCode=2;
 } else {
   function prefix(path){
-    const fd=openSync(path,"r");
+    // Reject devices and pipes before opening; nonblocking open plus fstat also
+    // guards against a path being swapped for a FIFO between the two checks.
+    if(!statSync(path).isFile())throw new Error("not a regular file");
+    const fd=openSync(path,constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
     try{
       const info=fstatSync(fd);
       if(!info.isFile())throw new Error("not a regular file");
