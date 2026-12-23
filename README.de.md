@@ -2,9 +2,9 @@
 
 # Software zum Nachprüfen
 
-Eine Antwort kommt zu spät, eine Summe klingt plausibel, eine KI meldet „Erledigt“. In 13 kleinen Experimenten kannst du selbst prüfen, ob das Ergebnis stimmt. Alle Daten sind erfunden.
+Eine Antwort kommt zu spät, eine Summe klingt plausibel, eine KI meldet „Erledigt“. In 16 kleinen Experimenten kannst du selbst prüfen, ob das Ergebnis stimmt. Alle Daten sind erfunden.
 
-**[Alle 13 Demos als ZIP herunterladen](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Entpacke das Archiv, öffne die oberste `index.html` und wähle **DE**. Alle Demos laufen offline. Die [Galerie](index.html?lang=de) und einzelne HTML-Dateien zeigen auf GitHub den Quelltext.
+**[Alle 16 Demos als ZIP herunterladen](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Entpacke das Archiv, öffne die oberste `index.html` und wähle **DE**. Alle Demos laufen offline. Die [Galerie](index.html?lang=de) und einzelne HTML-Dateien zeigen auf GitHub den Quelltext.
 
 ## Vorher und nachher · lokale Bildvorbereitung
 
@@ -21,7 +21,9 @@ Eine Antwort kommt zu spät, eine Summe klingt plausibel, eine KI meldet „Erle
 | [<img src="tool-use-case-study/preview.de.svg" width="226" alt="Hat die KI die richtige Karte verschoben?">](tool-use-case-study/README.md) | **[Hat die KI die richtige Karte verschoben?](tool-use-case-study/README.md)**<br>Vier gleiche Antworten, vier Zustände. In zwei Fällen stimmt die Anzahl der erledigten Karten.<br>[Demo-Quelltext](tool-use-case-study/index.html?lang=de) |
 | [<img src="document-review-demo/preview.de.svg" width="226" alt="Zwei Summen für einen Auftrag">](document-review-demo/README.md) | **[Zwei Summen für einen Auftrag](document-review-demo/README.md)**<br>Prüfe die Angabe von 1.480 € anhand von drei freigegebenen Positionen. Welche Zahl ändert sich?<br>[Demo-Quelltext](document-review-demo/index.html?lang=de) |
 | [<img src="05-gguf-metadata/preview.de.svg" width="226" alt="Einen GGUF-Kopf lesen">](05-gguf-metadata/README.md) | **[Einen GGUF-Kopf lesen](05-gguf-metadata/README.md)**<br>Prüfe drei Textfelder und null Tensoren. Was passiert, wenn das letzte Byte fehlt?<br>[Demo-Quelltext](05-gguf-metadata/index.html?lang=de) |
-
+| [<img src="11-incident-triage/preview.de.svg" width="226" alt="Cluster-Störung eingrenzen">](11-incident-triage/README.md) | **[Cluster-Störung eingrenzen](11-incident-triage/README.md)**<br>Vergleiche erfundene Kubernetes-Beobachtungen. Unterscheide alte Hinweise von einer aktuellen Störung.<br>[Demo-Quelltext](11-incident-triage/index.html?lang=de) |
+| [<img src="12-gguf-comparator/preview.de.svg" width="226" alt="GGUF-Metadaten vergleichen">](12-gguf-comparator/README.md) | **[GGUF-Metadaten vergleichen](12-gguf-comparator/README.md)**<br>Vergleiche Tokenizer- und Chat-Template-Metadaten getrennt. Fehlende Daten sind keine Übereinstimmung.<br>[Demo-Quelltext](12-gguf-comparator/index.html?lang=de) |
+| [<img src="13-evidence-recovery/preview.de.svg" width="226" alt="Aufgabe fortsetzen und prüfen">](13-evidence-recovery/README.md) | **[Aufgabe fortsetzen und prüfen](13-evidence-recovery/README.md)**<br>Eine unterbrochene fiktive Aufgabe meldet Erfolg. Prüfe, ob die erwarteten Nachweise tatsächlich vorliegen.<br>[Demo-Quelltext](13-evidence-recovery/index.html?lang=de) |
 
 ## Zeitverhalten
 
@@ -61,6 +63,8 @@ node --test "*/test.mjs"
 ~~~
 
 Die Tests verwenden eine vereinfachte Nachbildung der Seite. Die Anleitungen für die Python-Beispiele enthalten zusätzliche Tests.
+
+Der GitHub-Actions-Workflow startet die Node-Demotests und die Tests des Python-Bildhelfers in getrennten Jobs. Er verwendet nur Leserechte und führt kein Deployment durch.
 
 ## Lizenz
 

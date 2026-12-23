@@ -48,3 +48,7 @@ Resizing blends neighbouring pixels. Replacing the pixels first prevents the cov
 ## Test the interaction
 
 With Node.js 20 or later, run `node --test test.mjs` to exercise the embedded script against a lightweight model of the page. The test covers both languages offline.
+
+## Security note
+
+As of 2026-12-23, the [Pillow advisory CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) includes Pillow 13.0.0. This example restricts decoding to JPEG and PNG, uses no ImageMath expressions, and has a test covering disallowed TIFF input. The affected operation is not called here. This is not a general Pillow security fix; the advisory lists no patched release yet. Update the dependency after a verified fixed release.

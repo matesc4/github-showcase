@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident triage lab</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122f43;--muted:#465f69;--pine:#00685f;--sea:#d8f3e8;--rust:#9c321f;--sand:#ffe6d6;--line:#cfded8}
+body{margin:0;color:var(--ink);background:#f8f6ef;font:1rem/1.53 system-ui,sans-serif}
+main{width:min(94%,990px);margin:2rem auto 3rem}
+header,.run,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+header{margin-bottom:2.4rem}
+.kicker,.label{font-size:.77rem;font-weight:780;letter-spacing:.11em;text-transform:uppercase}
+.kicker{color:var(--pine)}
+header .kicker:before{content:"";display:inline-block;width:.78rem;height:.78rem;border-radius:4px;background:var(--pine);transform:rotate(12deg);margin-right:.7rem}
+button{color:var(--ink);background:white;border:1px solid #9db5b0;border-radius:12px;padding:.65rem .95rem;font:inherit;font-weight:650;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--pine);box-shadow:0 2px 6px #173a4214}
+button:focus-visible,a:focus-visible{outline:3px solid #e47823;outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+#lang{white-space:nowrap;display:flex;gap:.33rem}
+h1{font-size:clamp(2rem,4.7vw,3.55rem);max-width:23ch;letter-spacing:-.043em;line-height:1.08;margin:.2rem 0 1rem;text-wrap:balance}
+h2{font-size:1.22rem;margin:.5rem 0}
+p{margin:.5rem 0;color:var(--muted);max-width:76ch}
+#intro{font-size:1.13rem}
+.run{flex-wrap:wrap;justify-content:start;gap:.55rem;margin:1.6rem 0 1rem}
+article{border:1px solid var(--line);border-radius:1.35rem;overflow:hidden;background:white;box-shadow:0 10px 24px #1235450a}
+.panel{padding:1.55rem}
+.summary{background:var(--ink);padding:1.35rem;color:white;align-items:flex-start;flex-wrap:wrap}
+.summary b{display:block;font-size:1.35rem;line-height:1.25}
+.summary span{color:#c4eee5}
+.tag{display:inline-block;font-size:.88rem;background:var(--sea);color:var(--pine);padding:.27rem .66rem;border-radius:.55rem;font-weight:700}
+.warning{color:var(--rust);background:var(--sand)}
+.neutral{background:#e8eef4;color:#345573}
+.row{border-bottom:1px solid var(--line);padding:.78rem .1rem;flex-wrap:wrap;align-items:flex-start}
+.row:last-child{border-bottom:none}
+.row>div{flex:1;min-width:0}
+.row b,.row code,.row small,.row .tag{overflow-wrap:anywhere}
+.row small,.summary span{display:block;margin-top:.3rem}
+.row small{color:var(--muted)}
+code{font:600 .94rem/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.card{padding:1rem;border-radius:.85rem;background:#edf5f2;border:1px solid var(--line)}
+.card.bad{background:var(--sand);border-color:#e4b7a6}
+.card p{color:var(--ink)}
+.card .label{color:var(--pine)}
+.card.bad .label{color:var(--rust)}
+.note{padding:1.1rem 1.5rem;background:#edf5f2}
+#scope{margin-top:1.4rem;font-size:.97rem}
+#back{display:inline-block;margin-top:1rem;color:var(--pine)}
+@media(max-width:580px){main{width:91%;margin:1rem auto 2rem}header{margin-bottom:1.7rem}.kicker{font-size:.68rem}.panel,.summary,.note{padding:1rem}.row{flex-direction:column;gap:.55rem}.row>*{max-width:100%}.run button{flex-grow:1;font-size:.95rem}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker" id="category"></div>
+<div id="lang" role="group" aria-label="Language / Sprache">
+<button lang="en" id="en">EN</button>
+<button lang="de" id="de">DE</button>
+</div>
+</header>
+<h1 id="question"></h1>
+<p id="intro"></p>
+<div class="run" id="choices" role="group"></div>
+<article id="output" aria-live="polite" aria-atomic="true"></article>
+<p id="scope"></p>
+<a id="back" href="../index.html">All demos</a>
+</main>
+<script id="core">
+"use strict";
+// Entirely fictional snapshots. Age 0 means the same observation time.
+// This five-minute window belongs to the exercise, not Kubernetes.
+function makeScenario(id, name, naive, evidence, target = "demo/iris") {
+  return {id, name, naive, target, evidence: evidence.map((e, i) => ({
+    id: 'E' + (i + 1), kind: e[0], value: e[1], age: e[2], target: e[3] || target
+  }))};
+}
+function fixtures() {
+  return [
+    makeScenario("restart", ["Repeated restarts","Wiederholte Neustarts"],
+      ["CrashLoopBackOff means memory exhaustion.","CrashLoopBackOff bedeutet Speichermangel."], [
+        ["container.waiting", "CrashLoopBackOff", 0],
+        ["container.lastReason", "OOMKilled", 2],
+        ["container.lastReason", "Error", 23]]),
+    makeScenario("rollout", ["Rollout stalls","Rollout stockt"],
+      ["A Pod in Running state is ready to receive traffic.","Ein Pod im Zustand Running ist bereit für Verkehr."], [
+        ["pod.phase", "Running", 0], ["pod.ready", "False", 0],
+        ["probe.readiness", "HTTP 503", 1],
+        ["pod.ready", "True", 0, "demo/older-iris"]]),
+    makeScenario("dns", ["Name not found","Name nicht gefunden"],
+      ["One NXDOMAIN proves cluster-wide DNS failure.","Ein NXDOMAIN beweist einen clusterweiten DNS-Ausfall."], [
+        ["dns.serviceQuery", "NXDOMAIN", 1], ["dns.controlQuery", "NOERROR", 1],
+        ["api.serviceLookup", "NotFound", 2],
+        ["dns.controlQuery", "SERVFAIL", 0, "demo/other-app"]]),
+    makeScenario("access", ["Request denied","Anfrage abgelehnt"],
+      ["A 403 is an outage; the cluster is unreachable.","Bei 403 ist der Cluster nicht erreichbar."], [
+        ["api.response", "403 Forbidden", 0],
+        ["authz.sameRequest", "Denied", 1], ["api.health", "200 OK", 0]]),
+    makeScenario("stale", ["Old failure","Alter Fehler"],
+      ["An old OOMKilled record explains today's restart.","Ein altes OOMKilled-Ereignis erklärt den heutigen Neustart."], [
+        ["container.waiting", "CrashLoopBackOff", 0],
+        ["container.lastReason", "OOMKilled", 65],
+        ["container.lastReason", "OOMKilled", 1, "demo/other-app"]]),
+    makeScenario("conflict", ["Conflicting views","Widersprüchliche Ansichten"],
+      ["Choose the most alarming recent record.","Wähle die alarmierendste aktuelle Meldung."], [
+        ["container.waiting", "CrashLoopBackOff", 0],
+        ["container.lastReason", "OOMKilled", 1],
+        ["container.lastReason", "Error", 1]])
+  ];
+}
+function assess(scenario) {
+  if (!scenario || typeof scenario.target !== "string" || !Array.isArray(scenario.evidence)) throw new TypeError("snapshot");
+  const groups = new Map(), rows = [], ids = new Set(), conflicts = [];
+  for (const e of scenario.evidence) {
+    if (!e || typeof e.id !== "string" || !e.id || ids.has(e.id)
+       || typeof e.kind !== "string" || typeof e.value !== "string"
+       || typeof e.target !== "string" || !Number.isInteger(e.age) || e.age < 0) throw new TypeError("evidence");
+    ids.add(e.id);
+    let status = "relevant";
+    if (e.target !== scenario.target) status = "different";
+    else if (e.age > 5) status = "stale";
+    else {
+      if (!groups.has(e.kind)) groups.set(e.kind, new Set());
+      groups.get(e.kind).add(e.value);
+    }
+    rows.push({...e, status});
+  }
+  for (const [kind, values] of groups) if (values.size > 1) conflicts.push(kind);
+  const conflictRows = rows.map(r => r.status === "relevant" && conflicts.includes(r.kind) ? {...r,status:"conflict"} : r);
+  // Contradictory pertinent facts are not resolved by severity or order.
+  if (conflicts.length) return {finding:"conflict", rows:conflictRows, used:[], conflicts};
+  const has = (kind,value) => groups.get(kind)?.has(value) === true;
+  const rules = [
+    {finding:"oom", pairs:[["container.waiting","CrashLoopBackOff"],["container.lastReason","OOMKilled"]]},
+    {finding:"readiness", pairs:[["pod.phase","Running"],["pod.ready","False"],["probe.readiness","HTTP 503"]]},
+    {finding:"name", pairs:[["dns.serviceQuery","NXDOMAIN"],["dns.controlQuery","NOERROR"],["api.serviceLookup","NotFound"]]},
+    {finding:"denied", pairs:[["api.response","403 Forbidden"],["authz.sameRequest","Denied"]]}
+  ];
+  const matched = rules.filter(rule => rule.pairs.every(([k,v])=>has(k,v)));
+  const rule = matched.length === 1 ? matched[0] : null;
+  return {finding:rule ? rule.finding : matched.length ? "ambiguous" : "unknown",
+    rows, conflicts, used:rule ? rows.filter(r=>r.status==="relevant" && rule.pairs.some(([k,v])=>r.kind===k&&r.value===v)).map(r=>r.id) : []};
+}
+</script>
+<script id="ui">
+const dict = {
+ en:{category:"Systems · read-only triage",question:"Which observation actually supports the diagnosis?",intro:"Choose a fictional incident. Compare a tempting shortcut with an assessment that checks the resource, freshness and consistency of the evidence.",target:"Snapshot target",heading:"Observations",relevant:"In scope",different:"Different target",stale:"Old observation",conflict:"Conflicts with another observation",age:"Age (min)",naive:"Tempting, but not justified",report:"Evidence-based finding",next:"Next read-only check",used:"Evidence cited",none:"No conclusive evidence",back:"↗ All demos",cases:"Incident scenarios",scope:"Scope: offline, invented data and a fixed five-minute evidence window for illustration. No cluster connection, changes, automated remediation or claim of production reliability."},
+ de:{category:"Systeme · lesende Fehlereingrenzung",question:"Welche Beobachtung stützt die Diagnose wirklich?",intro:"Wähle einen erfundenen Störungsfall. Vergleiche einen vorschnellen Schluss mit einer Bewertung, die Ziel, Aktualität und Widersprüche der Belege prüft.",target:"Ziel der Momentaufnahme",heading:"Beobachtungen",relevant:"Im Prüfumfang",different:"Anderes Ziel",stale:"Alte Beobachtung",conflict:"Widerspricht einer Beobachtung",age:"Alter (Min.)",naive:"Verlockend, aber nicht belegt",report:"Beleggestützte Einschätzung",next:"Nächste lesende Prüfung",used:"Herangezogene Belege",none:"Keine eindeutigen Belege",back:"↗ Alle Demos",cases:"Störungsfälle",scope:"Umfang: offline, erfundene Daten und ein festes Fünf-Minuten-Fenster zur Veranschaulichung. Keine Cluster-Verbindung, Änderungen, automatische Behebung oder Aussage über Produktivzuverlässigkeit."}
+};
+const findings = {
+ oom:[
+ ["Recent termination was reported as OOMKilled; the cause of the memory pressure is not established.","Inspect the permitted container memory metrics and resource settings for this exact Pod instance."],
+ ["Der jüngste Abbruch ist als OOMKilled gemeldet; die Ursache des Speicherdrucks ist nicht belegt.","Zugelassene Speichermetriken und Ressourceneinstellungen für genau diese Pod-Instanz prüfen."]
+ ],
+ readiness:[
+ ["This running Pod is not ready; the current readiness check reports HTTP 503. That is not itself proof of a restart or the cause of the failure.","Inspect the readiness configuration and permitted application logs for the current Pod."],
+ ["Dieser laufende Pod ist nicht bereit; die aktuelle Readiness-Prüfung meldet HTTP 503. Das allein belegt weder einen Neustart noch die Fehlerursache.","Readiness-Konfiguration und zugelassene Anwendungsprotokolle des aktuellen Pods prüfen."]
+ ],
+ name:[
+ ["The queried Service name is unresolved and the matching API lookup returned NotFound. A separate control query resolved; a cluster-wide DNS outage is not established.","Confirm the Service name and namespace against the intended deployment configuration."],
+ ["Der abgefragte Service-Name ist nicht auflösbar und die entsprechende API-Abfrage meldet NotFound. Eine Kontrollabfrage war erfolgreich; ein clusterweiter DNS-Ausfall ist nicht belegt.","Service-Name und Namespace mit der vorgesehenen Deployment-Konfiguration abgleichen."]
+ ],
+ denied:[
+ ["The recorded API request was denied. An authorization failure is supported; the responsible rule or policy is not identified.","Confirm the same caller, verb, resource and namespace with an authorized read-only access review."],
+ ["Die aufgezeichnete API-Anfrage wurde abgelehnt. Ein Autorisierungsproblem ist belegt; die verantwortliche Regel oder Richtlinie ist nicht identifiziert.","Identität, Verb, Ressource und Namespace per autorisierter lesender Zugriffsprüfung abgleichen."]
+ ],
+ unknown:[
+ ["No current, matching evidence identifies a cause. Do not infer one from old or unrelated records.","Obtain a fresh snapshot scoped to the same resource and confirm the missing observation."],
+ ["Keine aktuelle, passende Evidenz identifiziert eine Ursache. Nicht aus alten oder fremden Meldungen ableiten.","Eine aktuelle Momentaufnahme derselben Ressource abrufen und die fehlende Beobachtung abgleichen."]
+ ],
+ conflict:[
+ ["Current observations for the same target disagree. No conclusion is safe yet.","Reconcile the observation times, instance identity and source before deciding."],
+ ["Aktuelle Beobachtungen zum selben Ziel widersprechen sich. Eine sichere Schlussfolgerung ist noch nicht möglich.","Beobachtungszeiten, Instanzidentität und Quellen vor einer Entscheidung abgleichen."]
+ ],
+ ambiguous:[
+ ["Multiple exercise rules match; the dominant cause is not established.","Separate the incidents or obtain evidence that identifies the causal link."],
+ ["Mehrere Übungsregeln passen; die entscheidende Ursache ist nicht belegt.","Störungsfälle getrennt bewerten oder Belege für den Kausalzusammenhang beschaffen."]
+ ]
+};
+const scenarios = fixtures();
+let lang = new URLSearchParams(location.search).get("lang") === "de" ? "de" : "en", selected=0;
+const el = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+for (let i=0;i<scenarios.length;i++){
+  const btn = document.createElement("button");
+  btn.id="case-"+i; btn.onclick=()=>{selected=i; render();};
+  el("choices").appendChild(btn);
+}
+function render(){
+  const t=dict[lang], idx=lang==="en"?0:1, s=scenarios[selected], r=assess(s), f=findings[r.finding][idx];
+  document.documentElement.lang=lang;
+  document.title=lang==="en"?"Incident triage lab":"Incident-Lab";
+  for(const key of ["category","question","intro","scope"]) el(key).textContent=t[key];
+  el("choices").setAttribute("aria-label",t.cases);
+  el("back").textContent=t.back; el("back").href="../index.html?lang="+lang;
+  el("en").setAttribute("aria-pressed",lang==="en"); el("de").setAttribute("aria-pressed",lang==="de");
+  for(let i=0;i<scenarios.length;i++){
+    const btn=el("choices").children[i]; btn.textContent=scenarios[i].name[idx]; btn.setAttribute("aria-pressed",i===selected);
+  }
+  const rows=r.rows.map(e=>{
+    const css=e.status==="relevant"?"":e.status==="conflict"?" warning":" neutral";
+    return '<div class="row"><div><b>'+esc(e.id)+'</b> · <code>'+esc(e.kind)+' = '+esc(e.value)+'</code><small>'+esc(e.target)+' · '+esc(t.age)+': '+e.age+'</small></div><span class="tag'+css+'">'+esc(t[e.status])+'</span></div>';
+  }).join("");
+  el("output").innerHTML='<div class="summary"><div><b>'+esc(s.name[idx])+'</b><span>'+esc(t.target)+': '+esc(s.target)+'</span></div></div><div class="panel"><h2>'+esc(t.heading)+'</h2>'+rows+
+   '</div><div class="panel cards"><div class="card bad"><div class="label">'+esc(t.naive)+'</div><p>'+esc(s.naive[idx])+'</p></div><div class="card"><div class="label">'+esc(t.report)+'</div><p>'+esc(f[0])+'</p><small>'+esc(t.used)+': '+esc(r.used.length?r.used.join(", "):t.none)+'</small></div></div><div class="note"><b>'+esc(t.next)+'</b><p>'+esc(f[1])+'</p></div>';
+}
+el("en").onclick=()=>{lang="en";render();}; el("de").onclick=()=>{lang="de";render();};
+render();
+</script>
+</body>
+</html>
+

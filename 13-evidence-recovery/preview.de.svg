@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="t">
+<title id="t">Erfolgsmeldung gegen aktuelle Nachweise</title>
+<rect width="640" height="360" rx="22" fill="#f8f6ef"/>
+<rect x="22" y="22" width="596" height="316" rx="18" fill="#fff" stroke="#cfded8"/>
+<rect x="40" y="42" width="560" height="76" rx="12" fill="#122f43"/>
+<g font-family="system-ui,Arial,sans-serif">
+<text x="58" y="66" fill="#c4eee5" font-size="12" font-weight="700">MELDUNG</text>
+<text x="58" y="97" fill="white" font-size="23" font-weight="700">Erledigt</text>
+<text x="330" y="66" fill="#c4eee5" font-size="12" font-weight="700">NACHWEISE</text>
+<text x="330" y="97" fill="#ffe6d6" font-size="23" font-weight="700">1 von 3</text>
+<text x="50" y="152" fill="#122f43" font-size="16" font-weight="700">A.txt</text>
+<text x="50" y="203" fill="#122f43" font-size="16" font-weight="700">B.txt</text>
+<text x="50" y="254" fill="#122f43" font-size="16" font-weight="700">C.txt</text>
+<path d="M47 168H593M47 219H593M47 270H593" stroke="#cfded8"/>
+<text x="190" y="152" fill="#465f69" font-size="16">r1 · MAPLE</text><text x="190" y="203" fill="#465f69" font-size="16">r1 · BIRCH</text><text x="190" y="254" fill="#465f69" font-size="16">r1 · OAK</text>
+<rect x="428" y="129" width="148" height="34" rx="8" fill="#d8f3e8"/><text x="502" y="152" text-anchor="middle" fill="#00685f" font-size="16" font-weight="700">Stimmt</text>
+<rect x="428" y="180" width="148" height="34" rx="8" fill="#ffe6d6"/><text x="502" y="203" text-anchor="middle" fill="#9c321f" font-size="16" font-weight="700">Fehlt</text>
+<rect x="428" y="231" width="148" height="34" rx="8" fill="#ffe6d6"/><text x="502" y="254" text-anchor="middle" fill="#9c321f" font-size="16" font-weight="700">Fehlt</text>
+<text x="50" y="302" fill="#00685f" font-size="17" font-weight="700">Fortsetzen &amp; prüfen – nur Fehlendes neu erstellen</text>
+</g></svg>

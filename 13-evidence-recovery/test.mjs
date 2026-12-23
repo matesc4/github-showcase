@@ -1,0 +1,101 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+
+const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
+const [core,ui]=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const context={};
+runInNewContext(core,context);
+const {newJob,stopAfterOne,claimDone,reviseInput,removeOutput,corruptOutput,resumeJob,verifyJob}=context;
+const statuses=job=>Array.from(verifyJob(job).rows,r=>r.status);
+
+test("interrupted run is partial; independent check sees both absent outputs",()=>{
+  const job=stopAfterOne(newJob());
+  assert.equal(job.checkpoint,1);
+  assert.equal(verifyJob(job).complete,false);
+  assert.deepEqual(statuses(job),["verified","missing","missing"]);
+});
+test("false complete claim changes only the report",()=>{
+  const job=stopAfterOne(newJob());
+  const before=JSON.stringify(job.outputs);
+  claimDone(job);
+  assert.equal(job.claim,true);
+  assert.equal(JSON.stringify(job.outputs),before);
+  assert.equal(verifyJob(job).complete,false);
+});
+test("resume reuses A, processes B and C, and verifies all results",()=>{
+  const job=stopAfterOne(newJob());
+  const a=job.outputs.A;
+  assert.equal(resumeJob(job).complete,true);
+  assert.deepEqual(Array.from(job.writes),["B","C"]);
+  assert.strictEqual(job.outputs.A,a);
+  assert.equal(job.checkpoint,3);
+  assert.equal(job.claim,true);
+});
+test("a stale source revision invalidates even a plausible result",()=>{
+  const job=newJob();resumeJob(job);reviseInput(job);
+  assert.deepEqual(statuses(job),["verified","stale","verified"]);
+  assert.equal(job.claim,true);
+  assert.equal(job.checkpoint,3);
+  assert.equal(verifyJob(job).complete,false);
+  assert.equal(resumeJob(job).complete,true);
+  assert.deepEqual(Array.from(job.writes),["B"]);
+  assert.equal(job.outputs.B.revision,"r2");
+  assert.equal(job.outputs.B.result,"CEDAR");
+});
+test("same input text across revisions still needs current evidence",()=>{
+  const job=newJob();resumeJob(job);reviseInput(job);reviseInput(job);
+  assert.equal(job.items[1].expected,"BIRCH");
+  assert.equal(job.outputs.B.result,"BIRCH");
+  assert.equal(verifyJob(job).rows[1].status,"stale");
+});
+test("removing C invalidates a previously complete job",()=>{
+  const job=newJob();resumeJob(job);removeOutput(job);
+  assert.equal(job.checkpoint,3);
+  assert.equal(job.claim,true);
+  assert.deepEqual(statuses(job),["verified","verified","missing"]);
+  assert.equal(resumeJob(job).complete,true);
+  assert.deepEqual(Array.from(job.writes),["C"]);
+});
+test("matching revision alone cannot certify wrong content",()=>{
+  const job=newJob();resumeJob(job);corruptOutput(job);
+  assert.deepEqual(statuses(job),["mismatch","verified","verified"]);
+  assert.equal(resumeJob(job).complete,true);
+  assert.deepEqual(Array.from(job.writes),["A"]);
+});
+test("resume is idempotent on a verified job",()=>{
+  const job=newJob();resumeJob(job);
+  const snapshot=JSON.stringify(job.outputs);
+  assert.equal(resumeJob(job).complete,true);
+  assert.equal(JSON.stringify(job.outputs),snapshot);
+  assert.equal(job.writes.length,0);
+});
+test("combined corruption repairs only the three invalid outputs",()=>{
+  const job=newJob();resumeJob(job);corruptOutput(job);reviseInput(job);removeOutput(job);
+  assert.deepEqual(statuses(job),["mismatch","stale","missing"]);
+  assert.equal(resumeJob(job).complete,true);
+  assert.deepEqual(Array.from(job.writes),["A","B","C"]);
+});
+test("offline interface renders and all actions work in both languages",()=>{
+  for(const language of ["en","de"]){
+    const elems=new Map([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],{setAttribute(k,v){this[k]=v}}]));
+    const get=id=>elems.get(id);
+    const document={documentElement:{},getElementById:get};
+    runInNewContext(core+"\n"+ui,{document,location:{search:"?lang="+language,hash:""},URLSearchParams,history:{replaceState(){}}});
+    assert.equal(document.documentElement.lang,language);
+    assert.ok(get("verified").textContent.includes("1"));
+    get("claim").onclick();assert.ok(get("verified").textContent.includes("1"));
+    get("resume").onclick();assert.ok(get("verified").textContent.includes("3"));
+    get("change").onclick();assert.ok(get("verified").textContent.includes("2"));
+    get("resume").onclick();assert.ok(get("verified").textContent.includes("3"));
+    get("remove").onclick();assert.ok(get("verified").textContent.includes("2"));
+    get("resume").onclick();
+    get("corrupt").onclick();assert.ok(get("verified").textContent.includes("2"));
+    get("reset").onclick();assert.ok(get("verified").textContent.includes("1"));
+    get("resume").onclick();get("interrupt").onclick();assert.ok(get("verified").textContent.includes("1"));
+    get(language==="de"?"en":"de").onclick();
+    assert.equal(document.documentElement.lang,language==="en"?"de":"en");
+    assert.equal(get("guide").href,language==="en"?"README.md":"README.en.md");
+  }
+});

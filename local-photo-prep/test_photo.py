@@ -97,6 +97,14 @@ class PhotoTests(unittest.TestCase):
             photo.prepare(self.source, self.target)
         self.assertFalse(self.target.exists())
 
+    def test_tiff_is_not_an_allowed_input(self):
+        # Ordinary synthetic RGB TIFF, not a vulnerability exploit.
+        tiff = self.source.with_suffix(".tiff")
+        Image.new("RGB", (12, 12), "white").save(tiff)
+        with self.assertRaises(UnidentifiedImageError):
+            photo.prepare(tiff, self.target)
+        self.assertFalse(self.target.exists())
+
     def test_animation_rejected(self):
         Image.new("RGB", (10, 10), "red").save(
             self.source, save_all=True, append_images=[Image.new("RGB", (10, 10), "blue")]

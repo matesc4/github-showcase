@@ -56,3 +56,7 @@ Die Reihenfolge ist wichtig. Beim Verkleinern fließen benachbarte Pixel ineinan
 ## Interaktion testen
 
 Mit Node.js ab Version 20 führt `node --test test.mjs` den eingebetteten Code in einer vereinfachten Nachbildung der Seite aus. Der Test prüft beide Sprachen ohne Netzwerkzugriff.
+
+## Sicherheitshinweis
+
+Stand 23.12.2026: Die [Pillow-Sicherheitsmeldung CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) betrifft unter anderem Pillow 13.0.0. Dieses Beispiel beschraenkt den Decoder auf JPEG und PNG, verwendet keine ImageMath-Ausdruecke und enthaelt einen Test, der die Ablehnung von TIFF prueft. Das gefaehrdete Verfahren wird hier nicht aufgerufen. Es ist kein allgemeiner Sicherheitsfix fuer Pillow; laut Advisory ist noch keine gepatchte Version ausgewiesen. Aktualisiere die Abhaengigkeit nach einem verifizierten Release.

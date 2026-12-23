@@ -2,9 +2,9 @@
 
 # Software you can check for yourself
 
-A request comes back late. A total looks plausible. An assistant says “Done.” These 13 small experiments let you inspect the evidence behind each result. They use fictional data.
+A request comes back late. A total looks plausible. An assistant says “Done.” These 16 small experiments let you inspect the evidence behind each result. They use fictional data.
 
-**[Download all 13 demos as a ZIP](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Extract the archive, open the top-level `index.html` and select **EN**. All demos run offline. On GitHub, the [gallery](index.html?lang=en) and individual HTML files open as source code.
+**[Download all 16 demos as a ZIP](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Extract the archive, open the top-level `index.html` and select **EN**. All demos run offline. On GitHub, the [gallery](index.html?lang=en) and individual HTML files open as source code.
 
 ## Before and after · local photo preparation
 
@@ -21,7 +21,9 @@ A request comes back late. A total looks plausible. An assistant says “Done.�
 | [<img src="tool-use-case-study/preview.svg" width="226" alt="Did the assistant move the right card?">](tool-use-case-study/README.en.md) | **[Did the assistant move the right card?](tool-use-case-study/README.en.md)**<br>Four identical replies, four board states. In two cases the count looks right.<br>[Demo source](tool-use-case-study/index.html?lang=en) |
 | [<img src="document-review-demo/preview.svg" width="226" alt="Two totals for one project">](document-review-demo/README.en.md) | **[Two totals for one project](document-review-demo/README.en.md)**<br>Check a €1,480 summary against three approved line items. Which figure changes?<br>[Demo source](document-review-demo/index.html?lang=en) |
 | [<img src="05-gguf-metadata/preview.svg" width="226" alt="Read a GGUF header">](05-gguf-metadata/README.en.md) | **[Read a GGUF header](05-gguf-metadata/README.en.md)**<br>Inspect three text fields and zero tensors. Cut one byte and find where the reader stops.<br>[Demo source](05-gguf-metadata/index.html?lang=en) |
-
+| [<img src="11-incident-triage/preview.svg" width="226" alt="Triage a cluster incident">](11-incident-triage/README.en.md) | **[Triage a cluster incident](11-incident-triage/README.en.md)**<br>Compare fictional Kubernetes observations. Distinguish stale evidence from a current failure.<br>[Demo source](11-incident-triage/index.html?lang=en) |
+| [<img src="12-gguf-comparator/preview.svg" width="226" alt="Compare GGUF metadata">](12-gguf-comparator/README.en.md) | **[Compare GGUF metadata](12-gguf-comparator/README.en.md)**<br>Compare tokenizer and chat-template metadata independently. Missing data is not a match.<br>[Demo source](12-gguf-comparator/index.html?lang=en) |
+| [<img src="13-evidence-recovery/preview.svg" width="226" alt="Resume and verify a task">](13-evidence-recovery/README.en.md) | **[Resume and verify a task](13-evidence-recovery/README.en.md)**<br>An interrupted fictional task reports success. Check whether the expected evidence really exists.<br>[Demo source](13-evidence-recovery/index.html?lang=en) |
 
 ## Interface timing
 
@@ -61,6 +63,8 @@ node --test "*/test.mjs"
 ~~~
 
 The tests use a lightweight model of the page. See the individual Python examples for additional checks.
+
+The GitHub Actions workflow runs the Node demo tests and the Python image helper tests in separate jobs. It uses read-only repository permissions and does not deploy anything.
 
 ## License
 

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="420" viewBox="0 0 680 420" role="img" aria-labelledby="title desc">
+<title id="title">GGUF metadata comparison</title><desc id="desc">Tokenizer matches; chat template differs.</desc>
+<rect width="680" height="420" rx="22" fill="#f8f6ef"/><rect x="34" y="34" width="14" height="14" rx="3" fill="#00685f"/>
+<text x="60" y="47" fill="#00685f" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="2">GGUF · 12</text>
+<text x="34" y="93" fill="#122f43" font-family="system-ui,sans-serif" font-size="30" font-weight="750">Same tokenizer,</text>
+<text x="34" y="128" fill="#122f43" font-family="system-ui,sans-serif" font-size="30" font-weight="750">different template?</text>
+<rect x="34" y="161" width="296" height="188" rx="14" fill="#fff" stroke="#cfded8"/><rect x="350" y="161" width="296" height="188" rx="14" fill="#fff" stroke="#cfded8"/>
+<text x="52" y="195" font-family="system-ui,sans-serif" font-size="18" fill="#122f43" font-weight="700">Tokenizer</text>
+<rect x="52" y="211" width="185" height="27" rx="8" fill="#d8f3e8"/><text x="63" y="229" font-family="system-ui,sans-serif" fill="#00685f" font-size="14" font-weight="700">Match</text>
+<text x="52" y="272" font-family="monospace" font-size="16" fill="#465f69">Q4 = Q8</text>
+<text x="52" y="307" font-family="system-ui,sans-serif" font-size="14" fill="#465f69">Token order matches</text>
+<text x="368" y="195" font-family="system-ui,sans-serif" font-size="18" fill="#122f43" font-weight="700">Chat template</text>
+<rect x="368" y="211" width="166" height="27" rx="8" fill="#ffe6d6"/><text x="381" y="229" font-family="system-ui,sans-serif" fill="#9c321f" font-size="14" font-weight="700">Different</text>
+<text x="368" y="272" font-family="monospace" font-size="16" fill="#465f69">Q4 ≠ Q8</text>
+<text x="368" y="307" font-family="system-ui,sans-serif" font-size="14" fill="#465f69">tokenizer.chat_template</text>
+<text x="34" y="386" font-family="system-ui,sans-serif" font-size="15" fill="#465f69">Synthetic data · No model loaded</text></svg>

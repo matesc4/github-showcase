@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GGUF Quantization Comparator</title>
+<style>
+*{box-sizing:border-box}:root{--ink:#122f43;--muted:#465f69;--pine:#00685f;--sea:#d8f3e8;--rust:#9c321f;--sand:#ffe6d6;--line:#cfded8}
+body{margin:0;color:var(--ink);background:#f8f6ef;font:1rem/1.53 system-ui,sans-serif}main{width:min(94%,990px);margin:2rem auto 3rem}
+header{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:2.4rem}a{color:var(--pine)}
+.kicker{font-size:.77rem;font-weight:780;letter-spacing:.11em;text-transform:uppercase;color:var(--pine)}button{color:var(--ink);background:white;border:1px solid #9db5b0;border-radius:12px;padding:.65rem .95rem;font:inherit;font-weight:650;cursor:pointer;min-height:44px}
+button:focus-visible,a:focus-visible{outline:3px solid #e47823;outline-offset:3px}button:hover{border-color:var(--pine)}button[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+h1{font-size:clamp(2rem,4.7vw,3.55rem);max-width:23ch;letter-spacing:-.043em;line-height:1.08;margin:.2rem 0 1rem;text-wrap:balance}p{color:var(--muted);max-width:72ch;margin:.5rem 0 1rem}.choices{display:flex;gap:.55rem;flex-wrap:wrap;margin:1.4rem 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}article{padding:1.3rem;border:1px solid var(--line);border-radius:1.3rem;background:white;min-width:0}article h2{margin:0 0 .4rem;font-size:1.3rem}.tag{display:inline-block;background:var(--sea);color:var(--pine);padding:.25rem .65rem;border-radius:.5rem;font-weight:700}.warning{background:var(--sand);color:var(--rust)}dl{margin:.85rem 0}dt{font-weight:700;font-size:.88rem}dd{margin:0 0 .65rem;overflow-wrap:anywhere}code{font:600 .92rem/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}ul{padding-left:1.15rem;overflow-wrap:anywhere}.limit{margin:1rem 0;padding:1rem 1.3rem;background:var(--ink);color:#e4f2ee;border-radius:12px}.limit strong{color:white}footer{margin-top:2rem;font-size:.9rem}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{align-items:flex-start}}
+</style></head>
+<body><main><header><a id="back" href="../index.html?lang=en">All examples</a><div><button id="en" type="button" aria-pressed="true">EN</button> <button id="de" type="button" aria-pressed="false">DE</button></div></header>
+<div id="kicker" class="kicker">AI &amp; model files · 12</div><h1 id="title">Same tokenizer, different template?</h1>
+<p id="intro"></p><div id="choices" class="choices" role="group"></div><div id="output" aria-live="polite"></div>
+<div class="limit"><strong id="limit-title"></strong><p id="limit-text" style="color:inherit;margin:.4rem 0 0"></p></div>
+<footer><a id="guide" href="README.en.md">Technical guide</a></footer>
+</main><script src="core.js"></script><script>
+"use strict";
+const copy={
+ en:{back:"All examples",kicker:"AI & model files · 12",title:"Same tokenizer, different template?",intro:"Two fictional quantizations, Q4 and Q8. Change one metadata field in Q8, then compare the encoded fields independently. No weights or runtime are involved.",choices:["Reordered fields","Changed template","Reordered tokens","Missing template","Cut file"],tokenizer:"Tokenizer metadata",template:"Chat template",match:"Match",different:"Different", "missing-left":"Missing (Q4)","missing-right":"Missing (Q8)","absent-both":"Absent in both","available":"Fingerprint","absent":"not present",keydiff:"Changed or missing keys",noDiff:"No differences in this group.",error:"Comparison stopped",errtext:"The complete metadata section could not be read. No comparison is reported.",limitTitle:"What does a match prove?",limitText:"Only that the selected encoded metadata fields agree. It does not establish identical model weights, origin, runtime, output quality or benchmark eligibility. The short FNV-1a checksum is a display aid; byte equality decides differences. All test inputs are invented.",guide:"Technical guide"},
+ de:{back:"Alle Beispiele",kicker:"KI & Modelldateien · 12",title:"Gleicher Tokenizer, andere Vorlage?",intro:"Zwei erfundene Quantisierungen, Q4 und Q8. Ändere ein Metadatenfeld in Q8 und vergleiche die kodierten Felder getrennt. Es werden weder Gewichte noch eine Laufzeit verwendet.",choices:["Felder umsortiert","Andere Vorlage","Tokens umsortiert","Vorlage fehlt","Datei gekürzt"],tokenizer:"Tokenizer-Metadaten",template:"Chat-Vorlage",match:"Übereinstimmung",different:"Abweichung","missing-left":"Fehlt (Q4)","missing-right":"Fehlt (Q8)","absent-both":"Beidseitig nicht vorhanden","available":"Prüfsumme","absent":"nicht vorhanden",keydiff:"Abweichende oder fehlende Schlüssel",noDiff:"Keine Abweichungen in dieser Gruppe.",error:"Vergleich abgebrochen",errtext:"Die Metadaten konnten nicht vollständig gelesen werden. Es wird kein Vergleich ausgegeben.",limitTitle:"Was belegt eine Übereinstimmung?",limitText:"Nur, dass die ausgewählten kodierten Metadatenfelder übereinstimmen. Das belegt keine identischen Modellgewichte, Herkunft, Laufzeit, Ausgabequalität oder Eignung für einen Benchmark. Die kurze FNV-1a-Prüfsumme dient nur der Anzeige; verglichen werden die Bytes. Alle Testdaten sind erfunden.",guide:"Technische Anleitung"}
+};
+let lang=new URLSearchParams(location.search).get("lang")==="de"?"de":"en", chosen="same";
+const names=["same","changed-template","changed-tokenizer","missing-template","truncated"], $=id=>document.getElementById(id);
+function add(parent,tag,txt,className){const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(className)el.className=className;parent.appendChild(el);return el;}
+function render(){
+ const t=copy[lang];document.documentElement.lang=lang;document.title=t.title;
+ for(const id of ["back","kicker","title","intro","guide"])$(id).textContent=t[id];
+ $("back").href="../index.html?lang="+lang;$("guide").href=lang==="de"?"README.md":"README.en.md";
+ $("limit-title").textContent=t.limitTitle;$("limit-text").textContent=t.limitText;
+ $("choices").setAttribute("aria-label",t.kicker);$("en").setAttribute("aria-pressed",String(lang==="en"));$("de").setAttribute("aria-pressed",String(lang==="de"));
+ $("choices").replaceChildren();
+ names.forEach((name,i)=>{const b=add($("choices"),"button",t.choices[i]);b.type="button";b.setAttribute("aria-pressed",String(chosen===name));b.onclick=()=>{chosen=name;render();};});
+ const output=$("output");output.replaceChildren();
+ try{
+  const {left,right}=GGUFComparator.scenario(chosen),r=GGUFComparator.compare(GGUFComparator.parse(left),GGUFComparator.parse(right));
+  const grid=add(output,"div",undefined,"grid");
+  for(const name of ["tokenizer","template"]){
+   const g=r[name],a=add(grid,"article");add(a,"h2",t[name]);
+   add(a,"span",t[g.status],"tag"+(g.status==="match"?"":" warning"));
+   const dl=add(a,"dl");
+   for(const [side,v] of [["Q4",g.left],["Q8",g.right]]){
+    add(dl,"dt",side+" · "+t.available);add(add(dl,"dd"),"code",v||t.absent);
+   }
+   if(g.differences.length){add(a,"strong",t.keydiff);const ul=add(a,"ul");for(const d of g.differences)add(ul,"li",d.key+" · "+t[d.status]);}
+   else add(a,"p",t.noDiff);
+  }
+  add(output,"p",r.scheme);
+ }catch(e){const a=add(output,"article");add(a,"span",t.error,"tag warning");add(a,"p",t.errtext);add(a,"code",e.message);}
+}
+$("en").onclick=()=>{lang="en";render();};$("de").onclick=()=>{lang="de";render();};render();
+</script></body></html>
