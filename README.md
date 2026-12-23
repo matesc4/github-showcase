@@ -1,10 +1,22 @@
 **English** · [Deutsch](README.de.md)
 
-# Software you can check for yourself
+# Cloud & Platform Engineering | Verifiable software
 
-A request comes back late. A total looks plausible. An assistant says “Done.” These 16 small experiments let you inspect the evidence behind each result. They use fictional data.
+Independent bilingual work samples focused on Linux and Kubernetes operations, local AI tooling, reliable automation and evidence-based verification. Each example is intentionally small enough to reproduce, inspect and challenge.
 
-**[Download all 16 demos as a ZIP](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Extract the archive, open the top-level `index.html` and select **EN**. All demos run offline. On GitHub, the [gallery](index.html?lang=en) and individual HTML files open as source code.
+## Start here
+
+| Work sample | What it demonstrates |
+| --- | --- |
+| **[Kubernetes readiness & rollback lab](11-incident-triage/kind-lab/README.en.md)** | A real disposable kind cluster, an intentionally broken readiness probe, retained old ready endpoints and verified Deployment rollback. [Observed CI evidence](https://github.com/matesc4/github-showcase/actions/runs/51333254262/job/158585616980). |
+| **[Incident triage](11-incident-triage/README.en.md)** | Six fictional Kubernetes/OpenShift-style incident snapshots; freshness, scope, conflicting observations and conservative conclusions. |
+| **[GGUF comparison](12-gguf-comparator/README.en.md) & [evidence recovery](13-evidence-recovery/README.en.md)** | Bounded binary-metadata parsing and typed-byte comparisons; independently checked task outputs and selective, idempotent recovery. |
+
+**Evidence:** [All three CI jobs passed on 23 December 2026](https://github.com/matesc4/github-showcase/actions/runs/51333254262). The hosted kind lab observed two ready endpoints before and after the intentional regression, with two original ready endpoints retained during the stalled rollout. HTTP succeeded at the sampled checkpoints. See the [lab's scope and limitations](11-incident-triage/kind-lab/README.en.md) and [security policy](SECURITY.md).
+
+**Scope:** All browser demonstrations use invented data and run offline. The separate kind CI lab uses only a synthetic HTTP workload in an ephemeral Kubernetes cluster. These are portfolio experiments, not production incidents, employer code, private datasets or evidence of a live OpenShift deployment.
+
+**[Download all 16 demos as a ZIP](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Extract the archive, open the top-level `index.html` and select **EN**. The [gallery](index.html?lang=en) and individual HTML files open as source code on GitHub.
 
 ## Before and after · local photo preparation
 
@@ -56,15 +68,31 @@ The previews illustrate specific test cases. The individual guides explain how t
 
 ## Run the tests
 
-Each example includes a test for its interactive page. With Node.js 22 or later, run them together from the top-level directory.
+From the repository root, with Node.js 24:
 
 ~~~sh
 node --test "*/test.mjs"
+node --test 11-incident-triage/kind-lab/test.mjs
 ~~~
 
-The tests use a lightweight model of the page. See the individual Python examples for additional checks.
+The offline tests exercise deterministic logic and lightweight DOM models, not a fully rendered browser. The lab tests also check the evidence validation and manifest without provisioning a cluster.
 
-The GitHub Actions workflow runs the Node demo tests and the Python image helper tests in separate jobs. It uses read-only repository permissions and does not deploy anything.
+For the Python examples, use Python 3.13 (as in CI). In a disposable virtual environment, install the declared image dependency only if needed; read the [known Pillow advisory](SECURITY.md) first:
+
+~~~sh
+python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps -r local-photo-prep/requirements.txt
+python -B -m unittest discover -s local-photo-prep -v
+python -B -m unittest discover -s 09-write-conflicts -v
+python -B -m unittest discover -s 10-folder-inventory -v
+~~~
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs three separate jobs:
+
+- **Offline demo tests**: Node.js logic and simulated-page tests.
+- **Local image helper tests**: Python image preparation, SQLite write conflicts and bounded directory inventory.
+- **Disposable Kubernetes readiness and rollback**: manifest/evidence checks followed by the real kind lab, restricted to an ephemeral GitHub-hosted Linux runner. It does not use a production context or deploy externally.
+
+The workflow has read-only repository permissions and does not use repository secrets. [Run history](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml) · [Verified run from 23 December 2026](https://github.com/matesc4/github-showcase/actions/runs/51333254262).
 
 ## License
 

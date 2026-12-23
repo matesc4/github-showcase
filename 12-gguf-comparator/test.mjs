@@ -1,3 +1,4 @@
+import { fixtureScripts } from "../test-support/fixture-scripts.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
@@ -90,7 +91,8 @@ test("CLI compares synthetic files, reports missing and refuses truncation",()=>
 test("offline page renders and every option works in English and German",()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
  const core=readFileSync(new URL("./core.js",import.meta.url),"utf8");
- const ui=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
+ const [external,ui]=fixtureScripts(html, ['<script src="core.js">','<script>']);
+ assert.equal(external,"");
  function element(){return{children:[],textContent:"",appendChild(v){this.children.push(v)},replaceChildren(){this.children=[]},setAttribute(k,v){this[k]=v}};}
  function contents(e){return [e.textContent,...e.children.flatMap(contents)];}
  for(const search of ["?lang=de","?lang=en",""]){
