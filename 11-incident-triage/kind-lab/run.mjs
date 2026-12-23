@@ -14,7 +14,16 @@ const NODE_IMAGE = "kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd56640
 const src = dirname(fileURLToPath(import.meta.url));
 const ns = "readiness-lab";
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-let phase = "environment gate";
+let phase = "environment gate", operation = "environment gate";
+let primaryFailure, cleanupFailure;
+function errorCode(error) {
+  // Do not emit exception message, arguments, stdout/stderr, paths or stack.
+  if (typeof error?.code === "string" && /^(ERR_ASSERTION|EACCES|EPERM|ENOENT|ETIMEDOUT|ENOBUFS|EIO|EEXIST|EPIPE|EINVAL|EXIT_[0-9]{1,3}|SIGNAL_SIG[A-Z0-9]+|WAIT_TIMEOUT)$/.test(error.code)) return error.code;
+  if (error instanceof SyntaxError) return "INVALID_JSON";
+  if (error instanceof TypeError) return "INVALID_SHAPE";
+  return "FAILED";
+}
+function failure(error) { return {phase,operation,code:errorCode(error)}; }
 function gate(env = process.env) {
   assert.ok(process.platform === "linux" && process.arch === "x64" &&
     env.GITHUB_ACTIONS === "true" && env.RUNNER_ENVIRONMENT === "github-hosted" &&
@@ -47,9 +56,16 @@ async function main() {
   let attempted = false;
   let outcome;
   function command(label, bin, args, timeout = 30000) {
+    operation = label;
     const p = spawnSync(bin,args,{env, encoding:"utf8",timeout,maxBuffer:8*1024*1024, cwd:temp});
     // Never print raw output (including temporary kubeconfig paths or cluster addresses).
-    if(p.error || p.status !== 0) throw new Error(label + " failed or timed out");
+    if(p.error) throw p.error;
+    if(p.status !== 0) {
+      const error = new Error("subprocess failed");
+      error.code = Number.isInteger(p.status) ? "EXIT_"+p.status :
+        typeof p.signal==="string" ? "SIGNAL_"+p.signal : "FAILED";
+      throw error;
+    }
     return p.stdout.trim();
   }
   function download(url,file){
@@ -57,10 +73,14 @@ async function main() {
       "--proto","=https","--proto-redir","=https","--tlsv1.2","--max-time","120","--output",file,url],135000);
   }
   function sha(file){return createHash("sha256").update(readFileSync(file)).digest("hex");}
-  function k(args,timeout=40000){return command("isolated kubectl " + args[0],kubectl,[
+  function k(args,timeout=40000){return command("isolated kubectl " + args[0] + (["get","patch","create","rollout","exec"].includes(args[0]) ? " " + args[1] : ""),kubectl,[
     "--kubeconfig",kubeconfig,"--context",context,"--namespace",ns,"--request-timeout=30s",...args
   ],timeout);}
-  function json(args){return JSON.parse(k([...args,"-o","json"]));}
+  function json(args){
+    const value = k([...args,"-o","json"]);
+    operation = "parse kubectl " + args[0] + " " + args[1];
+    return JSON.parse(value);
+  }
   const deploy = () => json(["get","deployment","readiness-demo"]);
   const slices = () => json(["get","endpointslices","-l","kubernetes.io/service-name=readiness-demo"]);
   const pods = () => json(["get","pods","-l","app=readiness-demo"]);
@@ -71,11 +91,13 @@ async function main() {
       if(data) return data;
       await sleep(2000);
     }while(Date.now()<until);
-    throw new Error(label + " timed out");
+    operation = "wait for " + label;
+    throw Object.assign(new Error("wait timed out"),{code:"WAIT_TIMEOUT"});
   }
   function checkService(){
     const body = k(["exec","readiness-client","--","/bin/busybox","wget","-qO-","-T","5",
       "http://readiness-demo:8080/healthz"]);
+    operation = "validate in-cluster HTTP response";
     assert.equal(body,"ready","unexpected HTTP response");
   }
   try{
@@ -117,10 +139,13 @@ async function main() {
     phase = "initial ready workload and Service";
     const initial = await waitFor("baseline deployment",()=>{
       const d = deploy();
-      const ids = readyEndpointUIDs(slices());
+      const observedSlices = slices();
+      operation = "validate baseline EndpointSlices and Deployment";
+      const ids = readyEndpointUIDs(observedSlices);
       if(complete(d) && ids.length === 2) return {deployment:d,uids:ids};
     },180);
     const revision = initial.deployment.metadata.annotations["deployment.kubernetes.io/revision"];
+    operation = "validate baseline deployment revision";
     assert.match(revision,/^[1-9][0-9]*$/);
     await waitFor("in-cluster client",()=>{
       const p = json(["get","pod","readiness-client"]);
@@ -134,7 +159,9 @@ async function main() {
       op:"replace", path:"/spec/template/spec/containers/0/readinessProbe/httpGet/path",value:"/missing"
     }])]);
     await waitFor("ProgressDeadlineExceeded",()=>progressDeadlineExceeded(deploy()),120);
-    const blocked = assertBlocked(deploy(),pods(),slices(),initial.uids);
+    const blockedDeployment = deploy(), blockedPods = pods(), blockedSlices = slices();
+    operation = "validate blocked Deployment, Pod readiness and old EndpointSlice UIDs";
+    const blocked = assertBlocked(blockedDeployment,blockedPods,blockedSlices,initial.uids);
     // Old endpoints still serve; do not infer uninterrupted availability from three samples.
     checkService();
 
@@ -143,6 +170,7 @@ async function main() {
     const recovered = await waitFor("rollback",()=>{
       const d = deploy();
       const s = slices();
+      operation = "validate recovered Deployment and EndpointSlices";
       if(complete(d) && readyEndpointUIDs(s).length===2 &&
         d.spec.template.spec.containers[0].readinessProbe.httpGet.path==="/healthz"){
         return assertRecovered(d,s);
@@ -155,12 +183,16 @@ async function main() {
       baseline:{readyReplicas:2,readyEndpoints:2,http:"ready"},
       regression:{...blocked,http:"ready"},
       rollback:{...recovered,http:"ready"}};
+  }catch(error){
+    primaryFailure = failure(error);
+    throw error;
   }finally{
     try{
       if(attempted) command("delete this disposable cluster",kind,["delete","cluster","--name",cluster,
         "--kubeconfig",kubeconfig],120000);
     }catch(error){
       phase = "named cluster cleanup";
+      cleanupFailure = failure(error);
       throw error;
     }finally{
       if(cleanPath) rmSync(temp,{recursive:true,force:true});
@@ -171,6 +203,7 @@ async function main() {
 }
 main().catch(error=>{
   // All assertion messages and command labels are controlled. Suppress values and stack traces.
-  console.error("Readiness lab failed at " + phase + "; no success evidence produced.");
+  const errors = [primaryFailure || cleanupFailure || failure(error), ...(primaryFailure && cleanupFailure ? [cleanupFailure] : [])];
+  for(const entry of errors) console.error("Readiness lab failed: " + JSON.stringify(entry) + "; no success evidence produced.");
   process.exitCode = 1;
 });

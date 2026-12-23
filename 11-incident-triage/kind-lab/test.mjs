@@ -22,6 +22,14 @@ test("strict ready endpoint selection, deterministic order",()=>{
   assert.throws(()=>readyEndpointUIDs(slices(from("a"),from("a"))));
   assert.throws(()=>readyEndpointUIDs(slices({conditions:{ready:true},targetRef:{kind:"Pod"}})));
 });
+test("empty null EndpointSlice placeholders cannot produce readiness evidence",()=>{
+  assert.deepEqual(readyEndpointUIDs({items:null}),[]);
+  assert.deepEqual(readyEndpointUIDs({items:[{endpoints:null}]}),[]);
+  assert.deepEqual(readyEndpointUIDs({items:[{endpoints:null},{endpoints:[from("a"),from("b")]}]}),old);
+  assert.throws(()=>readyEndpointUIDs({}));
+  assert.throws(()=>readyEndpointUIDs({items:[{}]}));
+  assert.throws(()=>assertRecovered(d(),{items:[{endpoints:null}]}));
+});
 test("baseline/recovery requires two updated and available replicas of current generation",()=>{
   assert.equal(complete(d()),true);
   assert.equal(complete(d("/healthz","NewReplicaSetAvailable",1)),false);

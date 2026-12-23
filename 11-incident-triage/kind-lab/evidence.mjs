@@ -2,10 +2,14 @@
 import assert from "node:assert/strict";
 
 export function readyEndpointUIDs(slices) {
-  assert.ok(Array.isArray(slices.items), "missing EndpointSlice list");
-  const ready = slices.items.flatMap(slice => {
-    assert.ok(Array.isArray(slice.endpoints), "missing endpoints");
-    return slice.endpoints.filter(ep => ep.conditions?.ready === true &&
+  // Kubernetes can serialize empty repeated fields as null; never count them as ready.
+  // https://github.com/kubernetes/kubernetes/issues/135968
+  const items = slices.items === null ? [] : slices.items;
+  assert.ok(Array.isArray(items), "missing EndpointSlice list");
+  const ready = items.flatMap(slice => {
+    const endpoints = slice.endpoints === null ? [] : slice.endpoints;
+    assert.ok(Array.isArray(endpoints), "missing endpoints");
+    return endpoints.filter(ep => ep.conditions?.ready === true &&
       ep.conditions?.terminating !== true).map(ep => {
       assert.equal(ep.targetRef?.kind, "Pod", "ready endpoint has no Pod target");
       assert.ok(typeof ep.targetRef.uid === "string" && ep.targetRef.uid.length > 0,
