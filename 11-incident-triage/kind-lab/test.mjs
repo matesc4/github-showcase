@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {readyEndpointUIDs, complete, progressDeadlineExceeded, assertBlocked, assertRecovered} from "./evidence.mjs";
+import {readyEndpointUIDs, complete, progressDeadlineExceeded, assertBlocked, assertRecovered,
+  assertProbeMatches, budgetMatches} from "./evidence.mjs";
 
 const from = (uid,ready=true,terminating=false) => ({targetRef:{kind:"Pod",uid},conditions:{ready,terminating}});
 const slices = (...endpoints) => ({items:[{endpoints}]});
@@ -16,6 +17,76 @@ const old = ["a","b"];
 const blocked = d("/missing","ProgressDeadlineExceeded");
 const oldPods=[pod("a",true),pod("b",true),pod("c",false)];
 const oldSlices=slices(from("b"),from("a"),from("c",false));
+
+const local = file => readFileSync(new URL(file,import.meta.url),"utf8").replaceAll("\r\n","\n").trimEnd();
+const [,desired,service,client] = JSON.parse(local("./readiness-lab.json")).items;
+const fixture = (ready=2) => ({
+  deployment:{...d(),spec:structuredClone(desired.spec),status:{...d().status,readyReplicas:ready}},
+  budget:{metadata:{generation:1},spec:{minAvailable:1,selector:{matchLabels:{app:"readiness-demo"}}},
+    status:{observedGeneration:1,expectedPods:2,desiredHealthy:1,currentHealthy:ready,
+      disruptionsAllowed:ready===2 ? 1 : 0}}
+});
+
+test("Kustomization lists only reviewed local files and the budget targets the workload",()=>{
+  // Pin the complete tiny manifests without adding a YAML parser to the offline suite.
+  assert.equal(local("./kustomization.yaml"),`apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - readiness-lab.json
+  - budget.yaml`);
+  assert.equal(local("./budget.yaml"),`apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: readiness-demo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: readiness-demo`);
+  const labels = {app:"readiness-demo"};
+  assert.deepEqual(desired.spec.selector,{matchLabels:labels});
+  assert.deepEqual(desired.spec.template.metadata.labels,labels);
+  assert.deepEqual(service.spec.selector,labels);
+  assert.notEqual(client.metadata.labels.app,labels.app);
+});
+test("the complete readiness probe must return to the checked-in spec, allowing API defaults",()=>{
+  const {deployment} = fixture();
+  const probe = deployment.spec.template.spec.containers[0].readinessProbe;
+  probe.httpGet.scheme="HTTP";
+  probe.successThreshold=1;
+  probe.initialDelaySeconds=0;
+  assert.doesNotThrow(()=>assertProbeMatches(desired,deployment));
+  for (const change of [{httpGet:{...probe.httpGet,path:"/missing"}},
+    {httpGet:{...probe.httpGet,port:8081}}, {periodSeconds:7}, {failureThreshold:9}]){
+    const mutated = structuredClone(deployment);
+    Object.assign(mutated.spec.template.spec.containers[0].readinessProbe,change);
+    assert.throws(()=>assertProbeMatches(desired,mutated));
+  }
+});
+test("with minAvailable 1 a second healthy pod permits one voluntary disruption",()=>{
+  for(const ready of [0,1,2]){
+    const {budget,deployment} = fixture(ready);
+    assert.equal(budgetMatches(budget,deployment),true);
+    budget.status.disruptionsAllowed = ready===2 ? 0 : 1;
+    assert.equal(budgetMatches(budget,deployment),false);
+  }
+});
+test("stale generations, lagging counts and incorrect selectors cannot prove budget convergence",()=>{
+  for(const mismatch of [{observedGeneration:0},{expectedPods:3},{desiredHealthy:0},{currentHealthy:1}]){
+    const {budget,deployment}=fixture();
+    Object.assign(budget.status,mismatch);
+    assert.equal(budgetMatches(budget,deployment),false);
+  }
+  const {budget,deployment}=fixture();
+  deployment.status.observedGeneration=1;
+  assert.equal(budgetMatches(budget,deployment),false);
+  for(const bad of [{selector:{}},{selector:{matchLabels:{app:"readiness-client"}}},
+    {minAvailable:0},{maxUnavailable:1}]){
+    const pair=fixture();
+    Object.assign(pair.budget.spec,bad);
+    assert.throws(()=>budgetMatches(pair.budget,pair.deployment));
+  }
+});
 
 test("strict ready endpoint selection, deterministic order",()=>{
   assert.deepEqual(readyEndpointUIDs(slices(from("b"),from("a"),from("not-ready",false),from("terminating",true,true))),old);

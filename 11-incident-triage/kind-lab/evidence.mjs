@@ -23,6 +23,35 @@ export function readyEndpointUIDs(slices) {
 export const generationObserved = deploy =>
   Number.isInteger(deploy.metadata?.generation) &&
   deploy.status?.observedGeneration === deploy.metadata.generation;
+
+// Compare the single container's full probe, allowing for API defaulting.
+export function assertProbeMatches(desired, live) {
+  const probe = deployment => {
+    const containers = deployment.spec.template.spec.containers;
+    assert.equal(containers.length, 1);
+    assert.equal(containers[0].name, "http");
+    const p = containers[0].readinessProbe;
+    assert.ok(p?.httpGet);
+    return {initialDelaySeconds:0, successThreshold:1, ...p, httpGet:{scheme:"HTTP", ...p.httpGet}};
+  };
+  assert.deepEqual(probe(live), probe(desired), "readiness probe differs from Git");
+}
+
+// At steady state this lab has two selected pods and no pending evictions.
+// The controller may lag behind the Deployment after a rollout.
+export function budgetMatches(budget, deployment) {
+  const {spec, status} = budget;
+  assert.equal(spec.minAvailable, 1);
+  assert.equal(spec.maxUnavailable, undefined);
+  assert.deepEqual(spec.selector, {matchLabels:{app:"readiness-demo"}});
+  assert.deepEqual(spec.selector, deployment.spec.selector);
+  const healthy = deployment.status?.readyReplicas;
+  return generationObserved(budget) && generationObserved(deployment) &&
+    deployment.spec.replicas === 2 && deployment.status.replicas === 2 &&
+    Number.isInteger(healthy) && healthy >= 0 && healthy <= 2 &&
+    status.expectedPods === 2 && status.desiredHealthy === 1 &&
+    status.currentHealthy === healthy && status.disruptionsAllowed === Math.max(0, healthy - 1);
+}
 export const complete = deploy => generationObserved(deploy) &&
   deploy.spec?.replicas === 2 && deploy.status?.replicas === 2 &&
   deploy.status?.updatedReplicas === 2 && deploy.status?.readyReplicas === 2 &&

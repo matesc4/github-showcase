@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Engineering portfolio</title>
+<title>Linux &amp; Platform Engineering · Portfolio</title>
 <style>
 :root{color-scheme:light;--ink:#122c42;--deep:#102839;--t:#00695e;--mint:#9ae3cc;--wash:#e3f3ec;--paper:#fbf9f2;--muted:#4e6472;--line:#cdd8d8;--alert:#a3371c;--peach:#ffebe0}
 *{box-sizing:border-box}
@@ -34,7 +34,7 @@ nav a,.mark{font-weight:700;font-size:.95rem;text-decoration:none}
 .switch button{border:0;background:none;color:white;padding:.5rem .85rem;min-height:38px}
 .switch [aria-pressed=true]{color:var(--deep);background:var(--mint)}
 .lead{padding:clamp(26px,4vw,54px) 0}
-.lead p:last-child{margin-top:16px;color:#d6e5e9;font-size:1.08rem}
+.lead .intro{margin-top:16px;color:#d6e5e9;font-size:1.08rem}
 .tag{font:700 .77rem/1.5 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.11em;color:var(--t);margin:0 0 .8em}
 header .tag{color:var(--mint)}
 .foot{padding:23px 0 42px;border-top:1px solid var(--line);font-size:.89rem;color:var(--muted)}
@@ -50,7 +50,7 @@ code,.num{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
 code{overflow-wrap:anywhere}
 img{display:block;width:100%;height:auto}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.wrap{width:min(92%,660px)}main{padding-block:22px 34px}}
-@media(max-width:500px){body{font-size:16px;overflow-wrap:anywhere}nav{gap:8px}.switch button{padding:.45em .65em}nav a,.mark{font-size:.84rem}.lead p:last-child{font-size:1rem}.row{gap:9px}.box{border-radius:14px}.foot{align-items:flex-start;flex-direction:column}h1{overflow-wrap:anywhere}}
+@media(max-width:500px){body{font-size:16px;overflow-wrap:anywhere}nav{gap:8px}.switch button{padding:.45em .65em}nav a,.mark{font-size:.84rem}.lead .intro{font-size:1rem}.row{gap:9px}.box{border-radius:14px}.foot{align-items:flex-start;flex-direction:column}h1{overflow-wrap:anywhere}}
 
 .lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:5%}
 .lead h1{font-size:clamp(2.5rem,5vw,4.45rem);max-width:17ch}
@@ -93,53 +93,103 @@ article:hover,article:focus-within{box-shadow:0 9px 26px #173a4e12;border-color:
 .compare small,.compare strong{display:block;font-weight:650}
 .compare strong{font:700 6.4cqw/1.35 Consolas,monospace}
 [data-group=projects] .tag{letter-spacing:.06em}
+.lead h1{max-width:16ch;font-size:clamp(2.2rem,4.6vw,4.1rem);hyphens:none}
+.navlinks,.entry{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.navlinks>a:hover{text-decoration:underline}
+.entry{margin-top:24px;color:var(--mint);font-size:.92rem;font-weight:600}
+.start{border-radius:11px;padding:.72rem 1rem;background:var(--mint);color:var(--deep);text-decoration:none;font-weight:750}
+.start:hover{background:#b4f4df}
+.feature{max-width:420px;justify-self:end}
+.feature:hover{border-color:var(--mint)}
+.chapter{grid-column:1/-1;border-top:1px solid var(--line);padding-top:25px;margin-top:12px}
+.chapter:first-child{margin:0;padding-top:20px}
+.chapter p{max-width:none;color:var(--muted);font-size:1rem;margin-top:8px}
+[data-core] .tag{color:var(--t);letter-spacing:.06em}
+.source,.bottom a{position:relative;z-index:1}
+.source{text-decoration:none;letter-spacing:normal}
+.source:hover{text-decoration:underline}
+.bottom a.case{color:var(--t);font-weight:650}
+.bottom{gap:6px 12px}
+.content p{font-size:1rem}
+@media(max-width:820px){
+  .lead h1{font-size:clamp(2rem,7.6vw,3.3rem)}
+  .feature{justify-self:start;max-width:355px}
+}
+@media(max-width:530px){
+  .feature{display:flex;align-items:center;max-width:100%;padding:7px;gap:10px;border-radius:12px}
+  .feature img{width:26%;border-radius:6px}
+  .feature .row{padding:0;gap:4px;flex:1;flex-wrap:nowrap}
+  .entry{gap:12px;margin-top:16px}
+  .navlinks{gap:9px}
+  .navlinks>a{font-size:.76rem}
+  .source{font-size:.72rem}
+  .chapter p{font-size:.95rem}
+  .filters button{font-size:.86rem}
+}
+@media(max-width:395px){.navlinks{width:100%;justify-content:space-between}}
 </style></head>
 <body>
-<header><div class="wrap"><nav><div class="mark"><i></i><span lang="en">Software portfolio</span><span lang="de">Software-Portfolio</span></div>
-<div class="switch"><button data-lang="en" aria-label="English">EN</button><button data-lang="de" aria-label="Deutsch">DE</button></div></nav>
-<div class="lead"><div><p class="tag"><span lang="en">21 work samples · DE / EN</span><span lang="de">21 Arbeitsproben · DE / EN</span></p><h1><span lang="en">Engineering portfolio</span><span lang="de">Engineering-Portfolio</span></h1><p><span lang="en">Explore 16 offline demos and five standalone projects. Two support cases show when to hold a release or postpone maintenance.</span><span lang="de">Entdecke 16 Offline-Demos und fünf eigenständige Projekte. Zwei Supportfälle zeigen, wann ich eine Freigabe zurückhalte oder eine Wartung verschiebe.</span></p></div><a class="feature" data-page="11-incident-triage/index.html" href="11-incident-triage/index.html?lang=en"><img alt="" data-image="11-incident-triage/preview" src="11-incident-triage/preview.svg"><div class="row"><span lang="en">Triage a Kubernetes incident</span><span lang="de">Kubernetes-Störung eingrenzen</span><span>↗</span></div></a></div>
+<header><div class="wrap"><nav><div class="mark"><i></i><span lang="en">Engineering portfolio</span><span lang="de">Engineering-Portfolio</span></div>
+<div class="navlinks"><a data-source="" href="https://github.com/matesc4/github-showcase">GitHub ↗</a><div class="switch"><button data-lang="en" aria-label="English">EN</button><button data-lang="de" aria-label="Deutsch">DE</button></div></div></nav>
+<div class="lead"><div><p class="tag"><span lang="en">21 work samples · DE / EN</span><span lang="de">21 Arbeitsproben · DE / EN</span></p><h1>Linux &amp; Platform Engineering</h1>
+<p class="intro"><span lang="en">A service restarts. A rollout stalls. When is it safe to proceed? Explore Linux recovery, Kubernetes rollbacks and maintenance decisions.</span><span lang="de">Ein Dienst startet neu, ein Rollout stockt. Wann ist die Freigabe vertretbar? Prüfe Linux-Dienste, Kubernetes-Rollbacks und Wartungsfenster.</span></p>
+<div class="entry"><a class="start" href="#labs"><span lang="en">Explore the labs</span><span lang="de">Zu den Labs</span> ↓</a><span lang="en">5 projects · 16 offline demos</span><span lang="de">5 Projekte · 16 Offline-Demos</span></div></div><a class="feature" data-page="11-incident-triage/index.html" href="11-incident-triage/index.html?lang=en"><img alt="" data-image="11-incident-triage/preview" src="11-incident-triage/preview.svg"><div class="row"><span lang="en">Triage a Kubernetes incident</span><span lang="de">Kubernetes-Störung eingrenzen</span><span>↗</span></div></a></div>
 </div></header>
-<main class="wrap"><noscript>Enable JavaScript for the controls. / Bitte JavaScript für die Bedienung aktivieren.</noscript><div class="filters"><button data-topic="all"><span lang="en">All 21</span><span lang="de">Alle 21</span></button><button data-topic="projects"><span lang="en">5 projects</span><span lang="de">5 Projekte</span></button><button data-topic="screen"><span lang="en">Interface timing</span><span lang="de">Zeitverhalten</span></button><button data-topic="data"><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></button><button data-topic="reason"><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></button><button data-topic="visual"><span lang="en">Images & geometry</span><span lang="de">Bilder & Geometrie</span></button><output id="count" aria-live="polite"></output></div><div class="cards">
-<article data-group="projects">
+<main class="wrap" id="labs"><noscript>Enable JavaScript for the controls. / Bitte JavaScript für die Bedienung aktivieren.</noscript><div class="filters"><button data-topic="all"><span lang="en">All 21</span><span lang="de">Alle 21</span></button><button data-topic="platform"><span lang="en">Operations</span><span lang="de">Betrieb</span></button><button data-topic="projects"><span lang="en">5 projects</span><span lang="de">5 Projekte</span></button><button data-topic="demos"><span lang="en">16 demos</span><span lang="de">16 Demos</span></button><button data-topic="screen"><span lang="en">Interface timing</span><span lang="de">Zeitverhalten</span></button><button data-topic="data"><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></button><button data-topic="reason"><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></button><button data-topic="visual"><span lang="en">Images & geometry</span><span lang="de">Bilder & Geometrie</span></button><output id="count" aria-live="polite"></output></div><div class="cards">
+<div class="chapter"><h2><span lang="en">Start here</span><span lang="de">Einstieg</span></h2>
+<p><span lang="en">Two support cases and one Kubernetes lab. Compare the evidence before deciding what to do next.</span><span lang="de">Zwei Supportfälle und ein Kubernetes-Lab. Vergleiche die Befunde und entscheide, wie es weitergeht.</span></p></div>
+<article data-group="projects" data-core>
 <div class="art sample" aria-hidden="true"><div class="diagram"><b>Linux · systemd</b><div class="compare"><div><small><span lang="en">Status</span><span lang="de">Status</span></small><strong>active</strong></div><div><small><span lang="en">Probe</span><span lang="de">Prüfung</span></small><strong>FAIL</strong></div></div></div></div>
 <div class="content">
-<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><span>GitHub ↗</span></div>
-<h2><a href="https://github.com/matesc4/linux-service-reliability-lab" data-repo="https://github.com/matesc4/linux-service-reliability-lab"><span lang="en">Linux service recovery</span><span lang="de">Linux-Dienste mit systemd</span></a></h2>
+<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><a class="source" data-source="https://github.com/matesc4/linux-service-reliability-lab" href="https://github.com/matesc4/linux-service-reliability-lab">GitHub ↗</a></div>
+<h2><a href="https://github.com/matesc4/linux-service-reliability-lab" data-repo="https://github.com/matesc4/linux-service-reliability-lab"><span lang="en">Linux recovery with systemd</span><span lang="de">Linux-Dienste mit systemd</span></a></h2>
 <p><span lang="en">A service is active after a restart. Does it answer a fresh request correctly?</span><span lang="de">Der Dienst ist nach dem Neustart aktiv. Beantwortet er eine neue Anfrage korrekt?</span></p>
-<div class="row bottom"><span><span lang="en">Project</span><span lang="de">Projekt</span> ↗</span><a lang="en" href="https://github.com/matesc4/linux-service-reliability-lab/blob/main/SUPPORT-CASE.md">Support case ↗</a><a lang="de" href="https://github.com/matesc4/linux-service-reliability-lab/blob/main/SUPPORT-CASE.de.md">Supportfall ↗</a><a href="https://github.com/matesc4/linux-service-reliability-lab/archive/refs/heads/main.zip">ZIP ↓</a></div>
+<div class="row bottom"><span class="open"><span lang="en">Project</span><span lang="de">Projekt</span> ↗</span><a class="case" lang="en" href="https://github.com/matesc4/linux-service-reliability-lab/blob/main/SUPPORT-CASE.md">Support case ↗</a><a class="case" lang="de" href="https://github.com/matesc4/linux-service-reliability-lab/blob/main/SUPPORT-CASE.de.md">Supportfall ↗</a><a href="https://github.com/matesc4/linux-service-reliability-lab/archive/refs/heads/main.zip">ZIP ↓</a></div>
 </div></article>
-<article data-group="projects">
+<article data-group="reason" data-core>
+<div class="art sample" aria-hidden="true"><div class="diagram"><b>Kubernetes · Readiness</b><div class="compare"><div><small><span lang="en">New pod</span><span lang="de">Neuer Pod</span></small><strong>Running</strong></div><div><small>Ready</small><strong>False</strong></div></div></div></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Cluster troubleshooting</span><span lang="de">Störungsanalyse</span></span><span>11</span></div>
+<h2><a href="11-incident-triage/index.html?lang=en" data-page="11-incident-triage/index.html"><span lang="en">Kubernetes triage &amp; rollback</span><span lang="de">Kubernetes-Diagnose &amp; Rollback</span></a></h2>
+<p><span lang="en">Triage a simulated incident. The separate kind lab shows which endpoints stay ready when a rollout stalls.</span><span lang="de">Grenze eine simulierte Störung ein. Das separate kind-Lab zeigt, welche Endpunkte beim blockierten Rollout bereit bleiben.</span></p>
+<div class="row bottom"><span><span lang="en">Triage demo</span><span lang="de">Triage-Demo</span> →</span><a class="case" data-lab href="https://github.com/matesc4/github-showcase/blob/main/11-incident-triage/kind-lab/README.en.md"><span lang="en">Rollback lab</span><span lang="de">Rollback-Lab</span> ↗</a><a data-guide="11-incident-triage/" href="11-incident-triage/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
+</div></article>
+<article data-group="projects" data-core>
 <div class="art sample" aria-hidden="true"><div class="diagram"><b>VM · Preflight</b><div class="compare"><div><small><span lang="en">Available</span><span lang="de">Verfügbar</span></small><strong>35 min</strong></div><div><small><span lang="en">Required</span><span lang="de">Benötigt</span></small><strong>45 min</strong></div></div></div></div>
 <div class="content">
-<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><span>GitHub ↗</span></div>
+<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><a class="source" data-source="https://github.com/matesc4/infrastructure-maintenance-preflight" href="https://github.com/matesc4/infrastructure-maintenance-preflight">GitHub ↗</a></div>
 <h2><a href="https://github.com/matesc4/infrastructure-maintenance-preflight" data-repo="https://github.com/matesc4/infrastructure-maintenance-preflight"><span lang="en">VM maintenance preflight</span><span lang="de">VM-Wartungscheck</span></a></h2>
-<p><span lang="en">A 30-minute update fits in 35 minutes. Is there time for a 15-minute rollback?</span><span lang="de">Ein Update dauert 30 Minuten. Reichen die übrigen 5 Minuten für einen Rollback von 15 Minuten?</span></p>
-<div class="row bottom"><span><span lang="en">Project</span><span lang="de">Projekt</span> ↗</span><a lang="en" href="https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/SUPPORT-CASE.md">Support case ↗</a><a lang="de" href="https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/SUPPORT-CASE.de.md">Supportfall ↗</a><a href="https://github.com/matesc4/infrastructure-maintenance-preflight/archive/refs/heads/main.zip">ZIP ↓</a></div>
+<p><span lang="en">A 30-minute update fits in 35 minutes. Is there time for a 15-minute rollback?</span><span lang="de">Reichen 35 Minuten für ein Update von 30 Minuten und einen Rollback von 15 Minuten?</span></p>
+<div class="row bottom"><span class="open"><span lang="en">Project</span><span lang="de">Projekt</span> ↗</span><a class="case" lang="en" href="https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/SUPPORT-CASE.md">Support case ↗</a><a class="case" lang="de" href="https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/SUPPORT-CASE.de.md">Supportfall ↗</a><a href="https://github.com/matesc4/infrastructure-maintenance-preflight/archive/refs/heads/main.zip">ZIP ↓</a></div>
 </div></article>
+<div class="chapter"><h2><span lang="en">Capacity, benchmarks &amp; access</span><span lang="de">Kapazität, Benchmarks &amp; Zugriffsrechte</span></h2>
+<p><span lang="en">Three standalone tools with synthetic inputs.</span><span lang="de">Drei eigenständige Werkzeuge mit synthetischen Testdaten.</span></p></div>
 <article data-group="projects">
 <div class="art sample" aria-hidden="true"><div class="diagram"><b>GPU · FIFO</b><div class="compare"><div><small><span lang="en">Free</span><span lang="de">Frei</span></small><strong>8 GiB</strong></div><div><small><span lang="en">First job</span><span lang="de">Erster Auftrag</span></small><strong>10 GiB</strong></div></div></div></div>
 <div class="content">
-<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><span>GitHub ↗</span></div>
+<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><a class="source" data-source="https://github.com/matesc4/gpu-capacity-admission-control" href="https://github.com/matesc4/gpu-capacity-admission-control">GitHub ↗</a></div>
 <h2><a href="https://github.com/matesc4/gpu-capacity-admission-control" data-repo="https://github.com/matesc4/gpu-capacity-admission-control"><span lang="en">GPU admission control</span><span lang="de">GPU-Warteschlange</span></a></h2>
 <p><span lang="en">Why does a 4 GiB job wait when 8 GiB are free? Follow the queue until memory is released.</span><span lang="de">Warum wartet ein Auftrag mit 4 GiB, obwohl 8 GiB frei sind? Verfolge die Warteschlange bis zur Speicherfreigabe.</span></p>
-<div class="row bottom"><span><span lang="en">Open on GitHub</span><span lang="de">Auf GitHub öffnen</span> ↗</span><a href="https://github.com/matesc4/gpu-capacity-admission-control/archive/refs/heads/main.zip">ZIP ↓</a></div>
+<div class="row bottom"><span class="open"><span lang="en">Project</span><span lang="de">Projekt</span> ↗</span><a href="https://github.com/matesc4/gpu-capacity-admission-control/archive/refs/heads/main.zip">ZIP ↓</a></div>
 </div></article>
 <article data-group="projects">
 <div class="art sample" aria-hidden="true"><div class="diagram"><b>AI · Benchmark</b><div class="compare"><div><small><span lang="en">All rows</span><span lang="de">Alle Zeilen</span></small><strong>B · 5/6</strong></div><div><small><span lang="en">Scored</span><span lang="de">Gewertet</span></small><strong>A · 4/4</strong></div></div></div></div>
 <div class="content">
-<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><span>GitHub ↗</span></div>
+<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><a class="source" data-source="https://github.com/matesc4/benchmark-quality-telemetry" href="https://github.com/matesc4/benchmark-quality-telemetry">GitHub ↗</a></div>
 <h2><a href="https://github.com/matesc4/benchmark-quality-telemetry" data-repo="https://github.com/matesc4/benchmark-quality-telemetry"><span lang="en">Benchmark quality</span><span lang="de">Benchmark-Auswertung</span></a></h2>
 <p><span lang="en">Compare two model scores before and after removing warm-ups. Which model leads?</span><span lang="de">Vergleiche zwei Modelle mit und ohne Aufwärmrunden. Welches liegt jeweils vorn?</span></p>
-<div class="row bottom"><span><span lang="en">Open on GitHub</span><span lang="de">Auf GitHub öffnen</span> ↗</span><a href="https://github.com/matesc4/benchmark-quality-telemetry/archive/refs/heads/main.zip">ZIP ↓</a></div>
+<div class="row bottom"><span class="open"><span lang="en">Project</span><span lang="de">Projekt</span> ↗</span><a href="https://github.com/matesc4/benchmark-quality-telemetry/archive/refs/heads/main.zip">ZIP ↓</a></div>
 </div></article>
 <article data-group="projects">
 <div class="art sample" aria-hidden="true"><div class="diagram"><b>MCP · stdio</b><div class="compare"><div><small><span lang="en">Read</span><span lang="de">Lesen</span></small><strong>OK</strong></div><div><small><span lang="en">Write</span><span lang="de">Schreiben</span></small><strong>−32602</strong></div></div></div></div>
 <div class="content">
-<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><span>GitHub ↗</span></div>
+<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><a class="source" data-source="https://github.com/matesc4/read-only-mcp-server" href="https://github.com/matesc4/read-only-mcp-server">GitHub ↗</a></div>
 <h2><a href="https://github.com/matesc4/read-only-mcp-server" data-repo="https://github.com/matesc4/read-only-mcp-server"><span lang="en">Read-only MCP server</span><span lang="de">MCP-Server mit Lesezugriff</span></a></h2>
 <p><span lang="en">Search a fictional catalog and verify that a rejected write leaves the record and file unchanged.</span><span lang="de">Durchsuche einen fiktiven Katalog und prüfe, ob Eintrag und Datei nach einem abgelehnten Schreibversuch unverändert sind.</span></p>
-<div class="row bottom"><span><span lang="en">Open on GitHub</span><span lang="de">Auf GitHub öffnen</span> ↗</span><a href="https://github.com/matesc4/read-only-mcp-server/archive/refs/heads/main.zip">ZIP ↓</a></div>
+<div class="row bottom"><span class="open"><span lang="en">Project</span><span lang="de">Projekt</span> ↗</span><a href="https://github.com/matesc4/read-only-mcp-server/archive/refs/heads/main.zip">ZIP ↓</a></div>
 </div></article>
+<div class="chapter"><h2><span lang="en">More offline demos</span><span lang="de">Weitere Offline-Demos</span></h2>
+<p><span lang="en">The Kubernetes triage demo above and these 15 exercises run in your browser.</span><span lang="de">Die Kubernetes-Triage oben und diese 15 Übungen laufen direkt im Browser.</span></p></div>
 <article data-group="visual">
 <div class="art"><div class="pair"><img src="local-photo-prep/examples/eingabe.png" alt=""><img src="local-photo-prep/examples/ausgabe.jpg" alt=""></div></div>
 <div class="content">
@@ -147,112 +197,120 @@ article:hover,article:focus-within{box-shadow:0 9px 26px #173a4e12;border-color:
 <h2><a href="local-photo-prep/index.html?lang=en" data-page="local-photo-prep/index.html"><span lang="en">Cover an ID before resizing</span><span lang="de">Kennung vor dem Verkleinern abdecken</span></a></h2>
 <p><span lang="en">Compare a 960 × 600 test image with the masked 720 × 450 JPEG.</span><span lang="de">Vergleiche das Testbild mit 960 × 600 Pixeln und das abgedeckte JPEG mit 720 × 450 Pixeln.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="local-photo-prep/" href="local-photo-prep/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="reason">
+</div></article>
+<article data-group="reason">
 <div class="art"><img src="tool-use-case-study/preview.svg" data-image="tool-use-case-study/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></span><span>B</span></div>
 <h2><a href="tool-use-case-study/index.html?lang=en" data-page="tool-use-case-study/index.html"><span lang="en">Did the assistant move the right card?</span><span lang="de">Hat die KI die richtige Karte verschoben?</span></a></h2>
 <p><span lang="en">Four identical replies, four board states. In two cases the count looks right.</span><span lang="de">Vier gleiche Antworten, vier Zustände. In zwei Fällen stimmt die Anzahl der erledigten Karten.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="tool-use-case-study/" href="tool-use-case-study/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="reason">
+</div></article>
+<article data-group="reason">
 <div class="art"><img src="document-review-demo/preview.svg" data-image="document-review-demo/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></span><span>C</span></div>
 <h2><a href="document-review-demo/index.html?lang=en" data-page="document-review-demo/index.html"><span lang="en">Two totals for one project</span><span lang="de">Zwei Summen für einen Auftrag</span></a></h2>
 <p><span lang="en">Check a €1,480 summary against three approved line items. Which figure changes?</span><span lang="de">Prüfe die Angabe von 1.480 € anhand von drei freigegebenen Positionen. Welche Zahl ändert sich?</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="document-review-demo/" href="document-review-demo/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="screen">
+</div></article>
+<article data-group="screen">
 <div class="art"><img src="01-late-responses/preview.svg" data-image="01-late-responses/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">Interface timing</span><span lang="de">Zeitverhalten</span></span><span>01</span></div>
 <h2><a href="01-late-responses/index.html?lang=en" data-page="01-late-responses/index.html"><span lang="en">When the oldest reply arrives last</span><span lang="de">Wenn die älteste Antwort zuletzt kommt</span></a></h2>
 <p><span lang="en">Open A, B and A again. A request number keeps the new blue palette on screen.</span><span lang="de">Öffne A, B und wieder A. Eine Aufrufnummer hält die neue blaue Palette im Bild.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="01-late-responses/" href="01-late-responses/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="screen">
+</div></article>
+<article data-group="screen">
 <div class="art"><img src="02-save-while-typing/preview.svg" data-image="02-save-while-typing/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">Interface timing</span><span lang="de">Zeitverhalten</span></span><span>02</span></div>
 <h2><a href="02-save-while-typing/index.html?lang=en" data-page="02-save-while-typing/index.html"><span lang="en">Typing while a save is pending</span><span lang="de">Tippen während des Speicherns</span></a></h2>
 <p><span lang="en">The save confirms Alpha. The editor must keep Beta as an unsaved draft.</span><span lang="de">Die Bestätigung gilt für Alpha. Beta muss als ungespeicherter Entwurf erhalten bleiben.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="02-save-while-typing/" href="02-save-while-typing/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="screen">
+</div></article>
+<article data-group="screen">
 <div class="art"><img src="03-copy-feedback/preview.svg" data-image="03-copy-feedback/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">Interface timing</span><span lang="de">Zeitverhalten</span></span><span>03</span></div>
 <h2><a href="03-copy-feedback/index.html?lang=en" data-page="03-copy-feedback/index.html"><span lang="en">Two clicks, two timers</span><span lang="de">Zwei Klicks, zwei Timer</span></a></h2>
 <p><span lang="en">Click again after 1.5 seconds. The second message should last until 3.5 seconds.</span><span lang="de">Nach 1,5 Sekunden folgt der zweite Klick. Die zweite Meldung soll bis Sekunde 3,5 bleiben.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="03-copy-feedback/" href="03-copy-feedback/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="visual">
+</div></article>
+<article data-group="visual">
 <div class="art"><img src="04-mesh-edges/preview.svg" data-image="04-mesh-edges/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">Images & geometry</span><span lang="de">Bilder & Geometrie</span></span><span>04</span></div>
 <h2><a href="04-mesh-edges/index.html?lang=en" data-page="04-mesh-edges/index.html"><span lang="en">Which mesh edges are wrong?</span><span lang="de">Welche Netzkanten sind fehlerhaft?</span></a></h2>
 <p><span lang="en">Remove, duplicate or flip one face of a tetrahedron. Compare the three affected edges.</span><span lang="de">Entferne, verdopple oder drehe eine Fläche des Tetraeders um. Vergleiche die drei betroffenen Kanten.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="04-mesh-edges/" href="04-mesh-edges/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="reason">
+</div></article>
+<article data-group="reason">
 <div class="art"><img src="05-gguf-metadata/preview.svg" data-image="05-gguf-metadata/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></span><span>05</span></div>
 <h2><a href="05-gguf-metadata/index.html?lang=en" data-page="05-gguf-metadata/index.html"><span lang="en">Read a GGUF header</span><span lang="de">Einen GGUF-Kopf lesen</span></a></h2>
 <p><span lang="en">Inspect three text fields and zero tensors. Cut one byte and find where the reader stops.</span><span lang="de">Prüfe drei Textfelder und null Tensoren. Was passiert, wenn das letzte Byte fehlt?</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="05-gguf-metadata/" href="05-gguf-metadata/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="reason">
-<div class="art"><img src="11-incident-triage/preview.svg" data-image="11-incident-triage/preview" loading="lazy" alt=""></div>
-<div class="content">
-<div class="row tag"><span><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></span><span>11</span></div>
-<h2><a href="11-incident-triage/index.html?lang=en" data-page="11-incident-triage/index.html"><span lang="en">Triage a cluster incident</span><span lang="de">Cluster-Störung eingrenzen</span></a></h2>
-<p><span lang="en">Compare fictional Kubernetes observations. Distinguish stale evidence from a current failure.</span><span lang="de">Vergleiche erfundene Kubernetes-Beobachtungen. Unterscheide alte Hinweise von einer aktuellen Störung.</span></p>
-<div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="11-incident-triage/" href="11-incident-triage/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="reason">
+</div></article>
+<article data-group="reason">
 <div class="art"><img src="12-gguf-comparator/preview.svg" data-image="12-gguf-comparator/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></span><span>12</span></div>
 <h2><a href="12-gguf-comparator/index.html?lang=en" data-page="12-gguf-comparator/index.html"><span lang="en">Compare GGUF metadata</span><span lang="de">GGUF-Metadaten vergleichen</span></a></h2>
 <p><span lang="en">Compare tokenizer and chat-template metadata independently. Missing data is not a match.</span><span lang="de">Vergleiche Tokenizer- und Chat-Template-Metadaten getrennt. Fehlende Daten sind keine Übereinstimmung.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="12-gguf-comparator/" href="12-gguf-comparator/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="reason">
+</div></article>
+<article data-group="reason">
 <div class="art"><img src="13-evidence-recovery/preview.svg" data-image="13-evidence-recovery/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></span><span>13</span></div>
 <h2><a href="13-evidence-recovery/index.html?lang=en" data-page="13-evidence-recovery/index.html"><span lang="en">Resume and verify a task</span><span lang="de">Aufgabe fortsetzen und prüfen</span></a></h2>
 <p><span lang="en">An interrupted fictional task reports success. Check whether the expected evidence really exists.</span><span lang="de">Eine unterbrochene fiktive Aufgabe meldet Erfolg. Prüfe, ob die erwarteten Nachweise tatsächlich vorliegen.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="13-evidence-recovery/" href="13-evidence-recovery/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="data">
+</div></article>
+<article data-group="data">
 <div class="art"><img src="06-jsonl-check/preview.svg" data-image="06-jsonl-check/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></span><span>06</span></div>
 <h2><a href="06-jsonl-check/index.html?lang=en" data-page="06-jsonl-check/index.html"><span lang="en">Recover valid JSONL rows</span><span lang="de">Gültige JSONL-Zeilen retten</span></a></h2>
 <p><span lang="en">Keep rows 1 and 4. Distinguish broken syntax from a duplicate key.</span><span lang="de">Behalte Zeile 1 und 4. Unterscheide einen Syntaxfehler von einem doppelten Schlüssel.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="06-jsonl-check/" href="06-jsonl-check/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="data">
+</div></article>
+<article data-group="data">
 <div class="art"><img src="07-zip-contents/preview.svg" data-image="07-zip-contents/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></span><span>07</span></div>
 <h2><a href="07-zip-contents/index.html?lang=en" data-page="07-zip-contents/index.html"><span lang="en">One extra file in a ZIP</span><span lang="de">Eine Datei zu viel im ZIP</span></a></h2>
 <p><span lang="en">An archive can open correctly and still contain a file outside the approved list.</span><span lang="de">Ein lesbares Archiv kann eine Datei enthalten, die auf der Freigabeliste fehlt.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="07-zip-contents/" href="07-zip-contents/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="data">
+</div></article>
+<article data-group="data">
 <div class="art"><img src="08-accent-search/preview.svg" data-image="08-accent-search/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></span><span>08</span></div>
 <h2><a href="08-accent-search/index.html?lang=en" data-page="08-accent-search/index.html"><span lang="en">Find Café on line 7</span><span lang="de">Café in Zeile 7 finden</span></a></h2>
 <p><span lang="en">Search for “cafe #7” across accents while keeping line 70 out of the results.</span><span lang="de">Suche mit „cafe #7“ auch nach „Café“. Zeile 70 soll dabei kein Treffer sein.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="08-accent-search/" href="08-accent-search/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="data">
+</div></article>
+<article data-group="data">
 <div class="art"><img src="09-write-conflicts/preview.svg" data-image="09-write-conflicts/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></span><span>09</span></div>
 <h2><a href="09-write-conflicts/index.html?lang=en" data-page="09-write-conflicts/index.html"><span lang="en">Two writers, one version</span><span lang="de">Zwei Schreibzugriffe, eine Version</span></a></h2>
 <p><span lang="en">Both writers start from the same version. The second must detect the first change.</span><span lang="de">Beide starten mit derselben Version. Der zweite Schreibversuch muss die erste Änderung erkennen.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="09-write-conflicts/" href="09-write-conflicts/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article><article data-group="data">
+</div></article>
+<article data-group="data">
 <div class="art"><img src="10-folder-inventory/preview.svg" data-image="10-folder-inventory/preview" loading="lazy" alt=""></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></span><span>10</span></div>
 <h2><a href="10-folder-inventory/index.html?lang=en" data-page="10-folder-inventory/index.html"><span lang="en">Count files without looping</span><span lang="de">Dateien ohne Endlosschleife zählen</span></a></h2>
 <p><span lang="en">Count two files, skip a link back to the parent and check what makes a count incomplete.</span><span lang="de">Zähle zwei Dateien, überspringe einen Rückverweis und prüfe, wann die Zählung unvollständig ist.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="10-folder-inventory/" href="10-folder-inventory/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
-</div></article></div></main>
+</div></article>
+</div></main>
 <footer class="wrap foot"><p><span lang="en">Synthetic data. GitHub links require a connection.</span><span lang="de">Erfundene Daten. GitHub-Links benötigen eine Internetverbindung.</span></p><a href="README.md" data-guide=""><span lang="en">Read the guide</span><span lang="de">Anleitung lesen</span> ↗</a></footer>
 <details class="wrap" style="padding-bottom:32px"><summary style="cursor:pointer;font-size:.95rem;color:var(--t);font-weight:650"><span lang="de">MIT-Lizenz</span><span lang="en">MIT License</span></summary><pre style="font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere" lang="en-US">MIT License
 
@@ -276,9 +334,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
 <script>
-const titles = ["Engineering portfolio", "Engineering-Portfolio"];
-
 'use strict';
+const titles = ['Linux & Platform Engineering · Portfolio', 'Linux & Platform Engineering · Arbeitsproben'];
+const hosted = location.hostname === 'matesc4.github.io';
+const sourceBase = 'https://github.com/matesc4/github-showcase/blob/main/';
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 let lang = query.get('lang') === 'de' ? 'de' : 'en';
@@ -289,9 +348,24 @@ function setLanguage(next) {
   document.title = tr(...titles);
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
   document.querySelectorAll('[data-page]').forEach(a=>a.href=a.dataset.page+'?lang='+lang);
-  document.querySelectorAll('[data-guide]').forEach(a=>a.href=a.dataset.guide+(a.dataset.guide?tr('README.en.md','README.md'):tr('README.md','README.de.md')));
+  document.querySelectorAll('[data-guide]').forEach(a=>{
+    const dir = a.dataset.guide;
+    const guide = dir ? tr('README.en.md','README.md') : tr('README.md','README.de.md');
+    a.href = (hosted ? sourceBase : '') + dir + guide;
+  });
+  document.querySelector('[data-lab]').href = sourceBase + '11-incident-triage/kind-lab/' + tr('README.en.md','README.md');
   document.querySelectorAll('[data-image]').forEach(im=>im.src=im.dataset.image+tr('.svg','.de.svg'));
-  document.querySelectorAll('[data-repo]').forEach(a=>a.href=a.dataset.repo+tr('','/blob/main/README.de.md'));
+  const repoGuide = repo => repo + tr('', '/blob/main/README.de.md');
+  document.querySelectorAll('[data-source]').forEach(a=>{
+    a.href = repoGuide(a.dataset.source || 'https://github.com/matesc4/github-showcase');
+  });
+  document.querySelectorAll('[data-repo]').forEach(a=>{
+    const slug = a.dataset.repo.split('/').pop();
+    a.href = hosted ? 'projects/'+slug+'/index.html?lang='+lang : repoGuide(a.dataset.repo);
+  });
+  document.querySelectorAll('.open').forEach(label=>{
+    label.textContent = hosted ? tr('Open demo →', 'Demo öffnen →') : tr('Project ↗', 'Projekt ↗');
+  });
   draw();
 }
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
@@ -306,9 +380,13 @@ function draw(){
   let count=0;
   filters.forEach(button=>button.setAttribute('aria-pressed',String(topic===button.dataset.topic)));
   document.querySelectorAll('[data-group]').forEach(card=>{
-    card.hidden=topic!=='all' && card.dataset.group!==topic;
+    const match = topic==='all' || card.dataset.group===topic ||
+      (topic==='platform' && card.hasAttribute('data-core')) ||
+      (topic==='demos' && card.dataset.group!=='projects');
+    card.hidden = !match;
     if(!card.hidden) count++;
   });
+  document.querySelectorAll('.chapter').forEach(heading=>heading.hidden=topic!=='all');
   $('count').textContent=count+tr(' of ',' von ')+document.querySelectorAll('[data-group]').length;
 }
 filters.forEach(b=>b.onclick=()=>{topic=b.dataset.topic;draw()});
