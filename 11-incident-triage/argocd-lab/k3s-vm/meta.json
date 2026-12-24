@@ -1,0 +1,10 @@
+{
+  "argo": {
+    "image": "quay.io/argoproj/argocd@sha256:8072bb32c65a4a95321c0fbb987924acdfe5ac7b5c4f00895e7ab7bd200e00f2",
+    "sha256": "0a07d382d3ef5cdcb0a0b7f89d9ad2cc08f46a9bf24583cc636453b13c3c07b3"
+  },
+  "redis": {
+    "image": "public.ecr.aws/docker/library/redis@sha256:de4d18872bf67ad0bd62224a712263975ca1d53b9b1d0d5d076082e7fa887890",
+    "sha256": "3b0fea514ee6140ecfd8b6ede33d3370e473e5ced85d7aa74e0781d90cb5b5c4"
+  }
+}

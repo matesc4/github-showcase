@@ -2,7 +2,7 @@
 
 # Incident triage lab
 
-[Open the offline demonstration](index.html?lang=en).
+[Open the offline demonstration](index.html?lang=en) · [GitOps with Argo CD](argocd-lab/README.en.md) · [Measure failover](failover-lab/README.en.md) · [View recorded results](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=en)
 
 A Kubernetes-style status label says something useful, but not necessarily what happened. Six entirely fictional scenarios illustrate how an operator can separate a symptom from a supported finding. Choose a case, inspect the observation list and compare the tempting shortcut with the conservative conclusion and a proposed read-only follow-up.
 

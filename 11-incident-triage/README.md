@@ -2,7 +2,7 @@
 
 # Incident-Lab: Fehlereingrenzung mit Belegen
 
-[Offline-Demo öffnen](index.html?lang=de).
+[Offline-Demo öffnen](index.html?lang=de) · [GitOps mit Argo CD](argocd-lab/README.md) · [Failover messen](failover-lab/README.md) · [Messungen ansehen](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=de)
 
 Ein Kubernetes-Status liefert einen Hinweis, erklärt aber nicht zwingend das Geschehen. Sechs frei erfundene Störungsfälle zeigen, wie man ein Symptom von einem belegten Befund trennt. Wähle einen Fall, prüfe die Beobachtungen und vergleiche den vorschnellen Schluss mit der zurückhaltenden Einschätzung und einer vorgeschlagenen lesenden Folgeprüfung.
 

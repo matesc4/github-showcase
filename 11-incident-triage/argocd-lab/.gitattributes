@@ -1,0 +1,3 @@
+# Preserve the exact bytes hashed in the K3s run receipt on every platform.
+*.py -text
+k3s-vm/meta.json -text
