@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
 import {fixtureScripts} from "./fixture-scripts.mjs";
 
 test("exact checked-in script boundaries preserve bodies and order",()=>{
@@ -24,4 +26,32 @@ test("unexpected attributes, malformed closures and extra scripts fail closed",(
     '<script>ok</script></SCRIPT>',
     '<script>ok</script><scripture>not a fixture marker</scripture>',
   ]) assert.throws(()=>fixtureScripts(markup,['<script>']));
+});
+
+test("gallery supports one shared link while explicit languages keep priority",()=>{
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const [script] = fixtureScripts(html, ["<script>"]);
+  for (const [search, language, expected] of [
+    ["?lang=auto","de-AT","de"], ["?lang=auto","de","de"],
+    ["?lang=auto","en-GB","en"], ["?lang=auto","fr","en"],
+    ["?lang=en","de-DE","en"], ["?lang=de","en","de"], ["","de-CH","en"]
+  ]) {
+    const demo = {dataset:{page:"example/index.html"}};
+    const toggle = {dataset:{lang:expected==="de"?"en":"de"},setAttribute(){}};
+    const document = {
+      documentElement:{}, getElementById:()=>({}), querySelector:()=>({}),
+      querySelectorAll:selector=>({
+        "[data-page]":[demo], "[data-lang]":[toggle]
+      }[selector] || [])
+    };
+    runInNewContext(script, {
+      document, URLSearchParams, navigator:{language},
+      location:{hostname:"matesc4.github.io",search,hash:""}, history:{replaceState(){}}
+    });
+    assert.equal(document.documentElement.lang, expected);
+    assert.equal(demo.href, "example/index.html?lang="+expected);
+    toggle.onclick();
+    assert.equal(document.documentElement.lang, toggle.dataset.lang);
+    assert.equal(demo.href, "example/index.html?lang="+toggle.dataset.lang);
+  }
 });

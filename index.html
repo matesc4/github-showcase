@@ -340,7 +340,11 @@ const hosted = location.hostname === 'matesc4.github.io';
 const sourceBase = 'https://github.com/matesc4/github-showcase/blob/main/';
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
-let lang = query.get('lang') === 'de' ? 'de' : 'en';
+// A shared profile button can opt into browser language without overriding fixed links.
+const requested = query.get('lang');
+const useGerman = requested === 'de' ||
+  (requested === 'auto' && /^de(?:-|$)/i.test(navigator.language));
+let lang = useGerman ? 'de' : 'en';
 const tr = (en,de) => lang === 'de' ? de : en;
 function setLanguage(next) {
   lang = next;
