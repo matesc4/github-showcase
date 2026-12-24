@@ -5,7 +5,8 @@ import {chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync} f
 import {basename, dirname, join, relative, sep} from "node:path";
 import {fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
-import {readyEndpointUIDs, complete, progressDeadlineExceeded, assertBlocked, assertRecovered} from "./evidence.mjs";
+import {readyEndpointUIDs, complete, progressDeadlineExceeded, assertBlocked, assertRecovered,
+  assertProbeMatches, budgetMatches} from "./evidence.mjs";
 
 const KIND_VERSION = "v0.33.0";
 const KIND_SHA256 = "aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d";
@@ -82,6 +83,7 @@ async function main() {
     return JSON.parse(value);
   }
   const deploy = () => json(["get","deployment","readiness-demo"]);
+  const budget = () => json(["get","poddisruptionbudget","readiness-demo"]);
   const slices = () => json(["get","endpointslices","-l","kubernetes.io/service-name=readiness-demo"]);
   const pods = () => json(["get","pods","-l","app=readiness-demo"]);
   async function waitFor(label,predicate,seconds) {
@@ -93,6 +95,16 @@ async function main() {
     }while(Date.now()<until);
     operation = "wait for " + label;
     throw Object.assign(new Error("wait timed out"),{code:"WAIT_TIMEOUT"});
+  }
+  async function checkSteadyState(desired) {
+    return waitFor("probe and disruption budget",()=>{
+      const d = deploy();
+      if (!complete(d)) return;
+      const pdb = budget();
+      operation = "check committed readiness probe and disruption budget";
+      assertProbeMatches(desired,d);
+      if (budgetMatches(pdb,d)) return {probeMatchesGit:true, disruptionsAllowed:pdb.status.disruptionsAllowed};
+    },60);
   }
   function checkService(){
     const body = k(["exec","readiness-client","--","/bin/busybox","wget","-qO-","-T","5",
@@ -134,7 +146,11 @@ async function main() {
     assert.equal(api.hostname,"127.0.0.1");
     assert.equal(json(["get","nodes"]).items.length,1);
     k(["create","namespace",ns]);
-    k(["apply","-f",join(src,"readiness-lab.json")]);
+    phase = "apply versioned Kustomize resources";
+    const resources = JSON.parse(readFileSync(join(src,"readiness-lab.json"),"utf8"));
+    const desired = resources.items.find(r=>r.kind==="Deployment" && r.metadata.name==="readiness-demo");
+    assert.ok(desired);
+    k(["apply","-k",src]);
 
     phase = "initial ready workload and Service";
     const initial = await waitFor("baseline deployment",()=>{
@@ -147,6 +163,7 @@ async function main() {
     const revision = initial.deployment.metadata.annotations["deployment.kubernetes.io/revision"];
     operation = "validate baseline deployment revision";
     assert.match(revision,/^[1-9][0-9]*$/);
+    const baselineChecks = await checkSteadyState(desired);
     await waitFor("in-cluster client",()=>{
       const p = json(["get","pod","readiness-client"]);
       return p.status?.conditions?.some(c=>c.type==="Ready" && c.status==="True");
@@ -176,13 +193,14 @@ async function main() {
         return assertRecovered(d,s);
       }
     },180);
+    const rollbackChecks = await checkSteadyState(desired);
     checkService();
 
     outcome = {lab:"readiness-rollout",status:"passed",observedAtUtc:new Date().toISOString(),
       kind:KIND_VERSION,kubernetes:K8S_VERSION,
-      baseline:{readyReplicas:2,readyEndpoints:2,http:"ready"},
+      baseline:{readyReplicas:2,readyEndpoints:2,http:"ready",...baselineChecks},
       regression:{...blocked,http:"ready"},
-      rollback:{...recovered,http:"ready"}};
+      rollback:{...recovered,http:"ready",...rollbackChecks}};
   }catch(error){
     primaryFailure = failure(error);
     throw error;
