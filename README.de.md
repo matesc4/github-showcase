@@ -14,11 +14,18 @@
 
 Beim [CI-Lauf vom 23. Dezember 2026](https://github.com/matesc4/github-showcase/actions/runs/51333254262) waren alle drei Jobs erfolgreich. Als der Rollout stockte, waren die beiden ursprünglichen Endpunkte weiterhin bereit. Die HTTP-Prüfung gelang vor der Änderung, während des Stillstands und nach dem Rollback. [Ergebnisse und Grenzen](11-incident-triage/kind-lab/README.md) · [Aktuelle Läufe](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml) · [Sicherheitsrichtlinie](SECURITY.md)
 
-Das Linux-Lab bietet feste Testfälle und einen optionalen Lauf mit systemd in einer isolierten Linux-Umgebung. Im [Kubernetes-CI-Lauf](https://github.com/matesc4/github-showcase/actions/runs/51482124083) läuft ein Testdienst in einem temporären `kind`-Cluster. Wartungsplanung, GPU-Warteschlange und Benchmark-Auswertung verwenden synthetische Daten. Alle Browser-Demos laufen offline. Die Beispiele enthalten keine Kunden- oder Arbeitgeberdaten und belegen keinen produktiven OpenShift-Betrieb.
+Das Linux-Lab bietet feste Testfälle und einen optionalen Lauf mit systemd in einer isolierten Linux-Umgebung. Im [Kubernetes-CI-Lauf](https://github.com/matesc4/github-showcase/actions/runs/51543762692) läuft ein Testdienst in einem temporären `kind`-Cluster. Wartungsplanung, GPU-Warteschlange und Benchmark-Auswertung verwenden synthetische Daten. Alle Browser-Demos laufen offline. Die Beispiele enthalten keine Kunden- oder Arbeitgeberdaten und belegen keinen produktiven OpenShift-Betrieb.
+
+## Zwei Supportfälle · Dezember 2026
+
+- **[Dienst aktiv, Antwort falsch](https://github.com/matesc4/linux-service-reliability-lab/blob/main/SUPPORT-CASE.de.md)** · Warum der Vorfall offen bleibt, was ich dem Kunden mitteile und welche Belege das Anwendungsteam braucht. [Linux-Tests](https://github.com/matesc4/linux-service-reliability-lab/actions/runs/51546706974)
+- **[35 Minuten bis zum Ende der Wartung](https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/SUPPORT-CASE.de.md)** · Warum ich das Update verschiebe und wie ein fehlender Restore-Nachweis die Entscheidung verändert. [Wartungstests](https://github.com/matesc4/infrastructure-maintenance-preflight/actions/runs/51546730377)
+
+Die Fälle gehören zu den beiden verlinkten Projekten. Ihre automatisierten Tests laufen offline mit Beispieldaten.
 
 ## Fünf eigenständige Projekte
 
-Jedes Projekt hat ein eigenes Repository mit zweisprachiger Anleitung, Offline-Ansicht und Tests. Die hier genannten CI-Ergebnisse und die Lizenz gelten nur für das Showcase-Repository.
+Jedes Projekt hat ein eigenes Repository mit zweisprachiger Anleitung, Offline-Ansicht und Tests. Die Lizenz dieses Repositories gilt nur für den Showcase.
 
 | Projekt | Was du prüfen kannst | Download |
 | --- | --- | --- |
