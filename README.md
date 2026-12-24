@@ -14,11 +14,18 @@
 
 In the [CI run on 23 December 2026](https://github.com/matesc4/github-showcase/actions/runs/51333254262), all three jobs passed. The two original endpoints were still ready when the rollout stalled. The HTTP check succeeded before the change, during the stall and after rollback. [Results and limits](11-incident-triage/kind-lab/README.en.md) · [Latest runs](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml) · [Security policy](SECURITY.md)
 
-The Linux lab offers fixture replay and an optional exercise with systemd in an isolated Linux environment. The [Kubernetes CI run](https://github.com/matesc4/github-showcase/actions/runs/51482124083) uses a test service in a temporary `kind` cluster. Maintenance, GPU scheduling and benchmark examples use synthetic data. All browser demos run offline. The samples contain no customer or employer data and make no claim about a production OpenShift deployment.
+The Linux lab offers fixture replay and an optional exercise with systemd in an isolated Linux environment. The [Kubernetes CI run](https://github.com/matesc4/github-showcase/actions/runs/51543762692) uses a test service in a temporary `kind` cluster. Maintenance, GPU scheduling and benchmark examples use synthetic data. All browser demos run offline. The samples contain no customer or employer data and make no claim about a production OpenShift deployment.
+
+## Two support cases · December 2026
+
+- **[Service active, wrong reply](https://github.com/matesc4/linux-service-reliability-lab/blob/main/SUPPORT-CASE.md)** · Why I keep the incident open, what I tell the customer and what the application team needs to investigate. [Linux tests](https://github.com/matesc4/linux-service-reliability-lab/actions/runs/51546706974)
+- **[35 minutes left for maintenance](https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/SUPPORT-CASE.md)** · Why I postpone the update and how a missing restore record affects the decision. [Preflight tests](https://github.com/matesc4/infrastructure-maintenance-preflight/actions/runs/51546730377)
+
+These cases are part of the two linked projects. Their automated tests run offline with sample data.
 
 ## Five standalone projects
 
-Each project has its own repository, bilingual guide, offline view and tests. The CI results and license on this page apply to the showcase repository only.
+Each project has its own repository, bilingual guide, offline view and tests. The showcase license applies to this repository only.
 
 | Project | What to check | Download |
 | --- | --- | --- |
