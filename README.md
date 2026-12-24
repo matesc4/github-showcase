@@ -1,8 +1,8 @@
 **English** · [Deutsch](README.de.md)
 
-# Cloud & Platform Engineering | Verifiable software
+# Cloud & Platform Engineering · 21 work samples
 
-Independent bilingual work samples focused on Linux and Kubernetes operations, local AI tooling, reliable automation and evidence-based verification. Each example is intentionally small enough to reproduce, inspect and challenge.
+**16 offline demos and 5 standalone projects · English and German.** Explore Linux services, Kubernetes rollbacks and local AI tools through reproducible tests with synthetic data.
 
 ## Start here
 
@@ -16,7 +16,21 @@ In the [CI run on 23 December 2026](https://github.com/matesc4/github-showcase/a
 
 **Scope:** All browser demonstrations use invented data and run offline. The separate kind CI lab uses only a synthetic HTTP workload in an ephemeral Kubernetes cluster. These are portfolio experiments, not production incidents, employer code, private datasets or evidence of a live OpenShift deployment.
 
-**[Download all 16 demos as a ZIP](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Extract the archive, open the top-level `index.html` and select **EN**. The [gallery](index.html?lang=en) and individual HTML files open as source code on GitHub.
+## Five standalone projects
+
+Each project has its own repository, bilingual guide, offline view and tests. The CI results and license on this page apply to the showcase repository only.
+
+| Project | What to check | Download |
+| --- | --- | --- |
+| **[Linux service recovery](https://github.com/matesc4/linux-service-reliability-lab)** | A service is active after a restart. Does it answer a fresh request correctly? | [ZIP](https://github.com/matesc4/linux-service-reliability-lab/archive/refs/heads/main.zip) |
+| **[VM maintenance preflight](https://github.com/matesc4/infrastructure-maintenance-preflight)** | A 30-minute update fits in 35 minutes. Is there time for a 15-minute rollback? | [ZIP](https://github.com/matesc4/infrastructure-maintenance-preflight/archive/refs/heads/main.zip) |
+| **[GPU admission control](https://github.com/matesc4/gpu-capacity-admission-control)** | Why does a 4 GiB job wait when 8 GiB are free? Follow the queue until memory is released. | [ZIP](https://github.com/matesc4/gpu-capacity-admission-control/archive/refs/heads/main.zip) |
+| **[Benchmark quality](https://github.com/matesc4/benchmark-quality-telemetry)** | Compare two model scores before and after removing warm-ups. Which model leads? | [ZIP](https://github.com/matesc4/benchmark-quality-telemetry/archive/refs/heads/main.zip) |
+| **[Read-only MCP server](https://github.com/matesc4/read-only-mcp-server)** | Search a fictional catalog and verify that a rejected write leaves the record and file unchanged. | [ZIP](https://github.com/matesc4/read-only-mcp-server/archive/refs/heads/main.zip) |
+
+## 16 offline demos
+
+**[Download the 16 demos and the gallery](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Extract the ZIP and open the top-level `index.html`. The [gallery](index.html?lang=en) lists all 21 samples. The five projects above link to GitHub and download separately. GitHub displays HTML files as source.
 
 ## Before and after · local photo preparation
 
