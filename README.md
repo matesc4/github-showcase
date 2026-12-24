@@ -8,13 +8,13 @@
 
 | Work sample | What it demonstrates |
 | --- | --- |
+| **[Linux service recovery](https://github.com/matesc4/linux-service-reliability-lab)** | systemd reports an active service after a restart. Send a fresh request to distinguish recovery from a stale reply. |
 | **[Kubernetes readiness & rollback lab](11-incident-triage/kind-lab/README.en.md)** | What happens when new pods fail their readiness check? A temporary Kubernetes cluster built with `kind` shows which endpoints stay ready and how to verify the rollback. |
-| **[Incident triage](11-incident-triage/README.en.md)** | Six fictional Kubernetes/OpenShift-style incident snapshots; freshness, scope, conflicting observations and conservative conclusions. |
-| **[GGUF comparison](12-gguf-comparator/README.en.md) & [evidence recovery](13-evidence-recovery/README.en.md)** | Bounded binary-metadata parsing and typed-byte comparisons; independently checked task outputs and selective, idempotent recovery. |
+| **[VM maintenance preflight](https://github.com/matesc4/infrastructure-maintenance-preflight)** | A 30-minute update fits a 35-minute window. The offline check shows why allowing 15 minutes for rollback changes the decision. |
 
 In the [CI run on 23 December 2026](https://github.com/matesc4/github-showcase/actions/runs/51333254262), all three jobs passed. The two original endpoints were still ready when the rollout stalled. The HTTP check succeeded before the change, during the stall and after rollback. [Results and limits](11-incident-triage/kind-lab/README.en.md) · [Latest runs](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml) · [Security policy](SECURITY.md)
 
-**Scope:** All browser demonstrations use invented data and run offline. The separate kind CI lab uses only a synthetic HTTP workload in an ephemeral Kubernetes cluster. These are portfolio experiments, not production incidents, employer code, private datasets or evidence of a live OpenShift deployment.
+The Linux lab offers fixture replay and an optional exercise with systemd in an isolated Linux environment. The [Kubernetes CI run](https://github.com/matesc4/github-showcase/actions/runs/51482124083) uses a test service in a temporary `kind` cluster. Maintenance, GPU scheduling and benchmark examples use synthetic data. All browser demos run offline. The samples contain no customer or employer data and make no claim about a production OpenShift deployment.
 
 ## Five standalone projects
 

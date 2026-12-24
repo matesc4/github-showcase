@@ -8,13 +8,13 @@
 
 | Arbeitsprobe | Was sie zeigt |
 | --- | --- |
+| **[Linux-Dienst nach einem Ausfall prüfen](https://github.com/matesc4/linux-service-reliability-lab/blob/main/README.de.md)** | systemd meldet den Dienst als aktiv. Eine neue Anfrage zeigt, ob der Prozess korrekt antwortet oder veraltete Daten liefert. |
 | **[Kubernetes-Lab zu Readiness und Rollback](11-incident-triage/kind-lab/README.md)** | Was passiert, wenn neue Pods die Readiness-Prüfung nicht bestehen? In einem temporären Kubernetes-Cluster mit `kind` lässt sich prüfen, welche Endpunkte bereit bleiben und ob der Rollback gelingt. |
-| **[Incident-Triage](11-incident-triage/README.md)** | Sechs fiktive Kubernetes-/OpenShift-nahe Störungsbilder: Aktualität, Geltungsbereich, widersprüchliche Beobachtungen und vorsichtige Schlussfolgerungen. |
-| **[GGUF-Metadatenvergleich](12-gguf-comparator/README.md) & [Belegprüfung und Wiederaufnahme](13-evidence-recovery/README.md)** | Begrenzter Binärparser und Vergleich typisierter Bytes; unabhängig geprüfte Arbeitsergebnisse und gezielte, wiederholbare Wiederaufnahme. |
+| **[VM-Wartung planen](https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/README.de.md)** | 35 Minuten Wartungszeit, 30 Minuten für das Update und 15 für den Rollback. Der Offline-Check zeigt, warum die Freigabe scheitert. |
 
 Beim [CI-Lauf vom 23. Dezember 2026](https://github.com/matesc4/github-showcase/actions/runs/51333254262) waren alle drei Jobs erfolgreich. Als der Rollout stockte, waren die beiden ursprünglichen Endpunkte weiterhin bereit. Die HTTP-Prüfung gelang vor der Änderung, während des Stillstands und nach dem Rollback. [Ergebnisse und Grenzen](11-incident-triage/kind-lab/README.md) · [Aktuelle Läufe](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml) · [Sicherheitsrichtlinie](SECURITY.md)
 
-**Abgrenzung:** Alle Browser-Demos arbeiten offline mit erfundenen Daten. Das separate kind-CI-Lab nutzt ausschließlich eine künstliche HTTP-Anwendung in einem temporären Kubernetes-Cluster. Es handelt sich um Portfolio-Experimente, nicht um Produktionsvorfälle, Arbeitgeber-Code, private Datensätze oder den Nachweis eines laufenden OpenShift-Deployments.
+Das Linux-Lab bietet feste Testfälle und einen optionalen Lauf mit systemd in einer isolierten Linux-Umgebung. Im [Kubernetes-CI-Lauf](https://github.com/matesc4/github-showcase/actions/runs/51482124083) läuft ein Testdienst in einem temporären `kind`-Cluster. Wartungsplanung, GPU-Warteschlange und Benchmark-Auswertung verwenden synthetische Daten. Alle Browser-Demos laufen offline. Die Beispiele enthalten keine Kunden- oder Arbeitgeberdaten und belegen keinen produktiven OpenShift-Betrieb.
 
 ## Fünf eigenständige Projekte
 
