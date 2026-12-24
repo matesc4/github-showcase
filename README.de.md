@@ -1,8 +1,8 @@
 [English](README.md) · **Deutsch**
 
-# Cloud & Platform Engineering | Nachprüfbare Software
+# Cloud & Platform Engineering · 21 Arbeitsproben
 
-Eigenständige zweisprachige Arbeitsproben mit Schwerpunkt Linux- und Kubernetes-Betrieb, lokale KI-Werkzeuge, zuverlässige Automatisierung und beleggestützte Prüfung. Jedes Beispiel ist bewusst klein gehalten, um es selbst nachzustellen, zu prüfen und kritisch zu hinterfragen.
+**16 Offline-Demos und 5 eigenständige Projekte · Deutsch und Englisch.** Mit reproduzierbaren Tests und erfundenen Daten lassen sich Linux-Dienste, Kubernetes-Rollbacks und lokale KI-Werkzeuge untersuchen.
 
 ## Einstieg
 
@@ -16,7 +16,21 @@ Beim [CI-Lauf vom 23. Dezember 2026](https://github.com/matesc4/github-showcase/
 
 **Abgrenzung:** Alle Browser-Demos arbeiten offline mit erfundenen Daten. Das separate kind-CI-Lab nutzt ausschließlich eine künstliche HTTP-Anwendung in einem temporären Kubernetes-Cluster. Es handelt sich um Portfolio-Experimente, nicht um Produktionsvorfälle, Arbeitgeber-Code, private Datensätze oder den Nachweis eines laufenden OpenShift-Deployments.
 
-**[Alle 16 Demos als ZIP herunterladen](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Entpacke das Archiv, öffne die oberste `index.html` und wähle **DE**. Die [Galerie](index.html?lang=de) und einzelne HTML-Dateien zeigen auf GitHub den Quelltext.
+## Fünf eigenständige Projekte
+
+Jedes Projekt hat ein eigenes Repository mit zweisprachiger Anleitung, Offline-Ansicht und Tests. Die hier genannten CI-Ergebnisse und die Lizenz gelten nur für das Showcase-Repository.
+
+| Projekt | Was du prüfen kannst | Download |
+| --- | --- | --- |
+| **[Linux-Dienste mit systemd](https://github.com/matesc4/linux-service-reliability-lab/blob/main/README.de.md)** | Der Dienst ist nach dem Neustart aktiv. Beantwortet er eine neue Anfrage korrekt? | [ZIP](https://github.com/matesc4/linux-service-reliability-lab/archive/refs/heads/main.zip) |
+| **[VM-Wartungscheck](https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/README.de.md)** | Ein Update dauert 30 Minuten. Reichen die übrigen 5 Minuten für einen Rollback von 15 Minuten? | [ZIP](https://github.com/matesc4/infrastructure-maintenance-preflight/archive/refs/heads/main.zip) |
+| **[GPU-Warteschlange](https://github.com/matesc4/gpu-capacity-admission-control/blob/main/README.de.md)** | Warum wartet ein Auftrag mit 4 GiB, obwohl 8 GiB frei sind? Verfolge die Warteschlange bis zur Speicherfreigabe. | [ZIP](https://github.com/matesc4/gpu-capacity-admission-control/archive/refs/heads/main.zip) |
+| **[Benchmark-Auswertung](https://github.com/matesc4/benchmark-quality-telemetry/blob/main/README.de.md)** | Vergleiche zwei Modelle mit und ohne Aufwärmrunden. Welches liegt jeweils vorn? | [ZIP](https://github.com/matesc4/benchmark-quality-telemetry/archive/refs/heads/main.zip) |
+| **[MCP-Server mit Lesezugriff](https://github.com/matesc4/read-only-mcp-server/blob/main/README.de.md)** | Durchsuche einen fiktiven Katalog und prüfe, ob Eintrag und Datei nach einem abgelehnten Schreibversuch unverändert sind. | [ZIP](https://github.com/matesc4/read-only-mcp-server/archive/refs/heads/main.zip) |
+
+## 16 Offline-Demos
+
+**[16 Demos und die Galerie herunterladen](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Entpacke das ZIP, öffne die oberste `index.html` und wähle **DE**. Die [Galerie](index.html?lang=de) zeigt alle 21 Arbeitsproben. Die fünf Projekte oben sind auf GitHub verlinkt und separat herunterladbar. GitHub zeigt bei HTML-Dateien den Quelltext.
 
 ## Vorher und nachher · lokale Bildvorbereitung
 

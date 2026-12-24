@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>What actually changed?</title>
+<title>Engineering portfolio</title>
 <style>
 :root{color-scheme:light;--ink:#122c42;--deep:#102839;--t:#00695e;--mint:#9ae3cc;--wash:#e3f3ec;--paper:#fbf9f2;--muted:#4e6472;--line:#cdd8d8;--alert:#a3371c;--peach:#ffebe0}
 *{box-sizing:border-box}
@@ -84,13 +84,63 @@ article:hover,article:focus-within{box-shadow:0 9px 26px #173a4e12;border-color:
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){.lead{grid-template-columns:1fr;gap:22px}.feature{max-width:490px}.lead h1{font-size:clamp(2.15rem,8vw,3.3rem)}.content{padding:16px}.cards{gap:16px}}
 @media(max-width:630px){.cards{grid-template-columns:1fr}.filters button{font-size:.8rem;padding:.5em .8em}.filters{gap:6px}.content{padding:20px}}
+.sample{background:var(--deep);color:white;container-type:inline-size}
+.diagram{width:88%;display:grid;gap:4cqw;font-size:4.7cqw}
+.diagram b{font-size:5.2cqw;letter-spacing:-.02em}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.compare div{border-radius:2.4cqw;background:var(--mint);color:var(--deep);padding:3cqw 4cqw}
+.compare div+div{background:#ffcf94}
+.compare small,.compare strong{display:block;font-weight:650}
+.compare strong{font:700 6.4cqw/1.35 Consolas,monospace}
+[data-group=projects] .tag{letter-spacing:.06em}
 </style></head>
 <body>
 <header><div class="wrap"><nav><div class="mark"><i></i><span lang="en">Software portfolio</span><span lang="de">Software-Portfolio</span></div>
 <div class="switch"><button data-lang="en" aria-label="English">EN</button><button data-lang="de" aria-label="Deutsch">DE</button></div></nav>
-<div class="lead"><div><p class="tag"><span lang="en">16 interactive examples · Offline</span><span lang="de">16 interaktive Beispiele · Offline</span></p><h1><span lang="en">What actually changed?</span><span lang="de">Was hat sich wirklich geändert?</span></h1><p><span lang="en">Trace a late reply, check an AI action or find the mismatch in a report. Every example gives you a small, repeatable test.</span><span lang="de">Verfolge eine verspätete Antwort, prüfe eine KI-Aktion oder finde den Widerspruch in einem Bericht. Jeden Versuch kannst du selbst wiederholen.</span></p></div><a class="feature" data-page="tool-use-case-study/index.html" href="tool-use-case-study/index.html?lang=en"><img alt="" data-image="tool-use-case-study/preview" src="tool-use-case-study/preview.svg"><div class="row"><span lang="en">Start with the task board</span><span lang="de">Mit dem Aufgabenbrett starten</span><span>↗</span></div></a></div>
+<div class="lead"><div><p class="tag"><span lang="en">21 work samples · DE / EN</span><span lang="de">21 Arbeitsproben · DE / EN</span></p><h1><span lang="en">Engineering portfolio</span><span lang="de">Engineering-Portfolio</span></h1><p><span lang="en">Explore 16 demos in this folder and five standalone projects on GitHub. Each project has its own download and tests.</span><span lang="de">Entdecke 16 Demos in diesem Ordner und fünf eigenständige Projekte auf GitHub. Für jedes Projekt gibt es einen eigenen Download und Tests.</span></p></div><a class="feature" data-page="tool-use-case-study/index.html" href="tool-use-case-study/index.html?lang=en"><img alt="" data-image="tool-use-case-study/preview" src="tool-use-case-study/preview.svg"><div class="row"><span lang="en">Start with the task board</span><span lang="de">Mit dem Aufgabenbrett starten</span><span>↗</span></div></a></div>
 </div></header>
-<main class="wrap"><noscript>Enable JavaScript for the controls. / Bitte JavaScript für die Bedienung aktivieren.</noscript><div class="filters"><button data-topic="all"><span lang="en">All 16</span><span lang="de">Alle 16</span></button><button data-topic="screen"><span lang="en">Interface timing</span><span lang="de">Zeitverhalten</span></button><button data-topic="data"><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></button><button data-topic="reason"><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></button><button data-topic="visual"><span lang="en">Images & geometry</span><span lang="de">Bilder & Geometrie</span></button><output id="count" aria-live="polite"></output></div><div class="cards"><article data-group="visual">
+<main class="wrap"><noscript>Enable JavaScript for the controls. / Bitte JavaScript für die Bedienung aktivieren.</noscript><div class="filters"><button data-topic="all"><span lang="en">All 21</span><span lang="de">Alle 21</span></button><button data-topic="projects"><span lang="en">5 projects</span><span lang="de">5 Projekte</span></button><button data-topic="screen"><span lang="en">Interface timing</span><span lang="de">Zeitverhalten</span></button><button data-topic="data"><span lang="en">Files & data</span><span lang="de">Dateien & Daten</span></button><button data-topic="reason"><span lang="en">AI & review</span><span lang="de">KI & Prüfung</span></button><button data-topic="visual"><span lang="en">Images & geometry</span><span lang="de">Bilder & Geometrie</span></button><output id="count" aria-live="polite"></output></div><div class="cards">
+<article data-group="projects">
+<div class="art sample" aria-hidden="true"><div class="diagram"><b>Linux · systemd</b><div class="compare"><div><small><span lang="en">Status</span><span lang="de">Status</span></small><strong>active</strong></div><div><small><span lang="en">Probe</span><span lang="de">Prüfung</span></small><strong>FAIL</strong></div></div></div></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><span>GitHub ↗</span></div>
+<h2><a href="https://github.com/matesc4/linux-service-reliability-lab" data-repo="https://github.com/matesc4/linux-service-reliability-lab"><span lang="en">Linux service recovery</span><span lang="de">Linux-Dienste mit systemd</span></a></h2>
+<p><span lang="en">A service is active after a restart. Does it answer a fresh request correctly?</span><span lang="de">Der Dienst ist nach dem Neustart aktiv. Beantwortet er eine neue Anfrage korrekt?</span></p>
+<div class="row bottom"><span><span lang="en">Open on GitHub</span><span lang="de">Auf GitHub öffnen</span> ↗</span><a href="https://github.com/matesc4/linux-service-reliability-lab/archive/refs/heads/main.zip">ZIP ↓</a></div>
+</div></article>
+<article data-group="projects">
+<div class="art sample" aria-hidden="true"><div class="diagram"><b>VM · Preflight</b><div class="compare"><div><small><span lang="en">Available</span><span lang="de">Verfügbar</span></small><strong>35 min</strong></div><div><small><span lang="en">Required</span><span lang="de">Benötigt</span></small><strong>45 min</strong></div></div></div></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><span>GitHub ↗</span></div>
+<h2><a href="https://github.com/matesc4/infrastructure-maintenance-preflight" data-repo="https://github.com/matesc4/infrastructure-maintenance-preflight"><span lang="en">VM maintenance preflight</span><span lang="de">VM-Wartungscheck</span></a></h2>
+<p><span lang="en">A 30-minute update fits in 35 minutes. Is there time for a 15-minute rollback?</span><span lang="de">Ein Update dauert 30 Minuten. Reichen die übrigen 5 Minuten für einen Rollback von 15 Minuten?</span></p>
+<div class="row bottom"><span><span lang="en">Open on GitHub</span><span lang="de">Auf GitHub öffnen</span> ↗</span><a href="https://github.com/matesc4/infrastructure-maintenance-preflight/archive/refs/heads/main.zip">ZIP ↓</a></div>
+</div></article>
+<article data-group="projects">
+<div class="art sample" aria-hidden="true"><div class="diagram"><b>GPU · FIFO</b><div class="compare"><div><small><span lang="en">Free</span><span lang="de">Frei</span></small><strong>8 GiB</strong></div><div><small><span lang="en">First job</span><span lang="de">Erster Auftrag</span></small><strong>10 GiB</strong></div></div></div></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><span>GitHub ↗</span></div>
+<h2><a href="https://github.com/matesc4/gpu-capacity-admission-control" data-repo="https://github.com/matesc4/gpu-capacity-admission-control"><span lang="en">GPU admission control</span><span lang="de">GPU-Warteschlange</span></a></h2>
+<p><span lang="en">Why does a 4 GiB job wait when 8 GiB are free? Follow the queue until memory is released.</span><span lang="de">Warum wartet ein Auftrag mit 4 GiB, obwohl 8 GiB frei sind? Verfolge die Warteschlange bis zur Speicherfreigabe.</span></p>
+<div class="row bottom"><span><span lang="en">Open on GitHub</span><span lang="de">Auf GitHub öffnen</span> ↗</span><a href="https://github.com/matesc4/gpu-capacity-admission-control/archive/refs/heads/main.zip">ZIP ↓</a></div>
+</div></article>
+<article data-group="projects">
+<div class="art sample" aria-hidden="true"><div class="diagram"><b>AI · Benchmark</b><div class="compare"><div><small><span lang="en">All rows</span><span lang="de">Alle Zeilen</span></small><strong>B · 5/6</strong></div><div><small><span lang="en">Scored</span><span lang="de">Gewertet</span></small><strong>A · 4/4</strong></div></div></div></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><span>GitHub ↗</span></div>
+<h2><a href="https://github.com/matesc4/benchmark-quality-telemetry" data-repo="https://github.com/matesc4/benchmark-quality-telemetry"><span lang="en">Benchmark quality</span><span lang="de">Benchmark-Auswertung</span></a></h2>
+<p><span lang="en">Compare two model scores before and after removing warm-ups. Which model leads?</span><span lang="de">Vergleiche zwei Modelle mit und ohne Aufwärmrunden. Welches liegt jeweils vorn?</span></p>
+<div class="row bottom"><span><span lang="en">Open on GitHub</span><span lang="de">Auf GitHub öffnen</span> ↗</span><a href="https://github.com/matesc4/benchmark-quality-telemetry/archive/refs/heads/main.zip">ZIP ↓</a></div>
+</div></article>
+<article data-group="projects">
+<div class="art sample" aria-hidden="true"><div class="diagram"><b>MCP · stdio</b><div class="compare"><div><small><span lang="en">Read</span><span lang="de">Lesen</span></small><strong>OK</strong></div><div><small><span lang="en">Write</span><span lang="de">Schreiben</span></small><strong>−32602</strong></div></div></div></div>
+<div class="content">
+<div class="row tag"><span><span lang="en">Standalone project</span><span lang="de">Eigenständiges Projekt</span></span><span>GitHub ↗</span></div>
+<h2><a href="https://github.com/matesc4/read-only-mcp-server" data-repo="https://github.com/matesc4/read-only-mcp-server"><span lang="en">Read-only MCP server</span><span lang="de">MCP-Server mit Lesezugriff</span></a></h2>
+<p><span lang="en">Search a fictional catalog and verify that a rejected write leaves the record and file unchanged.</span><span lang="de">Durchsuche einen fiktiven Katalog und prüfe, ob Eintrag und Datei nach einem abgelehnten Schreibversuch unverändert sind.</span></p>
+<div class="row bottom"><span><span lang="en">Open on GitHub</span><span lang="de">Auf GitHub öffnen</span> ↗</span><a href="https://github.com/matesc4/read-only-mcp-server/archive/refs/heads/main.zip">ZIP ↓</a></div>
+</div></article>
+<article data-group="visual">
 <div class="art"><div class="pair"><img src="local-photo-prep/examples/eingabe.png" alt=""><img src="local-photo-prep/examples/ausgabe.jpg" alt=""></div></div>
 <div class="content">
 <div class="row tag"><span><span lang="en">Images & geometry</span><span lang="de">Bilder & Geometrie</span></span><span>A</span></div>
@@ -203,7 +253,7 @@ article:hover,article:focus-within{box-shadow:0 9px 26px #173a4e12;border-color:
 <p><span lang="en">Count two files, skip a link back to the parent and check what makes a count incomplete.</span><span lang="de">Zähle zwei Dateien, überspringe einen Rückverweis und prüfe, wann die Zählung unvollständig ist.</span></p>
 <div class="row bottom"><span><span lang="en">Open example</span><span lang="de">Beispiel öffnen</span> →</span><a data-guide="10-folder-inventory/" href="10-folder-inventory/README.en.md"><span lang="en">Guide</span><span lang="de">Anleitung</span></a></div>
 </div></article></div></main>
-<footer class="wrap foot"><p><span lang="en">Fictional data throughout. The demos run locally.</span><span lang="de">Alle Daten sind erfunden. Die Demos laufen lokal.</span></p><a href="README.md" data-guide=""><span lang="en">Read the guide</span><span lang="de">Anleitung lesen</span> ↗</a></footer>
+<footer class="wrap foot"><p><span lang="en">Synthetic data. GitHub links require a connection.</span><span lang="de">Erfundene Daten. GitHub-Links benötigen eine Internetverbindung.</span></p><a href="README.md" data-guide=""><span lang="en">Read the guide</span><span lang="de">Anleitung lesen</span> ↗</a></footer>
 <details class="wrap" style="padding-bottom:32px"><summary style="cursor:pointer;font-size:.95rem;color:var(--t);font-weight:650"><span lang="de">MIT-Lizenz</span><span lang="en">MIT License</span></summary><pre style="font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere" lang="en-US">MIT License
 
 Copyright (c) 2026 Matej Š. (matesc4)
@@ -226,7 +276,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
 <script>
-const titles = ["What actually changed?", "Was hat sich wirklich geändert?"];
+const titles = ["Engineering portfolio", "Engineering-Portfolio"];
 
 'use strict';
 const $ = id => document.getElementById(id);
@@ -241,6 +291,7 @@ function setLanguage(next) {
   document.querySelectorAll('[data-page]').forEach(a=>a.href=a.dataset.page+'?lang='+lang);
   document.querySelectorAll('[data-guide]').forEach(a=>a.href=a.dataset.guide+(a.dataset.guide?tr('README.en.md','README.md'):tr('README.md','README.de.md')));
   document.querySelectorAll('[data-image]').forEach(im=>im.src=im.dataset.image+tr('.svg','.de.svg'));
+  document.querySelectorAll('[data-repo]').forEach(a=>a.href=a.dataset.repo+tr('','/blob/main/README.de.md'));
   draw();
 }
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
@@ -258,7 +309,7 @@ function draw(){
     card.hidden=topic!=='all' && card.dataset.group!==topic;
     if(!card.hidden) count++;
   });
-  $('count').textContent=count+tr(' of ',' von ')+'16';
+  $('count').textContent=count+tr(' of ',' von ')+document.querySelectorAll('[data-group]').length;
 }
 filters.forEach(b=>b.onclick=()=>{topic=b.dataset.topic;draw()});
 
