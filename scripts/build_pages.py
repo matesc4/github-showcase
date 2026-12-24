@@ -16,6 +16,8 @@ DEMOS = (
     "document-review-demo", "local-photo-prep", "tool-use-case-study",
 )
 ASSETS = (
+    # This nested page includes its own navigation and must be copied verbatim.
+    "11-incident-triage/labs/index.html",
     "12-gguf-comparator/core.js",
     "local-photo-prep/examples/eingabe.png",
     "local-photo-prep/examples/ausgabe.jpg",

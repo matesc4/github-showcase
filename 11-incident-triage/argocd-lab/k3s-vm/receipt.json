@@ -1,0 +1,308 @@
+{
+  "run_id": "7bed73ac9daf",
+  "vcpus": 4,
+  "memory_mib": 5632,
+  "disk_gib": 12,
+  "network_devices": 0,
+  "mounts_from_host": 0,
+  "limit_s": 1800,
+  "runtime": "KVM / QEMU 10.2.1",
+  "mode": "live",
+  "artifacts": {
+    "guest.img": "3deac6366b7ab3a2f0c60e96292362ec707ea245c8a5d3cbdff02f5afaa6f1c0",
+    "k3s": "ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107",
+    "k3s-airgap-images-amd64.tar.zst": "9bd1081c012605c23abab108706f6b6e6a21901018c7525ae189893dbfe7dc08",
+    "argo.tar": "0a07d382d3ef5cdcb0a0b7f89d9ad2cc08f46a9bf24583cc636453b13c3c07b3",
+    "redis.tar": "3b0fea514ee6140ecfd8b6ede33d3370e473e5ced85d7aa74e0781d90cb5b5c4",
+    "core-install.yaml": "4ef58c3726ada9932de025ac6891cf473e2aefacfbf4d70b63a44f287947094f"
+  },
+  "supervisor_sha256": "4bbd1799b51007e62edbb15a6677d7999543a4bbe3ebc41ef365f0c3ede5aa48",
+  "image_metadata_sha256": "4bce89e5b110a94fb0b1f4bdc7cff419498989070e0fb42d4346ee66c88be175",
+  "sources": {
+    "guest.py": "80901c484b9522a7bf9d126b694931ea62a8e0dcdf1de4704cb8cf0e0751b64b",
+    "source_image.py": "8b70c1239bd74ff6f3043823eb07f74ee635f52b84e85d24250ddd768cc9d31e",
+    "history.py": "39adc4ce5ad20d20f7b1db70985589cfb1eec91955a4591a7bfa0c75909cff86",
+    "lab.py": "9a98b151f06187e8b5b3d713eefc7f489368ec8d39d4ea6af747a9f0b872094a",
+    "policy_check.py": "861b01eeb2d7c1fa834244a2688d83d988af025c0f4ae651785e0ca12d68645b",
+    "probe.py": "69b694287a8b9847301bd4a429f08ce36fcad00ec65856dd8bc046ffad21e7fa",
+    "resources.py": "35f2152e3977690e0e2d04e760e78d31fcdc294b70258aea535573a9b5c33040",
+    "runner.py": "fb92ce404267c95c84e385e01d5febce64fb9da9470a7d501f35ae6ed0426401",
+    "source.py": "008b74418b0cd2845df5156d45b37544aafedeafa95e0b32636ccb49eabf32ce",
+    "test_lab.py": "0fee899b6c5f2c055df2f1dab4ed719128570112d0f084b5a5948e7c7ffa86f7",
+    "test_runner.py": "c8ae466d4b0474720258746c211c58feb6c9f2750134de7a6276e66fb68ac70a"
+  },
+  "exit_code": 0,
+  "process_exited": true,
+  "guest_halted": true,
+  "markers": [
+    "LAB_READY",
+    "ISO_OK",
+    "GIT_OK",
+    "PY_OK",
+    "NIC_FREE",
+    "DISK_OK",
+    "DUMMY_OK",
+    "BRIDGE_OK",
+    "OVERLAY_OK",
+    "GUEST_OK",
+    "HASHES_OK",
+    "SOURCE_OK",
+    "K3S_START",
+    "API_READY",
+    "IMPORT_ARGO",
+    "IMPORT_REDIS",
+    "IMPORT_SOURCE",
+    "CNI_AND_DNS_READY",
+    "CORE_APPLIED",
+    "READY_ARGOCD_REDIS",
+    "READY_ARGOCD_REPO_SERVER",
+    "READY_ARGOCD_APPLICATIONSET_CONTROLLER",
+    "READY_ARGOCD_APPLICATION_CONTROLLER",
+    "STEP_G1",
+    "STEP_NETWORK_BEFORE",
+    "STEP_NETWORK_WRONG_LABEL",
+    "STEP_NETWORK_WRONG_NAMESPACE",
+    "STEP_NETWORK_AFTER",
+    "STEP_G1",
+    "APP_SYNCED_HEALTHY_SUCCEEDED",
+    "STEP_G2",
+    "STEP_DRIFT",
+    "STEP_SELFHEAL",
+    "STEP_G3",
+    "EXPERIMENT_OK",
+    "CLEANUP",
+    "NAMESPACES_REMOVED",
+    "API_STOPPED",
+    "HALT"
+  ],
+  "observation": {
+    "run_id": "7bed73ac9daf",
+    "passed": true,
+    "phase": "cleanup",
+    "events": [
+      {
+        "stage": "G1",
+        "revision": "dab7ac81b0d75ba68b7da1724d8f10ac49b01915",
+        "value": "blue",
+        "tree": "6ef6d1ce7b1bebe2c2fac25d58c95612c47dba75",
+        "uid": "05b04611-2489-4983-b10e-a459f3526c18",
+        "rv": "834",
+        "sync": "Synced",
+        "health": "Healthy",
+        "automated": true,
+        "started": "2026-12-24T12:46:04Z",
+        "finished": "2026-12-24T12:46:04Z"
+      },
+      {
+        "stage": "G2",
+        "revision": "1e99aca917bde2fca60aa3db71c453539bc1db6d",
+        "value": "green",
+        "tree": "711249572c1f9c66d9f12f313f1f4581283b5eae",
+        "uid": "05b04611-2489-4983-b10e-a459f3526c18",
+        "rv": "855",
+        "sync": "Synced",
+        "health": "Healthy",
+        "automated": true,
+        "started": "2026-12-24T12:46:31Z",
+        "finished": "2026-12-24T12:46:32Z"
+      },
+      {
+        "stage": "drift",
+        "revision": "1e99aca917bde2fca60aa3db71c453539bc1db6d",
+        "uid": "05b04611-2489-4983-b10e-a459f3526c18",
+        "rv": "864",
+        "value": "violet"
+      },
+      {
+        "stage": "selfHeal",
+        "revision": "1e99aca917bde2fca60aa3db71c453539bc1db6d",
+        "value": "green",
+        "tree": "711249572c1f9c66d9f12f313f1f4581283b5eae",
+        "uid": "05b04611-2489-4983-b10e-a459f3526c18",
+        "rv": "870",
+        "sync": "Synced",
+        "health": "Healthy",
+        "automated": true,
+        "started": "2026-12-24T12:46:34Z",
+        "finished": "2026-12-24T12:46:34Z"
+      },
+      {
+        "stage": "G3",
+        "revision": "081719ac0226cc168517e0bf298686a6707605ac",
+        "value": "blue",
+        "tree": "6ef6d1ce7b1bebe2c2fac25d58c95612c47dba75",
+        "uid": "05b04611-2489-4983-b10e-a459f3526c18",
+        "rv": "892",
+        "sync": "Synced",
+        "health": "Healthy",
+        "automated": true,
+        "started": "2026-12-24T12:47:02Z",
+        "finished": "2026-12-24T12:47:02Z"
+      }
+    ],
+    "runtime": "k3s",
+    "markers": [
+      [
+        "GUEST_OK",
+        0.0
+      ],
+      [
+        "HASHES_OK",
+        0.6
+      ],
+      [
+        "SOURCE_OK",
+        1.48
+      ],
+      [
+        "K3S_START",
+        1.78
+      ],
+      [
+        "API_READY",
+        8.2
+      ],
+      [
+        "IMPORT_ARGO",
+        12.67
+      ],
+      [
+        "IMPORT_REDIS",
+        13.69
+      ],
+      [
+        "IMPORT_SOURCE",
+        14.37
+      ],
+      [
+        "CNI_AND_DNS_READY",
+        17.17
+      ],
+      [
+        "CORE_APPLIED",
+        18.43
+      ],
+      [
+        "READY_ARGOCD_REDIS",
+        20.51
+      ],
+      [
+        "READY_ARGOCD_REPO_SERVER",
+        31.44
+      ],
+      [
+        "READY_ARGOCD_APPLICATIONSET_CONTROLLER",
+        31.54
+      ],
+      [
+        "READY_ARGOCD_APPLICATION_CONTROLLER",
+        42.49
+      ],
+      [
+        "STEP_G1",
+        42.51
+      ],
+      [
+        "STEP_NETWORK_BEFORE",
+        45.4
+      ],
+      [
+        "STEP_NETWORK_WRONG_LABEL",
+        47.82
+      ],
+      [
+        "STEP_NETWORK_WRONG_NAMESPACE",
+        62.01
+      ],
+      [
+        "STEP_NETWORK_AFTER",
+        76.8
+      ],
+      [
+        "STEP_G1",
+        79.08
+      ],
+      [
+        "APP_SYNCED_HEALTHY_SUCCEEDED",
+        81.63
+      ],
+      [
+        "STEP_G2",
+        81.73
+      ],
+      [
+        "STEP_DRIFT",
+        109.25
+      ],
+      [
+        "STEP_SELFHEAL",
+        109.34
+      ],
+      [
+        "STEP_G3",
+        111.69
+      ],
+      [
+        "EXPERIMENT_OK",
+        137.96
+      ],
+      [
+        "CLEANUP",
+        137.96
+      ],
+      [
+        "NAMESPACES_REMOVED",
+        180.55
+      ],
+      [
+        "API_STOPPED",
+        183.2
+      ]
+    ],
+    "guest_external_interfaces": 0,
+    "cluster_cleanup": "confirmed",
+    "scratch_cleanup": "confirmed",
+    "images": {
+      "argo": "quay.io/argoproj/argocd@sha256:8072bb32c65a4a95321c0fbb987924acdfe5ac7b5c4f00895e7ab7bd200e00f2",
+      "redis": "public.ecr.aws/docker/library/redis@sha256:de4d18872bf67ad0bd62224a712263975ca1d53b9b1d0d5d076082e7fa887890",
+      "source": "lab.invalid/source@sha256:310a53b42d205bccbd7b1841c9ba140d866a3dbadf38303912a0845ece474f8a"
+    },
+    "kubernetes": "v1.37.4+k3s1",
+    "manifest_matches": {
+      "argo": 3,
+      "redis": 3,
+      "source": 3
+    },
+    "digest_checks": {
+      "argo": true,
+      "redis": true,
+      "source": true
+    },
+    "cri_count": 11,
+    "policy_checks": [
+      "before",
+      "wrong-label",
+      "wrong-namespace",
+      "after"
+    ],
+    "reject_packets": {
+      "lab-check-wrong-label": 0,
+      "lab-check-wrong-namespace": 0
+    },
+    "concurrent_allow": {
+      "lab-check-wrong-label": true,
+      "lab-check-wrong-namespace": true
+    },
+    "refusals": {
+      "lab-check-wrong-label": 2,
+      "lab-check-wrong-namespace": 2
+    },
+    "lab_namespaces_removed": true,
+    "unit_state": "inactive",
+    "service_processes_gone": true,
+    "api_stopped": true
+  },
+  "ephemeral_disk_and_seed_removed": true,
+  "elapsed_seconds": 316.97,
+  "passed": true
+}

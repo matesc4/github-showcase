@@ -23,6 +23,9 @@ h1{font-size:clamp(2rem,4.7vw,3.55rem);max-width:23ch;letter-spacing:-.043em;lin
 h2{font-size:1.22rem;margin:.5rem 0}
 p{margin:.5rem 0;color:var(--muted);max-width:76ch}
 #intro{font-size:1.13rem}
+.reports{display:flex;align-items:center;gap:0 1.1rem;flex-wrap:wrap;margin-top:.85rem;font-size:.94rem}
+.reports a{display:inline-flex;align-items:center;color:var(--pine);font-weight:650;min-height:44px;text-underline-offset:.2em}
+html[lang=de] .reports[lang=en],html[lang=en] .reports[lang=de]{display:none}
 .run{flex-wrap:wrap;justify-content:start;gap:.55rem;margin:1.6rem 0 1rem}
 article{border:1px solid var(--line);border-radius:1.35rem;overflow:hidden;background:white;box-shadow:0 10px 24px #1235450a}
 .panel{padding:1.55rem}
@@ -62,6 +65,16 @@ code{font:600 .94rem/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;o
 </header>
 <h1 id="question"></h1>
 <p id="intro"></p>
+<nav class="reports" lang="en" aria-label="Lab results">
+  <b>Lab results</b>
+  <a href="labs/index.html?lang=en#gitops">GitOps with Argo CD →</a>
+  <a href="labs/index.html?lang=en#failover">Process failover →</a>
+</nav>
+<nav class="reports" lang="de" aria-label="Laborergebnisse">
+  <b>Laborergebnisse</b>
+  <a href="labs/index.html?lang=de#gitops">GitOps mit Argo CD →</a>
+  <a href="labs/index.html?lang=de#failover">Prozess-Failover →</a>
+</nav>
 <div class="run" id="choices" role="group"></div>
 <article id="output" aria-live="polite" aria-atomic="true"></article>
 <p id="scope"></p>
@@ -179,7 +192,10 @@ const findings = {
  ]
 };
 const scenarios = fixtures();
-let lang = new URLSearchParams(location.search).get("lang") === "de" ? "de" : "en", selected=0;
+const requested = new URLSearchParams(location.search).get("lang");
+const useGerman = requested === "de" ||
+  (requested === "auto" && /^de(?:-|$)/i.test(navigator.language));
+let lang = useGerman ? "de" : "en", selected=0;
 const el = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 for (let i=0;i<scenarios.length;i++){

@@ -1,0 +1,1317 @@
+{
+  "system": "linux",
+  "runtime": "Python 3.14.4",
+  "runs": [
+    {
+      "schema": 1,
+      "experiment": "local-process-failover",
+      "passed": true,
+      "clock": "monotonic_ns_relative_to_start",
+      "events": {
+        "both_backends_verified_ns": 43492198,
+        "injection_ns": 336407091,
+        "primary_exit_confirmed_ns": 337267297
+      },
+      "samples": [
+        {
+          "seq": 0,
+          "start_ns": 85971601,
+          "end_ns": 86130944,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 1,
+          "start_ns": 136079814,
+          "end_ns": 136336939,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 2,
+          "start_ns": 186050849,
+          "end_ns": 186266573,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 3,
+          "start_ns": 236063670,
+          "end_ns": 236289543,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 4,
+          "start_ns": 286065520,
+          "end_ns": 286315810,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 5,
+          "start_ns": 336073720,
+          "end_ns": 336286894,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 6,
+          "start_ns": 386068855,
+          "end_ns": 386265380,
+          "status": "upstream_error",
+          "backend": null
+        },
+        {
+          "seq": 7,
+          "start_ns": 436076121,
+          "end_ns": 436294288,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 8,
+          "start_ns": 486068502,
+          "end_ns": 486284860,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 9,
+          "start_ns": 536060627,
+          "end_ns": 536245620,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 10,
+          "start_ns": 586063723,
+          "end_ns": 586267867,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 11,
+          "start_ns": 636070833,
+          "end_ns": 636269886,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 12,
+          "start_ns": 686068309,
+          "end_ns": 686264892,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 13,
+          "start_ns": 736058319,
+          "end_ns": 736254007,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 14,
+          "start_ns": 786058804,
+          "end_ns": 786281268,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 15,
+          "start_ns": 836068508,
+          "end_ns": 836241616,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 16,
+          "start_ns": 886067125,
+          "end_ns": 886321040,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 17,
+          "start_ns": 936079535,
+          "end_ns": 936379080,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 18,
+          "start_ns": 986060660,
+          "end_ns": 986455953,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 19,
+          "start_ns": 1036071965,
+          "end_ns": 1036301919,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 20,
+          "start_ns": 1086069887,
+          "end_ns": 1086259760,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 21,
+          "start_ns": 1136075407,
+          "end_ns": 1136291891,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 22,
+          "start_ns": 1186055202,
+          "end_ns": 1186269536,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 23,
+          "start_ns": 1236070502,
+          "end_ns": 1236233745,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 24,
+          "start_ns": 1286077652,
+          "end_ns": 1286262515,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 25,
+          "start_ns": 1336056848,
+          "end_ns": 1336230051,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 26,
+          "start_ns": 1386065324,
+          "end_ns": 1386265798,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 27,
+          "start_ns": 1436072964,
+          "end_ns": 1436296048,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 28,
+          "start_ns": 1486068017,
+          "end_ns": 1486306968,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 29,
+          "start_ns": 1536092950,
+          "end_ns": 1536346835,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 30,
+          "start_ns": 1586087611,
+          "end_ns": 1586412632,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 31,
+          "start_ns": 1636079336,
+          "end_ns": 1636318901,
+          "status": "ok",
+          "backend": "standby"
+        }
+      ],
+      "metrics": {
+        "total_samples": 32,
+        "failed_samples": 1,
+        "timeout_samples": 0,
+        "probe_interval_ms": 50,
+        "probe_timeout_ms": 200,
+        "router_timeout_ms": 100,
+        "max_start_gap_ms": 50.108,
+        "first_standby_after_confirmed_exit_ms": 99.027,
+        "three_standby_after_confirmed_exit_ms": 198.978
+      },
+      "cleanup": {
+        "all_started_processes_exited": true,
+        "exit_codes": {
+          "probe": 0,
+          "router": 0,
+          "standby": 0,
+          "primary": -15
+        }
+      }
+    },
+    {
+      "schema": 1,
+      "experiment": "local-process-failover",
+      "passed": true,
+      "clock": "monotonic_ns_relative_to_start",
+      "events": {
+        "both_backends_verified_ns": 45486775,
+        "injection_ns": 343997999,
+        "primary_exit_confirmed_ns": 344816329
+      },
+      "samples": [
+        {
+          "seq": 0,
+          "start_ns": 93557573,
+          "end_ns": 93801433,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 1,
+          "start_ns": 143658213,
+          "end_ns": 143865266,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 2,
+          "start_ns": 193669807,
+          "end_ns": 193877480,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 3,
+          "start_ns": 243665553,
+          "end_ns": 243866976,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 4,
+          "start_ns": 293655177,
+          "end_ns": 293863351,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 5,
+          "start_ns": 343653983,
+          "end_ns": 343846451,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 6,
+          "start_ns": 393659739,
+          "end_ns": 393797841,
+          "status": "upstream_error",
+          "backend": null
+        },
+        {
+          "seq": 7,
+          "start_ns": 443655494,
+          "end_ns": 443878077,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 8,
+          "start_ns": 493655170,
+          "end_ns": 493842523,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 9,
+          "start_ns": 543655085,
+          "end_ns": 543867939,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 10,
+          "start_ns": 593661745,
+          "end_ns": 593872614,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 11,
+          "start_ns": 643652345,
+          "end_ns": 643842289,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 12,
+          "start_ns": 693675727,
+          "end_ns": 693946972,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 13,
+          "start_ns": 743652327,
+          "end_ns": 743854120,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 14,
+          "start_ns": 793653628,
+          "end_ns": 793857706,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 15,
+          "start_ns": 843654538,
+          "end_ns": 843850786,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 16,
+          "start_ns": 893667628,
+          "end_ns": 893865752,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 17,
+          "start_ns": 943657409,
+          "end_ns": 943855992,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 18,
+          "start_ns": 993679304,
+          "end_ns": 994010349,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 19,
+          "start_ns": 1043650895,
+          "end_ns": 1043839528,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 20,
+          "start_ns": 1093655835,
+          "end_ns": 1093890764,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 21,
+          "start_ns": 1143659020,
+          "end_ns": 1143839803,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 22,
+          "start_ns": 1193658521,
+          "end_ns": 1193896325,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 23,
+          "start_ns": 1243650065,
+          "end_ns": 1243858804,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 24,
+          "start_ns": 1293662197,
+          "end_ns": 1293847800,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 25,
+          "start_ns": 1343654856,
+          "end_ns": 1343844994,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 26,
+          "start_ns": 1393674306,
+          "end_ns": 1393913307,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 27,
+          "start_ns": 1443654782,
+          "end_ns": 1443856645,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 28,
+          "start_ns": 1493651212,
+          "end_ns": 1493837215,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 29,
+          "start_ns": 1543655793,
+          "end_ns": 1543857496,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 30,
+          "start_ns": 1593646127,
+          "end_ns": 1593831251,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 31,
+          "start_ns": 1643675044,
+          "end_ns": 1643876713,
+          "status": "ok",
+          "backend": "standby"
+        }
+      ],
+      "metrics": {
+        "total_samples": 32,
+        "failed_samples": 1,
+        "timeout_samples": 0,
+        "probe_interval_ms": 50,
+        "probe_timeout_ms": 200,
+        "router_timeout_ms": 100,
+        "max_start_gap_ms": 50.101,
+        "first_standby_after_confirmed_exit_ms": 99.062,
+        "three_standby_after_confirmed_exit_ms": 199.052
+      },
+      "cleanup": {
+        "all_started_processes_exited": true,
+        "exit_codes": {
+          "probe": 0,
+          "router": 0,
+          "standby": 0,
+          "primary": -15
+        }
+      }
+    },
+    {
+      "schema": 1,
+      "experiment": "local-process-failover",
+      "passed": true,
+      "clock": "monotonic_ns_relative_to_start",
+      "events": {
+        "both_backends_verified_ns": 45127642,
+        "injection_ns": 339417460,
+        "primary_exit_confirmed_ns": 340165854
+      },
+      "samples": [
+        {
+          "seq": 0,
+          "start_ns": 88979975,
+          "end_ns": 89152818,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 1,
+          "start_ns": 139071293,
+          "end_ns": 139316367,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 2,
+          "start_ns": 189078378,
+          "end_ns": 189279812,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 3,
+          "start_ns": 239085954,
+          "end_ns": 239304118,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 4,
+          "start_ns": 289076238,
+          "end_ns": 289281412,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 5,
+          "start_ns": 339074764,
+          "end_ns": 339280489,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 6,
+          "start_ns": 389076620,
+          "end_ns": 389214473,
+          "status": "upstream_error",
+          "backend": null
+        },
+        {
+          "seq": 7,
+          "start_ns": 439077935,
+          "end_ns": 439437475,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 8,
+          "start_ns": 489073496,
+          "end_ns": 489293690,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 9,
+          "start_ns": 539088931,
+          "end_ns": 539366211,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 10,
+          "start_ns": 589070492,
+          "end_ns": 589257715,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 11,
+          "start_ns": 639104872,
+          "end_ns": 639445813,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 12,
+          "start_ns": 689073187,
+          "end_ns": 689277216,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 13,
+          "start_ns": 739080588,
+          "end_ns": 739275772,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 14,
+          "start_ns": 789072473,
+          "end_ns": 789278081,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 15,
+          "start_ns": 839069344,
+          "end_ns": 839265392,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 16,
+          "start_ns": 889072563,
+          "end_ns": 889259296,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 17,
+          "start_ns": 939097610,
+          "end_ns": 939413955,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 18,
+          "start_ns": 989071653,
+          "end_ns": 989256597,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 19,
+          "start_ns": 1039083459,
+          "end_ns": 1039275402,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 20,
+          "start_ns": 1089091085,
+          "end_ns": 1089316159,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 21,
+          "start_ns": 1139077590,
+          "end_ns": 1139279064,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 22,
+          "start_ns": 1189074855,
+          "end_ns": 1189293149,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 23,
+          "start_ns": 1239082751,
+          "end_ns": 1239307055,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 24,
+          "start_ns": 1289070796,
+          "end_ns": 1289272971,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 25,
+          "start_ns": 1339072802,
+          "end_ns": 1339374302,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 26,
+          "start_ns": 1389072628,
+          "end_ns": 1389280332,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 27,
+          "start_ns": 1439085353,
+          "end_ns": 1439358587,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 28,
+          "start_ns": 1489076413,
+          "end_ns": 1489272524,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 29,
+          "start_ns": 1539080383,
+          "end_ns": 1539293726,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 30,
+          "start_ns": 1589074639,
+          "end_ns": 1589283503,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 31,
+          "start_ns": 1639081795,
+          "end_ns": 1639307459,
+          "status": "ok",
+          "backend": "standby"
+        }
+      ],
+      "metrics": {
+        "total_samples": 32,
+        "failed_samples": 1,
+        "timeout_samples": 0,
+        "probe_interval_ms": 50,
+        "probe_timeout_ms": 200,
+        "router_timeout_ms": 100,
+        "max_start_gap_ms": 50.091,
+        "first_standby_after_confirmed_exit_ms": 99.272,
+        "three_standby_after_confirmed_exit_ms": 199.2
+      },
+      "cleanup": {
+        "all_started_processes_exited": true,
+        "exit_codes": {
+          "probe": 0,
+          "router": 0,
+          "standby": 0,
+          "primary": -15
+        }
+      }
+    },
+    {
+      "schema": 1,
+      "experiment": "local-process-failover",
+      "passed": true,
+      "clock": "monotonic_ns_relative_to_start",
+      "events": {
+        "both_backends_verified_ns": 43704852,
+        "injection_ns": 337824664,
+        "primary_exit_confirmed_ns": 338619443
+      },
+      "samples": [
+        {
+          "seq": 0,
+          "start_ns": 87391874,
+          "end_ns": 87582122,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 1,
+          "start_ns": 137489181,
+          "end_ns": 137706905,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 2,
+          "start_ns": 187503332,
+          "end_ns": 187691265,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 3,
+          "start_ns": 237507492,
+          "end_ns": 237714236,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 4,
+          "start_ns": 287485868,
+          "end_ns": 287675691,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 5,
+          "start_ns": 337492049,
+          "end_ns": 337686882,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 6,
+          "start_ns": 387492678,
+          "end_ns": 387621750,
+          "status": "upstream_error",
+          "backend": null
+        },
+        {
+          "seq": 7,
+          "start_ns": 437502265,
+          "end_ns": 437723849,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 8,
+          "start_ns": 487500165,
+          "end_ns": 487701499,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 9,
+          "start_ns": 537484555,
+          "end_ns": 537694694,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 10,
+          "start_ns": 587481739,
+          "end_ns": 587670153,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 11,
+          "start_ns": 637481620,
+          "end_ns": 637672864,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 12,
+          "start_ns": 687492846,
+          "end_ns": 687680959,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 13,
+          "start_ns": 737494317,
+          "end_ns": 737701940,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 14,
+          "start_ns": 787474471,
+          "end_ns": 787648435,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 15,
+          "start_ns": 837477485,
+          "end_ns": 837857492,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 16,
+          "start_ns": 887472332,
+          "end_ns": 887634655,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 17,
+          "start_ns": 937481437,
+          "end_ns": 937624139,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 18,
+          "start_ns": 987466492,
+          "end_ns": 987712767,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 19,
+          "start_ns": 1037476318,
+          "end_ns": 1037625741,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 20,
+          "start_ns": 1087471343,
+          "end_ns": 1087639766,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 21,
+          "start_ns": 1137491598,
+          "end_ns": 1137726994,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 22,
+          "start_ns": 1187477995,
+          "end_ns": 1187656008,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 23,
+          "start_ns": 1237477889,
+          "end_ns": 1237730084,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 24,
+          "start_ns": 1287484715,
+          "end_ns": 1287690569,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 25,
+          "start_ns": 1337470702,
+          "end_ns": 1337629475,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 26,
+          "start_ns": 1387475886,
+          "end_ns": 1387654369,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 27,
+          "start_ns": 1437498603,
+          "end_ns": 1437696807,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 28,
+          "start_ns": 1487487757,
+          "end_ns": 1487707271,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 29,
+          "start_ns": 1537471712,
+          "end_ns": 1537628825,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 30,
+          "start_ns": 1587485138,
+          "end_ns": 1587679243,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 31,
+          "start_ns": 1637481994,
+          "end_ns": 1637686678,
+          "status": "ok",
+          "backend": "standby"
+        }
+      ],
+      "metrics": {
+        "total_samples": 32,
+        "failed_samples": 1,
+        "timeout_samples": 0,
+        "probe_interval_ms": 50,
+        "probe_timeout_ms": 200,
+        "router_timeout_ms": 100,
+        "max_start_gap_ms": 50.097,
+        "first_standby_after_confirmed_exit_ms": 99.104,
+        "three_standby_after_confirmed_exit_ms": 199.075
+      },
+      "cleanup": {
+        "all_started_processes_exited": true,
+        "exit_codes": {
+          "probe": 0,
+          "router": 0,
+          "standby": 0,
+          "primary": -15
+        }
+      }
+    },
+    {
+      "schema": 1,
+      "experiment": "local-process-failover",
+      "passed": true,
+      "clock": "monotonic_ns_relative_to_start",
+      "events": {
+        "both_backends_verified_ns": 42934627,
+        "injection_ns": 338423024,
+        "primary_exit_confirmed_ns": 339285690
+      },
+      "samples": [
+        {
+          "seq": 0,
+          "start_ns": 87941422,
+          "end_ns": 88129556,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 1,
+          "start_ns": 138042581,
+          "end_ns": 138316696,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 2,
+          "start_ns": 188029916,
+          "end_ns": 188259120,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 3,
+          "start_ns": 238033697,
+          "end_ns": 238246010,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 4,
+          "start_ns": 288033053,
+          "end_ns": 288192085,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 5,
+          "start_ns": 338054702,
+          "end_ns": 338265696,
+          "status": "ok",
+          "backend": "primary"
+        },
+        {
+          "seq": 6,
+          "start_ns": 388043913,
+          "end_ns": 388164965,
+          "status": "upstream_error",
+          "backend": null
+        },
+        {
+          "seq": 7,
+          "start_ns": 438028234,
+          "end_ns": 438202137,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 8,
+          "start_ns": 488049588,
+          "end_ns": 488242082,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 9,
+          "start_ns": 538045189,
+          "end_ns": 538298111,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 10,
+          "start_ns": 588048619,
+          "end_ns": 588259898,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 11,
+          "start_ns": 638042340,
+          "end_ns": 638258064,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 12,
+          "start_ns": 688053181,
+          "end_ns": 688336276,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 13,
+          "start_ns": 738055621,
+          "end_ns": 738264765,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 14,
+          "start_ns": 787993910,
+          "end_ns": 788191834,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 15,
+          "start_ns": 838051047,
+          "end_ns": 838258871,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 16,
+          "start_ns": 888041322,
+          "end_ns": 888231105,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 17,
+          "start_ns": 938014722,
+          "end_ns": 938174455,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 18,
+          "start_ns": 988023503,
+          "end_ns": 988201046,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 19,
+          "start_ns": 1038027553,
+          "end_ns": 1038181685,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 20,
+          "start_ns": 1088026219,
+          "end_ns": 1088203722,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 21,
+          "start_ns": 1138037965,
+          "end_ns": 1138197043,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 22,
+          "start_ns": 1188024909,
+          "end_ns": 1188174692,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 23,
+          "start_ns": 1238062970,
+          "end_ns": 1238372431,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 24,
+          "start_ns": 1288043011,
+          "end_ns": 1288336526,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 25,
+          "start_ns": 1338031931,
+          "end_ns": 1338238315,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 26,
+          "start_ns": 1388030342,
+          "end_ns": 1388220575,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 27,
+          "start_ns": 1438034492,
+          "end_ns": 1438219966,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 28,
+          "start_ns": 1488034043,
+          "end_ns": 1488265472,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 29,
+          "start_ns": 1538026307,
+          "end_ns": 1538194555,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 30,
+          "start_ns": 1588025778,
+          "end_ns": 1588184530,
+          "status": "ok",
+          "backend": "standby"
+        },
+        {
+          "seq": 31,
+          "start_ns": 1638045103,
+          "end_ns": 1638259617,
+          "status": "ok",
+          "backend": "standby"
+        }
+      ],
+      "metrics": {
+        "total_samples": 32,
+        "failed_samples": 1,
+        "timeout_samples": 0,
+        "probe_interval_ms": 50,
+        "probe_timeout_ms": 200,
+        "router_timeout_ms": 100,
+        "max_start_gap_ms": 50.101,
+        "first_standby_after_confirmed_exit_ms": 98.916,
+        "three_standby_after_confirmed_exit_ms": 199.012
+      },
+      "cleanup": {
+        "all_started_processes_exited": true,
+        "exit_codes": {
+          "probe": 0,
+          "router": 0,
+          "standby": 0,
+          "primary": -15
+        }
+      }
+    }
+  ],
+  "abort": {
+    "check": "preflight_error_cleanup",
+    "passed": true,
+    "observed_error": "EOFError",
+    "cleanup": {
+      "all_started_processes_exited": true,
+      "exit_codes": {
+        "standby": -15,
+        "primary": -15
+      }
+    },
+    "late_error": {
+      "passed": true,
+      "run_passed": false,
+      "observed_error": "SimulatedCloseError",
+      "cleanup": {
+        "all_started_processes_exited": true,
+        "exit_codes": {
+          "probe": 0,
+          "router": 0,
+          "standby": 0,
+          "primary": -15
+        }
+      }
+    }
+  }
+}

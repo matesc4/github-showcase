@@ -19,6 +19,11 @@ Wie erkenne ich, ob ein Dienst nach einer Änderung wieder zuverlässig antworte
 
 **Kubernetes im Testcluster.** Beim absichtlich blockierten Rollout blieben beide bisherigen Endpunkte bereit. Die HTTP-Prüfung lieferte vor der Änderung, während der Störung und nach dem Rollback jeweils `ready`. Diese drei Stichproben belegen keine durchgehende Verfügbarkeit. [Messwerte und Grenzen](11-incident-triage/kind-lab/README.md) · [Sicherheitsrichtlinie](SECURITY.md)
 
+## Zwei Experimente zur Wiederherstellung
+
+- **[GitOps mit Argo CD](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=de#gitops)** · Auf einem isolierten K3s-Knoten korrigierte Argo CD eine absichtliche Änderung an einer ConfigMap ohne neuen Commit. Ein weiterer Commit stellte danach den ursprünglichen Sollwert wieder her. [Code und Laufbeleg](11-incident-triage/argocd-lab/README.md)
+- **[Prozess-Failover](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=de#failover)** · Wann erhält der Client nach dem Ausfall wieder eine gültige Antwort? Zehn Läufe auf einem Rechner, 320 Anfragen und je ein Fehler pro Lauf. [Versuchsaufbau und Messdaten](11-incident-triage/failover-lab/README.md)
+
 ## Vom Befund zur Kundenentscheidung
 
 - [Linux-Supportfall](https://github.com/matesc4/linux-service-reliability-lab/blob/main/SUPPORT-CASE.de.md) · Welche Beobachtung verhindert die Freigabe und welche Daten braucht das Anwendungsteam? [Offline-Tests](https://github.com/matesc4/linux-service-reliability-lab/actions/workflows/ci.yml)
@@ -26,7 +31,7 @@ Wie erkenne ich, ob ein Dienst nach einer Änderung wieder zuverlässig antworte
 
 ## Weitere Übungen und Offline-Version
 
-Die [Galerie](https://matesc4.github.io/github-showcase/?lang=de) enthält 21 Arbeitsproben auf Deutsch und Englisch. Zu den fünf eigenständigen Projekten kommen 16 Übungen. Die Kubernetes-Triage gehört zu diesen 16 und führt zum zugehörigen Cluster-Lab.
+Die [Galerie](https://matesc4.github.io/github-showcase/?lang=de) enthält 21 Arbeitsproben auf Deutsch und Englisch. Zu den fünf eigenständigen Projekten kommen 16 Übungen. Die Kubernetes-Triage gehört zu diesen 16 und umfasst auch die beiden Experimente zur Wiederherstellung.
 
 [Galerie und 16 Übungen als ZIP](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip) · Entpacke die Datei und öffne `index.html`. Die fünf Projekte oben lassen sich separat herunterladen. Die Lizenz dieses Repositories gilt nur für den Showcase.
 
@@ -96,6 +101,7 @@ python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps 
 python -B -m unittest discover -s local-photo-prep -v
 python -B -m unittest discover -s 09-write-conflicts -v
 python -B -m unittest discover -s 10-folder-inventory -v
+python -B -m unittest discover -s scripts -v
 ~~~
 
 Der [GitHub-Actions-Workflow](.github/workflows/ci.yml) startet drei getrennte Jobs:
@@ -107,6 +113,8 @@ Der [GitHub-Actions-Workflow](.github/workflows/ci.yml) startet drei getrennte J
 Der Workflow hat ausschließlich Repository-Leserechte und benötigt keine Repository-Secrets. [Verlauf](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml).
 
 Die [Website](.github/workflows/pages.yml) wird separat gebaut. Der Build prüft die Dateiliste und die Prüfsummen der fünf eingebundenen Projektseiten. Nur der Veröffentlichungsschritt auf `main` erhält die für Pages nötigen Schreibrechte.
+
+Die [Website-Tests](scripts/test_incident_labs.py) prüfen die beiden Labs offline und gleichen die Messwerte mit der Darstellung ab. Die Live-Versuche laufen dabei nicht erneut.
 
 ## Lizenz
 

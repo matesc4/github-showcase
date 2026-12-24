@@ -19,6 +19,11 @@ How do you know a service is responding correctly after a change? These examples
 
 **Kubernetes in a test cluster.** Both original endpoints stayed ready during a deliberately stalled rollout. The HTTP probe returned `ready` before the change, during the stall and after rollback. Three samples cannot establish continuous availability. [Observations and limits](11-incident-triage/kind-lab/README.en.md) · [Security policy](SECURITY.md)
 
+## Two recovery experiments
+
+- **[GitOps with Argo CD](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=en#gitops)** · On an isolated K3s node, Argo CD repaired a deliberate ConfigMap edit without a new commit. A later commit restored the original desired value. [Code and run receipt](11-incident-triage/argocd-lab/README.en.md)
+- **[Process failover](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=en#failover)** · When does the client get a valid reply after the active process exits? Ten runs on one host, 320 requests and one failure per run. [Experiment and measurements](11-incident-triage/failover-lab/README.en.md)
+
 ## From diagnosis to a customer decision
 
 - [Linux support case](https://github.com/matesc4/linux-service-reliability-lab/blob/main/SUPPORT-CASE.md) · What blocks the release and what evidence does the application team need? [Offline tests](https://github.com/matesc4/linux-service-reliability-lab/actions/workflows/ci.yml)
@@ -26,7 +31,7 @@ How do you know a service is responding correctly after a change? These examples
 
 ## Additional exercises and offline use
 
-The [gallery](https://matesc4.github.io/github-showcase/?lang=en) contains 21 bilingual work samples. Five standalone projects complement 16 exercises. Kubernetes triage is one of those 16 and links to the cluster lab.
+The [gallery](https://matesc4.github.io/github-showcase/?lang=en) contains 21 bilingual work samples. Five standalone projects complement 16 exercises. Kubernetes triage is one of those 16 and includes both recovery experiments.
 
 [Download the gallery and 16 exercises](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip) · Extract the ZIP and open `index.html`. The five projects above have separate downloads. The showcase license applies to this repository only.
 
@@ -96,6 +101,7 @@ python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps 
 python -B -m unittest discover -s local-photo-prep -v
 python -B -m unittest discover -s 09-write-conflicts -v
 python -B -m unittest discover -s 10-folder-inventory -v
+python -B -m unittest discover -s scripts -v
 ~~~
 
 The [GitHub Actions workflow](.github/workflows/ci.yml) runs three separate jobs:
@@ -107,6 +113,8 @@ The [GitHub Actions workflow](.github/workflows/ci.yml) runs three separate jobs
 The workflow has read-only repository permissions and does not use repository secrets. [Run history](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml).
 
 The [website workflow](.github/workflows/pages.yml) validates the asset list and the checksums of the five project pages. Only the deployment job on `main` receives Pages write permissions.
+
+The [website tests](scripts/test_incident_labs.py) check both labs offline and compare the measurements with the displayed results. They do not repeat the live experiments.
 
 ## License
 
