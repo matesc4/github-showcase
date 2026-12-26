@@ -25,8 +25,9 @@ ASSETS = (
     "fonts/IBMPlexSans-Bold.ttf",
     "fonts/IBMPlexSans-Regular.ttf",
     "fonts/IBMPlexSans-SemiBold.ttf",
-    # This nested page includes its own navigation and must be copied verbatim.
+    # These nested pages include their own navigation and are copied verbatim.
     "11-incident-triage/labs/index.html",
+    "11-incident-triage/kind-lab/index.html",
     "12-gguf-comparator/core.js",
     "local-photo-prep/examples/eingabe.png",
     "local-photo-prep/examples/ausgabe.jpg",
@@ -72,8 +73,17 @@ def read_public(root, name):
 
 
 def web_demo(html, repo):
-    """Keep the original language logic. Only rewrite exact document literals."""
+    """Adapt reviewed HTML for Pages while preserving the original default languages."""
     project = repo in PROJECTS
+    if repo in ("linux-service-reliability-lab", "infrastructure-maintenance-preflight"):
+        # These pinned demos default to German. Only shared ?lang=auto links opt in.
+        original = 'let lang=new URLSearchParams(location.search).get("lang")==="en"?"en":"de";'
+        if html.count(original) != 1:
+            raise ValueError(f"Review demo language selector: {repo}")
+        html = html.replace(original, '''const requestedLang = new URLSearchParams(location.search).get("lang");
+const useEnglish = requestedLang === "en" ||
+  (requestedLang === "auto" && !/^de(?:-|$)/i.test(navigator.language));
+let lang = useEnglish ? "en" : "de";''')
     base = (f"{GITHUB}/{repo}/blob/{PROJECTS[repo][0]}/" if project
             else f"{SHOWCASE}{repo}/")
     docs = r"README(?:\.en|\.de)?\.md|examples\.json|beispiele\.json"
