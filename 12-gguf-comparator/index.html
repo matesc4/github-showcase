@@ -54,5 +54,13 @@ function render(){
  }catch(e){const a=add(output,"article");add(a,"span",t.error,"tag warning");add(a,"p",t.errtext);add(a,"code",e.message);
   add(a,"p",lang==="de"?"CLI · Lesefehler, Rückgabewert 1 in beiden Modi":"CLI · read error, exit code 1 in both modes");}
 }
-$("en").onclick=()=>{lang="en";render();};$("de").onclick=()=>{lang="de";render();};render();
+for (const id of ["en", "de"]) $(id).onclick = () => {
+  lang = id;
+  render();
+  const params = new URLSearchParams(location.search);
+  params.set("lang", id);
+  try { history.replaceState(history.state, "", "?" + params + location.hash); }
+  catch (error) { if (error.name !== "SecurityError") throw error; } // Restricted local files.
+};
+render();
 </script></body></html>

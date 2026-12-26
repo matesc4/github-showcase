@@ -109,17 +109,39 @@ function clock(protect) {
 <script id="ui">
 'use strict';
 const byId = id => document.getElementById(id);
-const lang = new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+const readLanguage = () => new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+let lang = readLanguage();
 const t = (en, de) => lang === 'de' ? de : en;
-document.documentElement.lang = lang;
-byId('languages').setAttribute('aria-label', t('Language','Sprache'));
-document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
-byId('brand').textContent = t('Working examples','Arbeitsproben');
-byId('series').textContent = '03  /  ' + t("Feedback and timers", "Rückmeldung und Timer");
-byId('title').textContent = document.title = t("How long should “Copied” stay?", "Wie lange bleibt „Kopiert“ sichtbar?");
-byId('intro').textContent = t("Copy two colors in quick succession. Advance a virtual clock to see whether the first timer cuts the second confirmation short.", "Kopiere zwei Farben kurz hintereinander. Bewege die virtuelle Uhr und prüfe, ob der erste Timer die zweite Bestätigung zu früh ausblendet.");
-byId('limit').textContent = t("Time advances only when you use a control. The clipboard and replies are simulated in memory. The demo never accesses the system clipboard or changes your files.", "Zeit vergeht nur per Knopfdruck. Zwischenablage und Antworten werden im Arbeitsspeicher simuliert. Die Demo greift weder auf die echte Zwischenablage noch auf deine Dateien zu.");
-byId('related').innerHTML = `<strong>${t('Asynchronous interfaces','Asynchrone Oberflächen')}</strong><br><a href="../01-late-responses/index.html?lang=${lang}">01 ${t("Late replies","Späte Antworten")}</a> · <a href="../02-save-while-typing/index.html?lang=${lang}">02 ${t("Saving while typing","Speichern während der Eingabe")}</a>`;
+function languageUrl(next) {
+  const params = new URLSearchParams(location.search);
+  params.set('lang', next);
+  return '?' + params + location.hash;
+}
+for (const next of ['en', 'de']) {
+  const link = document.querySelector('[hreflang="' + next + '"]');
+  link.href = languageUrl(next);
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    lang = next;
+    try { history.replaceState(history.state, '', languageUrl(lang)); }
+    catch (error) { if (error.name !== 'SecurityError') throw error; } // Restricted local files.
+    localize();
+  });
+}
+function localize() {
+  document.documentElement.lang = lang;
+  byId('languages').setAttribute('aria-label', t('Language','Sprache'));
+  document.querySelector('[hreflang="' + (lang === 'de' ? 'en' : 'de') + '"]').removeAttribute('aria-current');
+  document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
+  byId('brand').textContent = t('Working examples','Arbeitsproben');
+  byId('series').textContent = '03  /  ' + t("Feedback and timers", "Rückmeldung und Timer");
+  byId('title').textContent = document.title = t("How long should “Copied” stay?", "Wie lange bleibt „Kopiert“ sichtbar?");
+  byId('intro').textContent = t("Copy two colors in quick succession. Advance a virtual clock to see whether the first timer cuts the second confirmation short.", "Kopiere zwei Farben kurz hintereinander. Bewege die virtuelle Uhr und prüfe, ob der erste Timer die zweite Bestätigung zu früh ausblendet.");
+  byId('limit').textContent = t("Time advances only when you use a control. The clipboard and replies are simulated in memory. The demo never accesses the system clipboard or changes your files.", "Zeit vergeht nur per Knopfdruck. Zwischenablage und Antworten werden im Arbeitsspeicher simuliert. Die Demo greift weder auf die echte Zwischenablage noch auf deine Dateien zu.");
+  byId('related').innerHTML = `<strong>${t('Asynchronous interfaces','Asynchrone Oberflächen')}</strong><br><a href="../01-late-responses/index.html?lang=${lang}">01 ${t("Late replies","Späte Antworten")}</a> · <a href="../02-save-while-typing/index.html?lang=${lang}">02 ${t("Saving while typing","Speichern während der Eingabe")}</a>`;
+  render();
+}
 const demo = byId('demo');
 function control(action, text, selected, extra='') {
   const state = selected == null ? '' : ' aria-pressed="' + selected + '"';
@@ -187,7 +209,7 @@ handleClick(action => {
   render();
 });
 initialize(true);
-render();
+localize();
 </script>
 </body>
 </html>

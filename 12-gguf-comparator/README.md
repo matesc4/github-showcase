@@ -1,4 +1,4 @@
-**Deutsch** · [English](README.en.md) · [Alle Beispiele](../index.html?lang=de)
+**Deutsch** · [English](README.en.md) · [Alle Beispiele](https://matesc4.github.io/github-showcase/?lang=de#labs)
 
 # GGUF: Gleicher Tokenizer, andere Vorlage?
 
@@ -6,7 +6,9 @@ Quantisierungsvarianten können verschiedene Begleitdaten enthalten. Diese Arbei
 
 ![Tokenizer stimmt überein, Vorlage weicht ab](preview.de.svg)
 
-[Lokal ausprobieren](index.html?lang=de) · Die HTML-Datei läuft offline nach dem Entpacken des Portfolios. Keine Installation für die interaktive Demo.
+[Demo im Browser öffnen](https://matesc4.github.io/github-showcase/12-gguf-comparator/index.html?lang=de)
+
+Für die Offline-Demo das Portfolio entpacken und `12-gguf-comparator/index.html` im Browser öffnen.
 
 1. **Felder umsortiert:** Q4 und Q8 stimmen in beiden Gruppen überein, trotz anderer Reihenfolge und anderer fiktiver Namensangabe.
 2. **Andere Vorlage:** nur die Chat-Vorlage weicht ab.

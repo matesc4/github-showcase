@@ -87,7 +87,8 @@ test("offline interface renders and all actions work in both languages",()=>{
     const elems=new Map([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],{setAttribute(k,v){this[k]=v}}]));
     const get=id=>elems.get(id);
     const document={documentElement:{},getElementById:get};
-    runInNewContext(core+"\n"+ui,{document,location:{search:"?lang="+language,hash:""},URLSearchParams,history:{replaceState(){}}});
+    const history = {replaceState(state,title,url) { this.url = url; }};
+    runInNewContext(core+"\n"+ui,{document,history,location:{search:"?lang="+language+"&ref=demo",hash:"#result"},URLSearchParams});
     assert.equal(document.documentElement.lang,language);
     assert.ok(get("verified").textContent.includes("1"));
     get("claim").onclick();assert.ok(get("verified").textContent.includes("1"));
@@ -100,6 +101,7 @@ test("offline interface renders and all actions work in both languages",()=>{
     get("reset").onclick();assert.ok(get("verified").textContent.includes("1"));
     get("resume").onclick();get("interrupt").onclick();assert.ok(get("verified").textContent.includes("1"));
     get(language==="de"?"en":"de").onclick();
+    assert.equal(history.url, "?lang="+(language==="de"?"en":"de")+"&ref=demo#result");
     assert.equal(document.documentElement.lang,language==="en"?"de":"en");
     assert.equal(get("guide").href,language==="en"?"README.md":"README.en.md");
   }

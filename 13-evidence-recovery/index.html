@@ -193,8 +193,14 @@ function render(){
   }
   $("event").textContent=job.last==="resumed"?w.resumed+(job.writes.length?job.writes.map(id=>id+".txt").join(", "):w.noWrites):w[job.last];
 }
-function choose(next){lang=next;render();try{history.replaceState(null,"","?lang="+lang+location.hash)}catch{}}
-$("en").onclick=()=>choose("en");$("de").onclick=()=>choose("de");
+for (const id of ["en", "de"]) $(id).onclick = () => {
+  lang = id;
+  render();
+  const params = new URLSearchParams(location.search);
+  params.set("lang", id);
+  try { history.replaceState(history.state, "", "?" + params + location.hash); }
+  catch (error) { if (error.name !== "SecurityError") throw error; } // Restricted local files.
+};
 $("interrupt").onclick=()=>{job=stopAfterOne(job);render()};
 $("claim").onclick=()=>{claimDone(job);render()};
 $("change").onclick=()=>{reviseInput(job);render()};

@@ -58,15 +58,18 @@ test("offline interface in English and German", () => {
     const ids = new Map([...html.matchAll(/ id="([^"]+)"/g)].map(m => [m[1], element()]));
     const get = id => ids.get(id);
     const document = { documentElement: {}, createElement: element, getElementById: get };
-    const context = { ...env, document, location: { search } };
+    const history = {replaceState(state,title,url) { this.url = url; }};
+    const context = { ...env, document, history, location: { search, hash:"#result" } };
     runInNewContext(core + "\n" + ui, context);
     assert.equal(document.documentElement.lang, search === "?lang=de" ? "de" : "en");
     assert.ok(get("choices").children.length > 1);
     for (const button of get("choices").children) {
       button.onclick();
       get("en").onclick();
+      assert.equal(history.url, "?lang=en#result");
       const english = get("output").innerHTML;
       get("de").onclick();
+      assert.equal(history.url, "?lang=de#result");
       const german = get("output").innerHTML;
       assert.notEqual(english, german);
       assert.equal(button["aria-pressed"], "true");

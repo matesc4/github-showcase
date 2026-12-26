@@ -1,4 +1,4 @@
-[Deutsch](README.md) · **English** · [All examples](../index.html?lang=en)
+[Deutsch](README.md) · **English** · [All examples](https://matesc4.github.io/github-showcase/?lang=en#labs)
 
 # GGUF: Same tokenizer, different template?
 
@@ -6,7 +6,9 @@ Quantization variants may contain different accompanying metadata. This independ
 
 ![Matching tokenizer, different template](preview.svg)
 
-[Try locally](index.html?lang=en) · Open the HTML file offline after extracting the portfolio. No installation needed for the interactive demo.
+[Open the demo in your browser](https://matesc4.github.io/github-showcase/12-gguf-comparator/index.html?lang=en)
+
+To run the demo offline, extract the portfolio and open `12-gguf-comparator/index.html` in your browser.
 
 1. **Reordered fields:** both groups match despite the metadata order and fictional name changing.
 2. **Changed template:** only the chat template differs.

@@ -97,17 +97,39 @@ function replay(history, byRequest) {
 <script id="ui">
 'use strict';
 const byId = id => document.getElementById(id);
-const lang = new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+const readLanguage = () => new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+let lang = readLanguage();
 const t = (en, de) => lang === 'de' ? de : en;
-document.documentElement.lang = lang;
-byId('languages').setAttribute('aria-label', t('Language','Sprache'));
-document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
-byId('brand').textContent = t('Working examples','Arbeitsproben');
-byId('series').textContent = '01  /  ' + t("Interface timing", "Zeitabläufe");
-byId('title').textContent = document.title = t("Can a late reply repaint the screen?", "Kann eine späte Antwort die Farbe ändern?");
-byId('intro').textContent = t("You open palette A, switch to B, then return to A. The latest request shows blue. A much older reply for A brings back red. Which color should stay?", "Du öffnest Palette A, wechselst zu B und wieder zu A. Die aktuelle Anfrage zeigt Blau. Eine viel ältere Antwort für A liefert Rot. Welche Farbe soll bleiben?");
-byId('limit').textContent = t("Each reply order models one view. It ignores stale replies without cancelling network requests or managing a cache.", "Jede Antwortfolge bildet eine einzelne Ansicht nach. Veraltete Antworten werden verworfen. Netzwerkabbrüche und Zwischenspeicher bleiben außen vor.");
-byId('related').innerHTML = `<strong>${t('Asynchronous interfaces','Asynchrone Oberflächen')}</strong><br><a href="../02-save-while-typing/index.html?lang=${lang}">02 ${t("Saving while typing","Speichern während der Eingabe")}</a> · <a href="../03-copy-feedback/index.html?lang=${lang}">03 ${t("Edge case · copy feedback","Grenzfall · Kopiermeldung")}</a>`;
+function languageUrl(next) {
+  const params = new URLSearchParams(location.search);
+  params.set('lang', next);
+  return '?' + params + location.hash;
+}
+for (const next of ['en', 'de']) {
+  const link = document.querySelector('[hreflang="' + next + '"]');
+  link.href = languageUrl(next);
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    lang = next;
+    try { history.replaceState(history.state, '', languageUrl(lang)); }
+    catch (error) { if (error.name !== 'SecurityError') throw error; } // Restricted local files.
+    localize();
+  });
+}
+function localize() {
+  document.documentElement.lang = lang;
+  byId('languages').setAttribute('aria-label', t('Language','Sprache'));
+  document.querySelector('[hreflang="' + (lang === 'de' ? 'en' : 'de') + '"]').removeAttribute('aria-current');
+  document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
+  byId('brand').textContent = t('Working examples','Arbeitsproben');
+  byId('series').textContent = '01  /  ' + t("Interface timing", "Zeitabläufe");
+  byId('title').textContent = document.title = t("Can a late reply repaint the screen?", "Kann eine späte Antwort die Farbe ändern?");
+  byId('intro').textContent = t("You open palette A, switch to B, then return to A. The latest request shows blue. A much older reply for A brings back red. Which color should stay?", "Du öffnest Palette A, wechselst zu B und wieder zu A. Die aktuelle Anfrage zeigt Blau. Eine viel ältere Antwort für A liefert Rot. Welche Farbe soll bleiben?");
+  byId('limit').textContent = t("Each reply order models one view. It ignores stale replies without cancelling network requests or managing a cache.", "Jede Antwortfolge bildet eine einzelne Ansicht nach. Veraltete Antworten werden verworfen. Netzwerkabbrüche und Zwischenspeicher bleiben außen vor.");
+  byId('related').innerHTML = `<strong>${t('Asynchronous interfaces','Asynchrone Oberflächen')}</strong><br><a href="../02-save-while-typing/index.html?lang=${lang}">02 ${t("Saving while typing","Speichern während der Eingabe")}</a> · <a href="../03-copy-feedback/index.html?lang=${lang}">03 ${t("Edge case · copy feedback","Grenzfall · Kopiermeldung")}</a>`;
+  render();
+}
 const demo = byId('demo');
 function control(action, text, selected, extra='') {
   const state = selected == null ? '' : ' aria-pressed="' + selected + '"';
@@ -123,14 +145,6 @@ function handleClick(callback) {
     if (event.detail === 0) demo.querySelector('[data-action="' + action + '"]')?.focus();
   });
 }
-const labels = [
-  [t('Open A','A öffnen'),t('Request 1 for A is still in flight.','Anfrage 1 für A wartet auf Antwort.')],
-  [t('Open B','B öffnen'),t('Request 2 starts while request 1 is pending.','Anfrage 2 startet, während Anfrage 1 noch offen ist.')],
-  [t('Return to A','Zurück zu A'),t('A is on screen again, now under request 3.','A ist wieder geöffnet, jetzt mit Anfrage 3.')],
-  [t('B · Ochre','B · Ocker'),t('Request 2 returns ochre. You are already back on A.','Anfrage 2 liefert Ocker. Du bist schon wieder bei A.')],
-  [t('A · Blue','A · Blau'),t('The latest request for A returns blue.','Die jüngste Anfrage für A liefert Blau.')],
-  [t('A · Red','A · Rot'),t('Request 1 returns red. Compare the two views.','Anfrage 1 liefert Rot. Vergleiche beide Ansichten.')]
-];
 const orders = ['231','123','312','132','213','321'];
 let order = orders[0];
 function sequence() {
@@ -156,9 +170,17 @@ function panel(strict) {
   </article>`;
 }
 
-const count = labels.length;
+const count = events.length;
 let current = count;
 function render() {
+  const labels = [
+    [t('Open A','A öffnen'),t('Request 1 for A is still in flight.','Anfrage 1 für A wartet auf Antwort.')],
+    [t('Open B','B öffnen'),t('Request 2 starts while request 1 is pending.','Anfrage 2 startet, während Anfrage 1 noch offen ist.')],
+    [t('Return to A','Zurück zu A'),t('A is on screen again, now under request 3.','A ist wieder geöffnet, jetzt mit Anfrage 3.')],
+    [t('B · Ochre','B · Ocker'),t('Request 2 returns ochre. You are already back on A.','Anfrage 2 liefert Ocker. Du bist schon wieder bei A.')],
+    [t('A · Blue','A · Blau'),t('The latest request for A returns blue.','Die jüngste Anfrage für A liefert Blau.')],
+    [t('A · Red','A · Rot'),t('Request 1 returns red. Compare the two views.','Anfrage 1 liefert Rot. Vergleiche beide Ansichten.')]
+  ];
   const history=sequence();
   const steps=history.map((event,i)=>event.reply?labels[2+event.reply]:labels[i]);
   const decisions=history.slice(3,current).map((event,i)=>{
@@ -199,7 +221,7 @@ handleClick(action => {
   current = action==='first'?1 : action==='prev'?current-1 : action==='next'?current+1 : Number(action);
   render();
 });
-render();
+localize();
 </script>
 </body>
 </html>

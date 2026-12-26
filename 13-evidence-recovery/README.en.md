@@ -1,8 +1,10 @@
-**English** · [Deutsch](README.md) · [Gallery](../index.html?lang=en)
+**English** · [Deutsch](README.md) · [Gallery](https://matesc4.github.io/github-showcase/?lang=en#labs)
 
 # Can this job be called complete?
 
-[Open the offline demonstration](index.html?lang=en).
+[Open the demo in your browser](https://matesc4.github.io/github-showcase/13-evidence-recovery/index.html?lang=en)
+
+To run the demo offline, extract the portfolio and open `13-evidence-recovery/index.html` in your browser.
 
 Three fictional text files are processed by a simple worker. Each expected result is written into the fixture in advance; it is not inferred from the worker's report. A saved progress hint and a current output are different kinds of evidence.
 
