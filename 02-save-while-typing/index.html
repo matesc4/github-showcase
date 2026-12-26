@@ -98,17 +98,39 @@ function replay(history, protect) {
 <script id="ui">
 'use strict';
 const byId = id => document.getElementById(id);
-const lang = new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+const readLanguage = () => new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+let lang = readLanguage();
 const t = (en, de) => lang === 'de' ? de : en;
-document.documentElement.lang = lang;
-byId('languages').setAttribute('aria-label', t('Language','Sprache'));
-document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
-byId('brand').textContent = t('Working examples','Arbeitsproben');
-byId('series').textContent = '02  /  ' + t("Drafts and revisions", "Entwürfe und Versionen");
-byId('title').textContent = document.title = t("Can you keep typing while saving?", "Weiterschreiben, während gespeichert wird?");
-byId('intro').textContent = t("Send “Alpha” and type “Beta” before the reply arrives. A generic “Saved” message could make you close the editor and lose your last edit.", "Du sendest „Alpha“ und tippst vor der Antwort „Beta“. Bei einem pauschalen „Gespeichert“ könntest du den Editor schließen und die letzte Änderung verlieren.");
-byId('limit').textContent = t("The example models one editor and a service that confirms revisions without rolling back newer ones. It does not resolve competing edits from different devices or persist data.", "Das Beispiel nimmt einen Editor und einen Dienst an, der bestätigte Versionen nicht zurücksetzt. Änderungen auf mehreren Geräten und dauerhafte Speicherung liegen außerhalb der Demo.");
-byId('related').innerHTML = `<strong>${t('Asynchronous interfaces','Asynchrone Oberflächen')}</strong><br><a href="../01-late-responses/index.html?lang=${lang}">01 ${t("Late replies","Späte Antworten")}</a> · <a href="../03-copy-feedback/index.html?lang=${lang}">03 ${t("Edge case · copy feedback","Grenzfall · Kopiermeldung")}</a>`;
+function languageUrl(next) {
+  const params = new URLSearchParams(location.search);
+  params.set('lang', next);
+  return '?' + params + location.hash;
+}
+for (const next of ['en', 'de']) {
+  const link = document.querySelector('[hreflang="' + next + '"]');
+  link.href = languageUrl(next);
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    lang = next;
+    try { history.replaceState(history.state, '', languageUrl(lang)); }
+    catch (error) { if (error.name !== 'SecurityError') throw error; } // Restricted local files.
+    localize();
+  });
+}
+function localize() {
+  document.documentElement.lang = lang;
+  byId('languages').setAttribute('aria-label', t('Language','Sprache'));
+  document.querySelector('[hreflang="' + (lang === 'de' ? 'en' : 'de') + '"]').removeAttribute('aria-current');
+  document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
+  byId('brand').textContent = t('Working examples','Arbeitsproben');
+  byId('series').textContent = '02  /  ' + t("Drafts and revisions", "Entwürfe und Versionen");
+  byId('title').textContent = document.title = t("Can you keep typing while saving?", "Weiterschreiben, während gespeichert wird?");
+  byId('intro').textContent = t("Send “Alpha” and type “Beta” before the reply arrives. A generic “Saved” message could make you close the editor and lose your last edit.", "Du sendest „Alpha“ und tippst vor der Antwort „Beta“. Bei einem pauschalen „Gespeichert“ könntest du den Editor schließen und die letzte Änderung verlieren.");
+  byId('limit').textContent = t("The example models one editor and a service that confirms revisions without rolling back newer ones. It does not resolve competing edits from different devices or persist data.", "Das Beispiel nimmt einen Editor und einen Dienst an, der bestätigte Versionen nicht zurücksetzt. Änderungen auf mehreren Geräten und dauerhafte Speicherung liegen außerhalb der Demo.");
+  byId('related').innerHTML = `<strong>${t('Asynchronous interfaces','Asynchrone Oberflächen')}</strong><br><a href="../01-late-responses/index.html?lang=${lang}">01 ${t("Late replies","Späte Antworten")}</a> · <a href="../03-copy-feedback/index.html?lang=${lang}">03 ${t("Edge case · copy feedback","Grenzfall · Kopiermeldung")}</a>`;
+  render();
+}
 const demo = byId('demo');
 function control(action, text, selected, extra='') {
   const state = selected == null ? '' : ' aria-pressed="' + selected + '"';
@@ -124,13 +146,6 @@ function handleClick(callback) {
     if (event.detail === 0) demo.querySelector('[data-action="' + action + '"]')?.focus();
   });
 }
-const steps = [
-  [t('Type Alpha','Alpha tippen'),t('Alpha is the first draft.','Alpha ist der erste Entwurf.')],
-  [t('Send','Senden'),t('A snapshot of Alpha is on its way.','Eine Kopie von Alpha ist unterwegs.')],
-  [t('Type Beta','Beta tippen'),t('You replace Alpha with Beta before the save completes.','Du ersetzt Alpha durch Beta, während Alpha gespeichert wird.')],
-  [t('Confirm','Bestätigen'),t('Revision 1 is confirmed. Did both editors keep Beta?','Version 1 wird bestätigt. Ist Beta in beiden Ansichten erhalten geblieben?')],
-  [t('Save Beta','Beta speichern'),t('Each editor sends its remaining draft. Only the protected editor can still send Beta.','Beide Ansichten senden ihren verbliebenen Entwurf. Nur die geschützte Ansicht kann Beta noch senden.')]
-];
 function panel(protect) {
   const size = current===5 ? 6 : current;
   const {draft, confirmed, dirty, lost, pending} = replay(events.slice(0,size),protect);
@@ -147,9 +162,16 @@ function panel(protect) {
   </article>`;
 }
 
-const count = steps.length;
 let current = 4;
 function render() {
+  const steps = [
+    [t('Type Alpha','Alpha tippen'),t('Alpha is the first draft.','Alpha ist der erste Entwurf.')],
+    [t('Send','Senden'),t('A snapshot of Alpha is on its way.','Eine Kopie von Alpha ist unterwegs.')],
+    [t('Type Beta','Beta tippen'),t('You replace Alpha with Beta before the save completes.','Du ersetzt Alpha durch Beta, während Alpha gespeichert wird.')],
+    [t('Confirm','Bestätigen'),t('Revision 1 is confirmed. Did both editors keep Beta?','Version 1 wird bestätigt. Ist Beta in beiden Ansichten erhalten geblieben?')],
+    [t('Save Beta','Beta speichern'),t('Each editor sends its remaining draft. Only the protected editor can still send Beta.','Beide Ansichten senden ihren verbliebenen Entwurf. Nur die geschützte Ansicht kann Beta noch senden.')]
+  ];
+  const count = steps.length;
   const options = steps.map(([name], i) =>
     control(String(i+1), `<small>0${i+1}</small>${name}`,current === i+1)).join('');
   demo.innerHTML = `<section class="card stack">
@@ -178,7 +200,7 @@ handleClick(action => {
   current = action==='first'?1 : action==='prev'?current-1 : action==='next'?current+1 : Number(action);
   render();
 });
-render();
+localize();
 </script>
 </body>
 </html>

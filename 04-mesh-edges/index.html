@@ -97,16 +97,38 @@ function project(key) {
 <script id="ui">
 'use strict';
 const byId = id => document.getElementById(id);
-const lang = new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+const readLanguage = () => new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+let lang = readLanguage();
 const t = (en, de) => lang === 'de' ? de : en;
-document.documentElement.lang = lang;
-byId('languages').setAttribute('aria-label', t('Language','Sprache'));
-document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
-byId('brand').textContent = t('Working examples','Arbeitsproben');
-byId('series').textContent = '04  /  ' + t("3D geometry", "3D-Geometrie");
-byId('title').textContent = document.title = t("What can six edges tell us?", "Was verraten sechs Kanten?");
-byId('intro').textContent = t("A tetrahedron may look solid even when a triangle is missing, duplicated or reversed. Inspect each edge from the point of view of its neighboring faces.", "Ein Tetraeder kann geschlossen wirken, obwohl ein Dreieck fehlt, doppelt vorkommt oder verkehrt herum liegt. Prüfe jede Kante aus Sicht ihrer Nachbarflächen.");
-byId('limit').textContent = t("This local check uses shared vertex IDs in a triangle mesh. It cannot certify printability, detect intersections or tell whether all faces point inward together. The projection is fixed.", "Geprüft werden gemeinsame Punktkennungen im Dreiecksnetz. Der Test erkennt weder Überschneidungen noch eine insgesamt nach innen gerichtete Oberfläche. Er garantiert keine Druckbarkeit. Die Projektion ist fest.");
+function languageUrl(next) {
+  const params = new URLSearchParams(location.search);
+  params.set('lang', next);
+  return '?' + params + location.hash;
+}
+for (const next of ['en', 'de']) {
+  const link = document.querySelector('[hreflang="' + next + '"]');
+  link.href = languageUrl(next);
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    lang = next;
+    try { history.replaceState(history.state, '', languageUrl(lang)); }
+    catch (error) { if (error.name !== 'SecurityError') throw error; } // Restricted local files.
+    localize();
+  });
+}
+function localize() {
+  document.documentElement.lang = lang;
+  byId('languages').setAttribute('aria-label', t('Language','Sprache'));
+  document.querySelector('[hreflang="' + (lang === 'de' ? 'en' : 'de') + '"]').removeAttribute('aria-current');
+  document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
+  byId('brand').textContent = t('Working examples','Arbeitsproben');
+  byId('series').textContent = '04  /  ' + t("3D geometry", "3D-Geometrie");
+  byId('title').textContent = document.title = t("What can six edges tell us?", "Was verraten sechs Kanten?");
+  byId('intro').textContent = t("A tetrahedron may look solid even when a triangle is missing, duplicated or reversed. Inspect each edge from the point of view of its neighboring faces.", "Ein Tetraeder kann geschlossen wirken, obwohl ein Dreieck fehlt, doppelt vorkommt oder verkehrt herum liegt. Prüfe jede Kante aus Sicht ihrer Nachbarflächen.");
+  byId('limit').textContent = t("This local check uses shared vertex IDs in a triangle mesh. It cannot certify printability, detect intersections or tell whether all faces point inward together. The projection is fixed.", "Geprüft werden gemeinsame Punktkennungen im Dreiecksnetz. Der Test erkennt weder Überschneidungen noch eine insgesamt nach innen gerichtete Oberfläche. Er garantiert keine Druckbarkeit. Die Projektion ist fest.");
+  render();
+}
 const demo = byId('demo');
 function control(action, text, selected, extra='') {
   const state = selected == null ? '' : ' aria-pressed="' + selected + '"';
@@ -122,16 +144,6 @@ function handleClick(callback) {
     if (event.detail === 0) demo.querySelector('[data-action="' + action + '"]')?.focus();
   });
 }
-const names = {closed:t('Closed','Geschlossen'),open:t('Missing face','Fläche fehlt'),
-  extra:t('Duplicate face','Doppelte Fläche'),reversed:t('Reversed face','Umgedrehte Fläche')};
-const states = {ok:t('Consistent','Korrekt'),open:t('Open','Offen'),extra:t('Triple','Dreifach'),
-  reversed:t('Same direction','Gleiche Richtung')};
-const explain = {
-  closed:t('Each edge appears once in each direction.','Jede Kante kommt einmal in jeder Richtung vor.'),
-  open:t('Removing ABC leaves three edges with one face each.','Ohne ABC gehört jede der drei Randkanten zu nur einer Fläche.'),
-  extra:t('Two identical front faces cover the same area. Each boundary edge now has three entries.','Zwei identische Vorderflächen überlagern sich. Jede Randkante ist nun dreifach belegt.'),
-  reversed:t('ACB reverses the winding of the front face. On three edges both faces now travel in the same direction.','ACB kehrt die Orientierung der Vorderfläche um. Drei Kanten laufen auf beiden Flächen in derselben Richtung.')
-};
 const colors = {ok:'#056c60',open:'#b43b43',extra:'#8b357c',reversed:'#995800'};
 let mode='open', selected='AB';
 function graphic(edges, description) {
@@ -153,6 +165,16 @@ function graphic(edges, description) {
   return `<svg viewBox="0 0 510 365" role="img" aria-label="${description} · ${t("Selected edge","Gewählte Kante")} ${selected}">${polygons}${lines}${vertices}</svg>`;
 }
 function render() {
+  const names = {closed:t('Closed','Geschlossen'),open:t('Missing face','Fläche fehlt'),
+    extra:t('Duplicate face','Doppelte Fläche'),reversed:t('Reversed face','Umgedrehte Fläche')};
+  const states = {ok:t('Consistent','Korrekt'),open:t('Open','Offen'),extra:t('Triple','Dreifach'),
+    reversed:t('Same direction','Gleiche Richtung')};
+  const explain = {
+    closed:t('Each edge appears once in each direction.','Jede Kante kommt einmal in jeder Richtung vor.'),
+    open:t('Removing ABC leaves three edges with one face each.','Ohne ABC gehört jede der drei Randkanten zu nur einer Fläche.'),
+    extra:t('Two identical front faces cover the same area. Each boundary edge now has three entries.','Zwei identische Vorderflächen überlagern sich. Jede Randkante ist nun dreifach belegt.'),
+    reversed:t('ACB reverses the winding of the front face. On three edges both faces now travel in the same direction.','ACB kehrt die Orientierung der Vorderfläche um. Drei Kanten laufen auf beiden Flächen in derselben Richtung.')
+  };
   const faces=[...fronts[mode],...rear];
   const edges=inspect(faces);
   const count=edges.filter(edge=>edge.state!=='ok').length;
@@ -180,7 +202,7 @@ handleClick(action=>{
   else mode=action;
   render();
 });
-render();
+localize();
 </script>
 </body>
 </html>

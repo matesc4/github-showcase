@@ -73,14 +73,17 @@ test("offline page renders all scenarios in both languages and keeps selection",
     const ids=new Map([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],element()]));
     const getId=id=>ids.get(id);
     const document={documentElement:{},createElement:element,getElementById:getId};
-    runInNewContext(core+"\n"+ui,{document,location:{search},URLSearchParams});
+    const history = {replaceState(state,title,url) { this.url = url; }};
+    runInNewContext(core+"\n"+ui,{document,history,location:{search,hash:"#result"},URLSearchParams});
     assert.equal(document.documentElement.lang,search==="?lang=de"?"de":"en");
     assert.equal(getId("choices").children.length,6);
     for(const button of getId("choices").children){
       button.onclick();
       getId("en").onclick();
+      assert.equal(history.url, "?lang=en#result");
       const en=getId("output").innerHTML;
       getId("de").onclick();
+      assert.equal(history.url, "?lang=de#result");
       const de=getId("output").innerHTML;
       assert.notEqual(en,de);
       assert.equal(en.includes("kind-lab/README.en.md"),button.id==="case-1");

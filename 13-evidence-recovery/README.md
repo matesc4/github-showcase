@@ -1,8 +1,10 @@
-**Deutsch** · [English](README.en.md) · [Galerie](../index.html?lang=de)
+**Deutsch** · [English](README.en.md) · [Galerie](https://matesc4.github.io/github-showcase/?lang=de#labs)
 
 # Ist diese Aufgabe wirklich erledigt?
 
-[Interaktive Offline-Demo öffnen](index.html?lang=de).
+[Demo im Browser öffnen](https://matesc4.github.io/github-showcase/13-evidence-recovery/index.html?lang=de)
+
+Für die Offline-Demo das Portfolio entpacken und `13-evidence-recovery/index.html` im Browser öffnen.
 
 Ein einfacher Bearbeiter verarbeitet drei erfundene Textdateien. Die erwarteten Ergebnisse stehen von Hand vorgegeben in den Testdaten; sie werden nicht aus der Bearbeitermeldung abgeleitet. Ein gespeicherter Fortschrittshinweis und eine aktuelle Ausgabe sind unterschiedliche Arten von Information.
 

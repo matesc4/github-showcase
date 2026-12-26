@@ -230,7 +230,14 @@ function render() {
     '</p><a href="https://github.com/matesc4/github-showcase/blob/main/06-jsonl-check/README'+
     (language==="de"?"":".en")+'.md">'+t("Run locally","Lokal ausführen")+'</a></div>';
 }
-for (const id of ["en","de"]) el(id).onclick = () => { language = id; render(); };
+for (const id of ["en", "de"]) el(id).onclick = () => {
+  language = id;
+  render();
+  const params = new URLSearchParams(location.search);
+  params.set("lang", id);
+  try { history.replaceState(history.state, "", "?" + params + location.hash); }
+  catch (error) { if (error.name !== "SecurityError") throw error; } // Restricted local files.
+};
 render();
 </script>
 </body>

@@ -234,7 +234,14 @@ function render() {
     t("Linux test · real symlink Sub/Back → .. · 4 visits, 1 link skipped",
       "Linux-Test · echter Symlink Sub/Back → .. · 4 Einträge, 1 Link übersprungen")+'</a></p>' : "");
 }
-for (const id of ["en","de"]) el(id).onclick = () => { language = id; render(); };
+for (const id of ["en", "de"]) el(id).onclick = () => {
+  language = id;
+  render();
+  const params = new URLSearchParams(location.search);
+  params.set("lang", id);
+  try { history.replaceState(history.state, "", "?" + params + location.hash); }
+  catch (error) { if (error.name !== "SecurityError") throw error; } // Restricted local files.
+};
 render();
 </script>
 </body>

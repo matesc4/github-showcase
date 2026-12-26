@@ -14,11 +14,14 @@ for (const lng of ['en', 'de', '']) {
   const node = id => nodes[id] ??= {
     textContent:'', innerHTML:'', value:'', attrs:{}, events:{},
     setAttribute(k,v) { this.attrs[k] = v; },
+    removeAttribute(k) { delete this.attrs[k]; },
     addEventListener(k,v) { this.events[k] = v; },
     querySelector() { return null; }
   };
   const doc = {documentElement:{},getElementById:node,querySelector:node};
-  const context = {URLSearchParams,document:doc,location:{search:lng ? '?lang='+lng : ''}};
+  const location = {search: '?ref=demo' + (lng ? '&lang='+lng : ''), hash:'#result'};
+  const history = {replaceState(state,title,url) { this.url = url; }};
+  const context = {URLSearchParams,document:doc,location,history};
   const de = lng === 'de';
   runInNewContext(core + '\n' + ui, context);
   assert.equal(doc.documentElement.lang, de ? 'de' : 'en');
@@ -40,6 +43,18 @@ for (const lng of ['en', 'de', '']) {
     assert.ok(node('demo').innerHTML.includes('data-highlight="'+key+'"'));
     assert.ok(node('demo').innerHTML.includes('data-action="edge'+key+'" aria-pressed="true"'));
   }
+  const next = de ? 'en' : 'de';
+  const link = node('[hreflang="' + next + '"]');
+  let prevented = false;
+  link.events.click({preventDefault() { prevented = true; }});
+  assert.ok(prevented);
+  assert.equal(history.url, '?ref=demo&lang='+next+'#result');
+  assert.equal(doc.documentElement.lang,next);
+  assert.equal(link.attrs['aria-current'],'page');
+  assert.equal(node('[hreflang="' + (lng || 'en') + '"]').attrs['aria-current'],undefined);
+  assert.match(node('demo').innerHTML,/data-highlight="CD"/);
+  assert.ok(node('demo').innerHTML.includes(de?'Reversed face · CD':'Umgedrehte Fläche · CD'));
+
   const readme = read(de ? 'README.md' : 'README.en.md');
   const svg = de ? 'preview.de.svg' : 'preview.svg';
   assert.ok(readme.includes('](' + svg + ')'));

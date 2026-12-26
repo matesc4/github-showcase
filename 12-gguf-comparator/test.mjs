@@ -98,13 +98,17 @@ test("offline page renders and every option works in English and German",()=>{
  for(const search of ["?lang=de","?lang=en",""]){
   const ids=new Map([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],element()]));
   const get=id=>ids.get(id), document={documentElement:{},getElementById:get,createElement:element};
-  const context={document,location:{search},TextEncoder,TextDecoder,Uint8Array,DataView,URLSearchParams};
+  const history = {replaceState(state,title,url) { this.url = url; }};
+  const context={document,history,location:{search,hash:"#result"},TextEncoder,TextDecoder,Uint8Array,DataView,URLSearchParams};
   runInNewContext(core+"\n"+ui,context);
   assert.equal(document.documentElement.lang,search==="?lang=de"?"de":"en");
   for(let i=0;i<5;i++){
    get("choices").children[i].onclick();get("de").onclick();
+   assert.equal(history.url, "?lang=de#result");
    assert.equal(get("choices").children[i]["aria-pressed"],"true");
-   const de=contents(get("output")).join(" ");get("en").onclick();const en=contents(get("output")).join(" ");
+   const de=contents(get("output")).join(" ");get("en").onclick();
+   assert.equal(history.url, "?lang=en#result");
+   const en=contents(get("output")).join(" ");
    assert.notEqual(en,de);assert.doesNotMatch(en+de,/undefined|NaN|\[object Object\]/);
    if(i===4){assert.match(en,/Comparison stopped/);assert.match(de,/Vergleich abgebrochen/);}
    else assert.match(en,/Tokenizer metadata.*Chat template/);

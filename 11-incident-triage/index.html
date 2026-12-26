@@ -225,7 +225,14 @@ function render(){
   el("output").innerHTML='<div class="summary"><div><b>'+esc(s.name[idx])+'</b><span>'+esc(t.target)+': '+esc(s.target)+'</span>'+labLink+'</div></div><div class="panel"><h2>'+esc(t.heading)+'</h2>'+rows+
    '</div><div class="panel cards"><div class="card bad"><div class="label">'+esc(t.naive)+'</div><p>'+esc(s.naive[idx])+'</p></div><div class="card"><div class="label">'+esc(t.report)+'</div><p>'+esc(f[0])+'</p><small>'+esc(t.used)+': '+esc(r.used.length?r.used.join(", "):t.none)+'</small></div></div><div class="note"><b>'+esc(t.next)+'</b><p>'+esc(f[1])+'</p></div>';
 }
-el("en").onclick=()=>{lang="en";render();}; el("de").onclick=()=>{lang="de";render();};
+for (const id of ["en", "de"]) el(id).onclick = () => {
+  lang = id;
+  render();
+  const params = new URLSearchParams(location.search);
+  params.set("lang", id);
+  try { history.replaceState(history.state, "", "?" + params + location.hash); }
+  catch (error) { if (error.name !== "SecurityError") throw error; } // Restricted local files.
+};
 render();
 </script>
 </body>

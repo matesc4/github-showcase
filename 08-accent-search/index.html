@@ -94,16 +94,54 @@ function search(query, rows=data) {
 <script id="ui">
 'use strict';
 const byId = id => document.getElementById(id);
-const lang = new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+const readLanguage = () => new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+let lang = readLanguage();
 const t = (en, de) => lang === 'de' ? de : en;
-document.documentElement.lang = lang;
-byId('languages').setAttribute('aria-label', t('Language','Sprache'));
-document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
-byId('brand').textContent = t('Working examples','Arbeitsproben');
-byId('series').textContent = '08  /  ' + t("Text search", "Textsuche");
-byId('title').textContent = document.title = t("Find Café without typing the accent", "Café finden, auch ohne Akzent");
-byId('intro').textContent = t("Two entries have the same title. Find one by combining plain text with its row number. Try “cafe #7” and then remove the number to see what changes.", "Zwei Einträge tragen denselben Titel. Kombiniere Text und Zeilennummer, um einen davon zu finden. Probiere „cafe #7“ und entferne dann die Nummer.");
-byId('limit').textContent = t("This is a simple filter for Latin-script examples. It has no spell correction, stemming or language-specific sorting. “ü” matches “u” but not “ue”. Original labels remain unchanged.", "Der einfache Filter ist für Beispiele in lateinischer Schrift ausgelegt. Er bietet keine Rechtschreibkorrektur, Wortstammanalyse oder sprachspezifische Sortierung. „ü“ entspricht „u“, aber nicht „ue“. Die Originaltexte bleiben unverändert.");
+function languageUrl(next) {
+  const params = new URLSearchParams(location.search);
+  params.set('lang', next);
+  return '?' + params + location.hash;
+}
+for (const next of ['en', 'de']) {
+  const link = document.querySelector('[hreflang="' + next + '"]');
+  const updateLink = () => { link.href = languageUrl(next); };
+  updateLink();
+  window.addEventListener('hashchange', updateLink);
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    lang = next;
+    try { history.replaceState(history.state, '', languageUrl(lang)); }
+    catch (error) { if (error.name !== 'SecurityError') throw error; } // Restricted local files.
+    localize();
+  });
+}
+window.addEventListener('popstate', () => {
+  if (lang !== readLanguage()) {
+    lang = readLanguage();
+    localize();
+  }
+});
+function localize() {
+  document.documentElement.lang = lang;
+  byId('languages').setAttribute('aria-label', t('Language','Sprache'));
+  document.querySelector('[hreflang="' + (lang === 'de' ? 'en' : 'de') + '"]').removeAttribute('aria-current');
+  document.querySelector('[hreflang="' + lang + '"]').setAttribute('aria-current','page');
+  byId('brand').textContent = t('Working examples','Arbeitsproben');
+  byId('series').textContent = '08  /  ' + t("Text search", "Textsuche");
+  byId('title').textContent = document.title = t("Find Café without typing the accent", "Café finden, auch ohne Akzent");
+  byId('intro').textContent = t("Two entries have the same title. Find one by combining plain text with its row number. Try “cafe #7” and then remove the number to see what changes.", "Zwei Einträge tragen denselben Titel. Kombiniere Text und Zeilennummer, um einen davon zu finden. Probiere „cafe #7“ und entferne dann die Nummer.");
+  byId('limit').textContent = t("This is a simple filter for Latin-script examples. It has no spell correction, stemming or language-specific sorting. “ü” matches “u” but not “ue”. Original labels remain unchanged.", "Der einfache Filter ist für Beispiele in lateinischer Schrift ausgelegt. Er bietet keine Rechtschreibkorrektur, Wortstammanalyse oder sprachspezifische Sortierung. „ü“ entspricht „u“, aber nicht „ue“. Die Originaltexte bleiben unverändert.");
+
+  byId('inputLabel').textContent = t('Search titles and row IDs','Titel und Zeilenkennungen durchsuchen');
+  byId('clear').textContent = t('Clear','Leeren');
+  byId('hint').textContent = t('All terms must match. #7 is exact. Accents are optional. ß and ss are equivalent.','Alle Begriffe müssen passen. #7 gilt exakt. Akzente sind optional. ß und ss gelten als gleich.');
+  byId('excluded').textContent = t('Why others were excluded','Warum andere ausscheiden');
+  byId('logTitle').textContent = t("Sample import log","Beispiel für ein Importprotokoll");
+  byId('normalization').textContent = t("NFD splits é into e and a combining accent. Removing the accent gives the search key.",
+        "NFD zerlegt é in e und ein kombinierendes Akzentzeichen. Ohne das Akzentzeichen entsteht der Suchschlüssel.");
+  render();
+}
 const demo = byId('demo');
 function control(action, text, selected, extra='') {
   const state = selected == null ? '' : ' aria-pressed="' + selected + '"';
@@ -121,20 +159,19 @@ function handleClick(callback) {
 }
 const samples=['cafe #7','luma cafe','strasse','buhne','cafe #70'];
 demo.innerHTML=`<section class="card stack">
-  <label for="q"><strong>${t('Search titles and row IDs','Titel und Zeilenkennungen durchsuchen')}</strong></label>
+  <label for="q"><strong id="inputLabel"></strong></label>
   <input id="q" type="search" autocomplete="off" spellcheck="false" aria-describedby="hint">
-  <div class="chips">${samples.map((query,i)=>control(String(i),query)).join('')}${control('clear',t('Clear','Leeren'))}</div>
-  <p class="muted" id="hint">${t('All terms must match. #7 is exact. Accents are optional. ß and ss are equivalent.','Alle Begriffe müssen passen. #7 gilt exakt. Akzente sind optional. ß und ss gelten als gleich.')}</p>
+  <div class="chips">${samples.map((query,i)=>control(String(i),query)).join('')}${control('clear','',null,'id="clear"')}</div>
+  <p class="muted" id="hint"></p>
   </section>
   <div class="pair">
     <section class="card"><h2 id="summary" aria-live="polite"></h2><div class="stack" style="margin-top:20px" id="found"></div></section>
-    <section class="card"><h2>${t('Why others were excluded','Warum andere ausscheiden')}</h2>
+    <section class="card"><h2 id="excluded"></h2>
       <div id="skipped" class="stack" style="margin-top:20px"></div></section>
   </div>
   <section id="log" class="card stack">
-    <h2>${t("Sample import log","Beispiel für ein Importprotokoll")}</h2>
-    <p>${t("NFD splits é into e and a combining accent. Removing the accent gives the search key.",
-      "NFD zerlegt é in e und ein kombinierendes Akzentzeichen. Ohne das Akzentzeichen entsteht der Suchschlüssel.")}</p>
+    <h2 id="logTitle"></h2>
+    <p id="normalization"></p>
     <code>Café → Cafe + U+0301 → ${fold("Café")}</code>
     ${[...data].sort((a,b)=>a.id-b.id).map(({id,title})=>
       `<p id="line-${id}" tabindex="-1"><code>#${id} · 09:${String(Math.floor(id/60)).padStart(2,'0')}:${String(id%60).padStart(2,'0')}Z · IMPORT · ${title}</code></p>`).join('')}
@@ -160,7 +197,7 @@ handleClick(action=>{
 });
 input.addEventListener('input',render);
 input.value=samples[0];
-render();
+localize();
 </script>
 </body>
 </html>
