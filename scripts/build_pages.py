@@ -16,6 +16,15 @@ DEMOS = (
     "document-review-demo", "local-photo-prep", "tool-use-case-study",
 )
 ASSETS = (
+    "Messung.html",
+    "fonts/plex.css",
+    "fonts/OFL.txt",
+    "fonts/PROVENANCE.txt",
+    "fonts/IBMPlexMono-Bold.ttf",
+    "fonts/IBMPlexMono-Regular.ttf",
+    "fonts/IBMPlexSans-Bold.ttf",
+    "fonts/IBMPlexSans-Regular.ttf",
+    "fonts/IBMPlexSans-SemiBold.ttf",
     # This nested page includes its own navigation and must be copied verbatim.
     "11-incident-triage/labs/index.html",
     "12-gguf-comparator/core.js",

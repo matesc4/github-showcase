@@ -119,3 +119,5 @@ The [website tests](scripts/test_incident_labs.py) check both labs offline and c
 ## License
 
 The [MIT License](LICENSE) covers the original code, tests, documentation, illustrations and fictional sample data in this repository. You may adapt them and use them commercially. Include the copyright and permission notices in all copies or substantial portions. Third-party dependencies such as Pillow retain their own licenses.
+
+The bundled [IBM Plex fonts](fonts/PROVENANCE.txt) use the [SIL Open Font License 1.1](fonts/OFL.txt).

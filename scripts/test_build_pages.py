@@ -1,4 +1,5 @@
 """Exercise the actual local gallery and assets without accessing the network."""
+import hashlib
 import re
 import tempfile
 import unittest
@@ -22,12 +23,29 @@ class Pages(unittest.TestCase):
             site.build(site.ROOT, self.out)
         self.assertCountEqual([c.args[0] for c in download.call_args_list], site.PROJECTS)
         files = [p for p in self.out.rglob("*") if p.is_file()]
-        self.assertEqual(len(files), 56)
+        self.assertEqual(len(files), 65)
         self.assertCountEqual([p.suffix for p in files],
-                              [".html"] * 23 + [".svg"] * 30 + [".jpg", ".png", ".js"])
+                              [".html"] * 24 + [".svg"] * 30 + [".jpg", ".png", ".js"]
+                              + [".ttf"] * 5 + [".css", ".txt", ".txt"])
         gallery = (self.out / "index.html").read_text("utf-8")
         self.assertIn("const hosted = true;", gallery)
         self.assertEqual(gallery.count('<article data-group="'), 21)
+        self.assertIn('href="#labs"', gallery)
+        self.assertIn('href="Messung.html?lang=en"', gallery)
+        appendix = (self.out / "Messung.html").read_text("utf-8")
+        self.assertIn('href="index.html?lang=de#labs"', appendix)
+        for text in (gallery, appendix):
+            self.assertIn('href="fonts/plex.css"', text)
+            self.assertIn("Matej Š.", text)
+            self.assertNotRegex(text, r"(?i)mailto:|file://|[a-z]:[\\/]Users|[.]pdf|Signaturen|Vorschau")
+        fonts = self.out / "fonts"
+        styles = (fonts / "plex.css").read_text("utf-8")
+        manifest = (fonts / "PROVENANCE.txt").read_text("utf-8")
+        faces = set(re.findall(r"url\('\./([\w-]+\.ttf)'\)", styles))
+        self.assertEqual(len(faces), 5)
+        for name in faces | {"OFL.txt"}:
+            digest = hashlib.sha256((fonts / name).read_bytes()).hexdigest()
+            self.assertIn(f"SHA256 {digest}", manifest.split("\n\n" + name, 1)[1].split("\n\n", 1)[0])
         reports = "11-incident-triage/labs/index.html"
         self.assertEqual((self.out / reports).read_bytes(), (site.ROOT / reports).read_bytes())
         self.assertEqual(set(re.findall(r'data-page="([^"]+)"', gallery)),
@@ -39,7 +57,7 @@ class Pages(unittest.TestCase):
                 self.assertIn(f'href="labs/index.html?lang={lang}#{section}"', triage)
         self.assertEqual(set(re.findall(r'data-repo="([^"]+)"', gallery)),
                          {f"{site.GITHUB}/{repo}" for repo in site.PROJECTS})
-        for page in self.out.rglob("index.html"):
+        for page in self.out.rglob("*.html"):
             text = page.read_text("utf-8")
             for double, single in re.findall(r"""(?:src|href)=(?:"([^"]+)"|'([^']+)')""", text):
                 link = double or single
