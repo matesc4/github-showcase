@@ -40,3 +40,7 @@ The source is original for this demonstration, following simple general verifica
 `node --test test.mjs` starts the [test worker](restart-worker.mjs) in a temporary directory. After writing A and checkpoint 1, the worker deliberately exits with code 75. A new process reads the files, reuses A and writes B and C. Despite checkpoint 3, a further restart detects corrupted A, stale B and missing C. After repair, the next run leaves all output files untouched.
 
 The browser demo stays in memory. The test shares its verification logic and does not simulate power loss or partial file writes.
+
+## Related lab
+
+[What if a model comparison stops after 101 replies?](https://github.com/matesc4/github-showcase/blob/main/operations/benchmark/README.md) The companion SQLite exercise checks the original data and fills only missing rows.

@@ -1,0 +1,8 @@
+[Unit]
+Description=Export a synthetic gateway observation
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B %h/.local/share/lab-gateway/monitor.py --output-dir %t/lab-gateway
+NoNewPrivileges=yes
+TimeoutStartSec=10s

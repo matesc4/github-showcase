@@ -40,3 +40,7 @@ Der Quellcode wurde für diese Demonstration neu geschrieben. Siehe die [Reposit
 `node --test test.mjs` startet den [Testprozess](restart-worker.mjs) in einem temporären Verzeichnis. Nach A und dem Fortschrittsstand 1 beendet er sich absichtlich mit Code 75. Ein neuer Prozess liest die Dateien, übernimmt A und schreibt B und C. Trotz Fortschrittsstand 3 erkennt ein weiterer Start eine verfälschte Ausgabe A, eine alte Revision B und die fehlende Datei C. Nach der Reparatur sind beim nächsten Start keine Schreibvorgänge für die Ergebnisse nötig.
 
 Die Browserdemo bleibt im Arbeitsspeicher. Der Test verwendet dieselbe Prüflogik und simuliert weder einen Stromausfall noch unterbrochene Dateischreibvorgänge.
+
+## Ergänzende Arbeitsprobe
+
+[Was passiert, wenn ein Modellvergleich nach 101 Antworten abbricht?](https://github.com/matesc4/github-showcase/blob/main/operations/benchmark/README.de.md) Die ergänzende SQLite-Übung prüft den vorhandenen Bestand und ergänzt nur fehlende Zeilen.
