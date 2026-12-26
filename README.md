@@ -109,10 +109,11 @@ python -B -m unittest discover -s 10-folder-inventory -v
 python -B -m unittest discover -s scripts -v
 ~~~
 
-The [GitHub Actions workflow](.github/workflows/ci.yml) runs three separate jobs:
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs four jobs:
 
 - **Offline demo tests** · Node.js logic and simulated-page tests.
-- **Python tests for images, SQLite, files and archives** · Image preparation, SQLite write conflicts, folder inventory, JSONL checks and ZIP contents.
+- **Python tests for SQLite, files and archives** · SQLite write conflicts, folder inventory, JSONL checks and ZIP contents.
+- **Local image helper tests** · Image preparation and CLI after the data checks pass.
 - **Disposable Kubernetes readiness and rollback** · manifest/evidence checks followed by the real kind lab, restricted to an ephemeral GitHub-hosted Linux runner. It does not use a production context or deploy externally.
 
 The workflow has read-only repository permissions and does not use repository secrets. [Run history](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml).

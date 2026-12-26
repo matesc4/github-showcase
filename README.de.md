@@ -109,10 +109,11 @@ python -B -m unittest discover -s 10-folder-inventory -v
 python -B -m unittest discover -s scripts -v
 ~~~
 
-Der [GitHub-Actions-Workflow](.github/workflows/ci.yml) startet drei getrennte Jobs:
+Der [GitHub-Actions-Workflow](.github/workflows/ci.yml) startet vier Jobs:
 
 - **Offline demo tests** · Node.js-Logik und simulierte Seiten.
-- **Python tests for images, SQLite, files and archives** · Bildvorbereitung, SQLite-Schreibkonflikte, Ordnerinventur, JSONL-Prüfung und ZIP-Lieferumfang.
+- **Python tests for SQLite, files and archives** · SQLite-Schreibkonflikte, Ordnerinventur, JSONL-Prüfung und ZIP-Lieferumfang.
+- **Local image helper tests** · Bildvorbereitung und CLI nach erfolgreichen Datenprüfungen.
 - **Disposable Kubernetes readiness and rollback** · Manifest- und Belegtests, danach das echte kind-Lab ausschließlich auf einem temporären GitHub-gehosteten Linux-Runner. Kein Produktionskontext, kein externes Deployment.
 
 Der Workflow hat ausschließlich Repository-Leserechte und benötigt keine Repository-Secrets. [Verlauf](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml).
