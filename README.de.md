@@ -2,23 +2,23 @@
 
 # Linux & Platform Engineering
 
-**[Demo öffnen](https://matesc4.github.io/github-showcase/?lang=de#labs)** · [Kernlogik](11-incident-triage/kind-lab/run.mjs) · [Tests](11-incident-triage/kind-lab/test.mjs) · [Messwerte](https://matesc4.github.io/github-showcase/Messung.html?lang=de) · [GitHub Actions](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml)
+**[Betriebsfälle öffnen](https://matesc4.github.io/github-showcase/?lang=de#labs)** · [Kernlogik](11-incident-triage/kind-lab/run.mjs) · [Tests](11-incident-triage/kind-lab/test.mjs) · [Messwerte](https://matesc4.github.io/github-showcase/Messung.html?lang=de) · [GitHub Actions](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml)
 
-Ich habe Linux und OpenShift im Produktivbetrieb betreut. Diese eigenen Testumgebungen zeigen, wie ich Störungen untersuche und die Wiederherstellung prüfe.
+**Matej Š.** · Ich habe Linux und OpenShift im Produktivbetrieb betreut. Hier zeige ich eigene Tests zur Wiederherstellung.
 
 ## Drei Entscheidungen im Betrieb
 
 | Projekt oder Lab | Fragestellung | Ausprobieren |
 | --- | --- | --- |
+| **[Kubernetes im Testcluster](11-incident-triage/kind-lab/README.md)** | Der neue Pod läuft, der Rollout hängt. Welche Endpunkte sind noch bereit? | [Drei Messpunkte](11-incident-triage/kind-lab/README.md#beobachtetes-ergebnis) · [Triage-Demo](https://matesc4.github.io/github-showcase/11-incident-triage/index.html?lang=de) |
 | **[Linux-Antwort prüfen](https://github.com/matesc4/linux-service-reliability-lab/blob/main/README.de.md)** | Der Dienst läuft wieder. Antwortet er auch korrekt? | [Demo öffnen](https://matesc4.github.io/github-showcase/projects/linux-service-reliability-lab/index.html?lang=de) · [ZIP](https://github.com/matesc4/linux-service-reliability-lab/archive/refs/heads/main.zip) |
-| **[Rollout zurücksetzen](11-incident-triage/kind-lab/README.md#beobachtetes-ergebnis)** | Der neue Pod läuft. Welche Endpunkte sind noch bereit? | [Messpunkte](11-incident-triage/kind-lab/README.md#beobachtetes-ergebnis) · [Triage öffnen](https://matesc4.github.io/github-showcase/11-incident-triage/index.html?lang=de) |
 | **[Wartung freigeben](https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/README.de.md)** | Das Update passt ins Zeitfenster. Passt der Rollback auch? | [Demo öffnen](https://matesc4.github.io/github-showcase/projects/infrastructure-maintenance-preflight/index.html?lang=de) · [ZIP](https://github.com/matesc4/infrastructure-maintenance-preflight/archive/refs/heads/main.zip) |
 
-**Kubernetes im Testcluster.** Beim absichtlich blockierten Rollout blieben beide bisherigen Endpunkte bereit. Die HTTP-Prüfung lieferte vor der Änderung, während der Störung und nach dem Rollback jeweils `ready`. Diese drei Stichproben belegen keine durchgehende Verfügbarkeit. [Messwerte und Grenzen](11-incident-triage/kind-lab/README.md) · [Sicherheitsrichtlinie](SECURITY.md)
+**[Kubernetes-Testlauf 27](https://github.com/matesc4/github-showcase/actions/runs/51946094602/job/160607299244)** · Beim absichtlich blockierten Rollout blieben beide bisherigen Endpunkte bereit. Die HTTP-Prüfung lieferte vor der Änderung, während der Störung und nach dem Rollback jeweils `ready`. Diese drei Stichproben belegen keine durchgehende Verfügbarkeit. [Messprotokoll](11-incident-triage/kind-lab/run-27.json) · [Sicherheitsrichtlinie](SECURITY.md)
 
 ## Zwei weitere Versuche der Störungsanalyse
 
-- **[GitOps mit Argo CD](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=de#gitops)** · Auf einem isolierten K3s-Knoten korrigierte Argo CD eine absichtliche Änderung an einer ConfigMap ohne neuen Commit. Ein weiterer Commit stellte danach den ursprünglichen Sollwert wieder her. [Code und Laufbeleg](11-incident-triage/argocd-lab/README.md)
+- **[GitOps mit Argo CD](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=de#gitops)** · Auf einem isolierten K3s-Knoten korrigierte Argo CD eine absichtliche Änderung an einer ConfigMap ohne neuen Commit. Ein weiterer Commit stellte danach den ursprünglichen Sollwert wieder her. [Interaktive Grafik](https://matesc4.github.io/github-showcase/?lang=de#gitops) · [Code und Laufbeleg](11-incident-triage/argocd-lab/README.md)
 - **[Prozess-Failover](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=de#failover)** · Pro Lauf scheiterte eine von 32 Anfragen. [Zehn Messungen auf einem Rechner](https://matesc4.github.io/github-showcase/Messung.html?lang=de) ergaben 96,3–99,3 ms bis zur ersten gültigen Standby-Antwort einschließlich der Wartezeit bis zur nächsten Probe. [Versuchsaufbau und Messdaten](11-incident-triage/failover-lab/README.md)
 
 ## Vom Befund zur Kundenentscheidung
@@ -28,7 +28,7 @@ Ich habe Linux und OpenShift im Produktivbetrieb betreut. Diese eigenen Testumge
 
 ## Archiv · 21 Arbeitsproben
 
-Die [Galerie](https://matesc4.github.io/github-showcase/?lang=de) enthält 21 Arbeitsproben auf Deutsch und Englisch. Zu den fünf eigenständigen Projekten kommen 16 Übungen. Die Kubernetes-Triage gehört zu diesen 16 und umfasst auch die beiden Experimente zur Wiederherstellung.
+Die [Galerie](https://matesc4.github.io/github-showcase/?lang=de#archive) enthält 21 Arbeitsproben auf Deutsch und Englisch. Zu den fünf eigenständigen Projekten kommen 16 Übungen. Die Kubernetes-Triage gehört zu diesen 16 und umfasst auch die beiden Experimente zur Wiederherstellung.
 
 [Galerie und 16 Übungen als ZIP](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip) · Entpacke die Datei und öffne `index.html`. Die fünf eigenständigen Projekte lassen sich separat herunterladen. Die Lizenz dieses Repositories gilt nur für den Showcase.
 
