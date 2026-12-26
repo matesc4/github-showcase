@@ -36,8 +36,13 @@ class LogTests(unittest.TestCase):
     def test_over_nested_line_does_not_hide_next_record(self):
         data = b"["*5000 + b"]"*5000 + b"\ntrue"
         rows = list(scan(io.BytesIO(data), 20000))
-        self.assertEqual(rows[0], dict(line=1, byte=None, error="depth"))
+        self.assertEqual(rows[0], dict(line=1, byte=129, error="depth"))
         self.assertEqual(rows[-1], dict(lines=2, valid=1, invalid=1))
+
+    def test_depth_limit_ignores_quoted_brackets(self):
+        value = "[" * 128 + json.dumps('"[' * 500) + "]" * 128
+        rows = list(scan(io.BytesIO(value.encode()), 5000))
+        self.assertEqual(rows, [dict(lines=1, valid=1, invalid=0)])
 
     def test_cli_and_stream(self):
         def run(*args, data=b""):

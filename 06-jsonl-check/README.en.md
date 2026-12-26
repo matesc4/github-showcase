@@ -44,6 +44,6 @@ python -B check_log.py sample.jsonl
 python -B -m unittest -v
 ~~~
 
-Each issue reports a one-based line number and one-based UTF-8 byte position within the line. `duplicate` marks the opening quote of the repeated key. Other codes are `syntax`, `utf8`, `long` and `depth`. At the parser depth limit the byte position is unknown (`null`). Output omits record contents. The final row summarizes the run, here `{"lines":5,"valid":3,"invalid":2}`.
+Each issue reports a one-based line number and one-based UTF-8 byte position within the line. `duplicate` marks the opening quote of the repeated key. Other codes are `syntax`, `utf8`, `long` and `depth`. At nesting level 129 the CLI identifies the opening bracket. Only an earlier runtime recursion limit leaves the position unknown (`null`). Output omits record contents. The final row summarizes the run, here `{"lines":5,"valid":3,"invalid":2}`.
 
 The default `--max-bytes` is 65,536 per line, with a range of 1 to 1,048,576 excluding LF or CRLF. Oversized lines are discarded in bounded chunks. Exit codes are 0 for success, 1 for invalid lines and 2 for invocation or I/O errors. No schema validation is performed.

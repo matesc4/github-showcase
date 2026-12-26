@@ -44,6 +44,6 @@ python -B check_log.py sample.jsonl
 python -B -m unittest -v
 ~~~
 
-Die CLI meldet je Fehler die Zeile und die UTF-8-Byteposition innerhalb der Zeile, jeweils ab 1. `duplicate` markiert das öffnende Anführungszeichen des wiederholten Schlüssels. Weitere Codes sind `syntax`, `utf8`, `long` und `depth`. Bei Überschreitung der Parser-Tiefe ist die Byteposition unbekannt (`null`). Die Ausgabe enthält keine Log-Inhalte. Die letzte Zeile fasst das Ergebnis zusammen, hier `{"lines":5,"valid":3,"invalid":2}`.
+Die CLI meldet je Fehler die Zeile und die UTF-8-Byteposition innerhalb der Zeile, jeweils ab 1. `duplicate` markiert das öffnende Anführungszeichen des wiederholten Schlüssels. Weitere Codes sind `syntax`, `utf8`, `long` und `depth`. Ab der 129. Verschachtelungsebene meldet die CLI das öffnende Zeichen. Nur wenn der Parser früher seine eigene Grenze erreicht, bleibt die Position unbekannt (`null`). Die Ausgabe enthält keine Log-Inhalte. Die letzte Zeile fasst das Ergebnis zusammen, hier `{"lines":5,"valid":3,"invalid":2}`.
 
 Der Standardwert von `--max-bytes` ist 65.536 pro Zeile, zulässig sind 1 bis 1.048.576 ohne LF oder CRLF. Übergroße Zeilen werden in begrenzten Blöcken verworfen. Rückgabewert 0 bedeutet fehlerfrei, 1 bedeutet fehlerhafte Zeilen und 2 steht für Aufruf- oder Ein-/Ausgabefehler. Die Prüfung umfasst kein Datenschema.

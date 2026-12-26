@@ -33,11 +33,38 @@ def key_issue(line):
     return None
 
 
+MAX_DEPTH = 128
+
+
+def depth_offset(line):
+    """Bound nesting before decoding, independently of platform stack size."""
+    depth = 0
+    quoted = escaped = False
+    for i, char in enumerate(line):
+        if escaped:
+            escaped = False
+        elif quoted and char == "\\":
+            escaped = True
+        elif char == '"':
+            quoted = not quoted
+        elif not quoted:
+            if char in "[{":
+                depth += 1
+                if depth > MAX_DEPTH:
+                    return i
+            elif char in "]}":
+                depth -= 1
+    return None
+
+
 def inspect(raw):
     try:
         line = raw.decode("utf-8")
     except UnicodeDecodeError as exc:
         return "utf8", exc.start + 1
+    excessive = depth_offset(line)
+    if excessive is not None:
+        return "depth", len(line[:excessive].encode("utf-8")) + 1
     try:
         # Validate grammar without converting arbitrarily large numeric fields.
         json.loads(line, parse_int=str, parse_float=str)
