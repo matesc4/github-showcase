@@ -148,3 +148,30 @@ test("manifest: digest-pinned, private Service, non-root, no credentials or priv
     assert.ok(!spec.volumes?.some(v=>v.hostPath || v.secret));
   }
 });
+
+test("both published tables reproduce the recorded run 27 checkpoints",()=>{
+  const result=JSON.parse(local("./run-27.json"));
+  assert.equal(result.status,"passed");
+  assert.equal(result.cleanup,"completed");
+  assert.equal(result.regression.reason,"ProgressDeadlineExceeded");
+  assert.equal(result.regression.newRunningNotReady,1);
+  for(const row of [result.baseline,result.rollback]){
+    assert.equal(row.probeMatchesGit,true);
+    assert.equal(row.disruptionsAllowed,1);
+  }
+  for(const file of ["README.md","README.en.md"]){
+    const text=local(file);
+    assert.ok(text.includes("/actions/runs/51946094602/job/160607299244"));
+    assert.ok(text.includes("(run-27.json)"));
+    assert.ok(text.includes(result.kind) && text.includes(result.kubernetes));
+    const rows=text.split("\n").filter(line=>line.startsWith("| ")).slice(2);
+    assert.equal(rows.length,3);
+    [result.baseline,result.regression,result.rollback].forEach((checkpoint,i)=>{
+      const [, ,desired,probe,endpoints,http]=rows[i].split("|").map(value=>value.trim());
+      assert.match(desired,/^2 .*\/healthz/);
+      assert.equal(probe,i===1?"`/missing`":"`/healthz`");
+      assert.equal(parseInt(endpoints,10),checkpoint.readyEndpoints??checkpoint.oldReadyEndpoints);
+      assert.equal(http,"`"+checkpoint.http+"`");
+    });
+  }
+});

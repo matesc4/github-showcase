@@ -38,3 +38,16 @@ Das CLI liest nur bis zu 32 MiB vom Anfang jeder lokal gewählten regulären Dat
 
 Nur Little-Endian-GGUF v2/v3 als begrenzter Metadatenleser. Big-Endian, vollständige Tensor- und Dateivalidierung, Shards und größere Präfixe sind nicht abgedeckt. Metadaten werden als typisierte Bytes verglichen, semantisch äquivalente aber anders kodierte Werte können abweichen. Unbekannte bzw. außerhalb des ausgewählten Namensraums liegende Schlüsselsemantik sowie externe Templates und Laufzeiteinstellungen werden nicht interpretiert. Ein Treffer ist kein Nachweis identischer Gewichte, gleicher Herkunft oder Laufzeitausgaben und keine Freigabe für Benchmarks. Kein Modell wird geladen.
 
+## Rückgabewerte für CI
+
+`node compare.mjs --strict links.gguf rechts.gguf` liefert dasselbe JSON wie der Standardmodus. Ohne `--strict` beendet jeder vollständige Vergleich den Lauf mit 0. Für Dateinamen mit führendem `--` einen Pfad wie `./--datei.gguf` angeben.
+
+| Ergebnis | Standard | `--strict` |
+|---|---|---|
+| Beide Gruppen stimmen überein | 0 | 0 |
+| Geänderter Wert oder Typ | 0 | 3 |
+| Schlüssel auf einer Seite oder ganze Gruppe auf beiden Seiten fehlt | 0 | 4 |
+| Datei unlesbar, unvollständig, ungültig oder über dem Leselimit | 1 | 1 |
+| Falscher Aufruf | 2 | 2 |
+
+Fehlende Daten haben Vorrang vor abweichenden Werten. Bei 1 oder 2 gibt es kein JSON.

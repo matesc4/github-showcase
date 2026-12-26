@@ -66,7 +66,7 @@ mark{color:#08634f;background:#d6f5e8;padding:1px 3px}
 <h1 id="title"></h1>
 <p id="intro"></p>
 <div id="demo"></div>
-<footer><span id="limit"></span></footer>
+<footer><span id="limit"></span><p id="related"></p></footer>
 </main>
 <script id="core">
 'use strict';
@@ -108,6 +108,7 @@ byId('series').textContent = '02  /  ' + t("Drafts and revisions", "Entwürfe un
 byId('title').textContent = document.title = t("Can you keep typing while saving?", "Weiterschreiben, während gespeichert wird?");
 byId('intro').textContent = t("Send “Alpha” and type “Beta” before the reply arrives. A generic “Saved” message could make you close the editor and lose your last edit.", "Du sendest „Alpha“ und tippst vor der Antwort „Beta“. Bei einem pauschalen „Gespeichert“ könntest du den Editor schließen und die letzte Änderung verlieren.");
 byId('limit').textContent = t("The example models one editor and a service that confirms revisions without rolling back newer ones. It does not resolve competing edits from different devices or persist data.", "Das Beispiel nimmt einen Editor und einen Dienst an, der bestätigte Versionen nicht zurücksetzt. Änderungen auf mehreren Geräten und dauerhafte Speicherung liegen außerhalb der Demo.");
+byId('related').innerHTML = `<strong>${t('Asynchronous interfaces','Asynchrone Oberflächen')}</strong><br><a href="../01-late-responses/index.html?lang=${lang}">01 ${t("Late replies","Späte Antworten")}</a> · <a href="../03-copy-feedback/index.html?lang=${lang}">03 ${t("Edge case · copy feedback","Grenzfall · Kopiermeldung")}</a>`;
 const demo = byId('demo');
 function control(action, text, selected, extra='') {
   const state = selected == null ? '' : ' aria-pressed="' + selected + '"';
@@ -167,6 +168,10 @@ function render() {
   <div class="stack" aria-live="polite">
     <div class="card dark"><p class="label">${t('Current event','Aktuelles Ereignis')}</p>${steps[current-1][1]}</div>
     <div class="pair">${panel(false)}${panel(true)}</div>
+    ${current===count?`<section class="card stack"><h2>${t("Which draft survived?","Welcher Entwurf bleibt?")}</h2>
+      <p>${t("Replacing the draft leaves Alpha (v1). Tracking revisions preserves and confirms Beta (v2).",
+        "Beim Ersetzen bleibt Alpha (v1). Mit Versionsprüfung bleibt Beta (v2) erhalten und wird bestätigt.")}</p>
+      <a href="../09-write-conflicts/index.html?lang=${lang}">${t("09 · What happens when two editors save the same version?","09 · Was passiert, wenn zwei Personen dieselbe Version speichern?")} →</a></section>`:''}
   </div>`;
 }
 handleClick(action => {

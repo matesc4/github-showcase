@@ -31,3 +31,5 @@ node test.mjs
 ```
 
 Die Tests vergleichen beide Timer am exakten Grenzwert, lassen eine ältere Antwort verspätet eintreffen und schließen und öffnen die Ansicht bei anstehenden Aktionen. Die Tests führen das eingebettete JavaScript der Demo aus und prüfen beide Sprachen mit einer vereinfachten DOM-Nachbildung.
+
+**Asynchrone Oberflächen** · [01 Späte Antworten](../01-late-responses/README.md) · [02 Speichern während der Eingabe](../02-save-while-typing/README.md)

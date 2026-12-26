@@ -54,3 +54,5 @@ Resizing blends neighbouring pixels. Replacing the pixels first prevents the cov
 ## Test the interaction
 
 With Node.js 20 or later, run `node --test test.mjs` to exercise the embedded script against a lightweight model of the page. The test covers both languages offline.
+
+The [pixel test diagram](index.html?lang=en) shows two white images differing only in a red or blue rectangle. The test verifies that the PNG inputs differ and compares every byte of the two JPEGs (43 × 26 pixels) after covering and resizing.

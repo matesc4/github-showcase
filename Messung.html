@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Prozess-Failover · Matej Š.</title>
+<title>Prozess-Failover · Linux &amp; Platform Engineer</title>
 <link rel="stylesheet" href="fonts/plex.css">
 <script>
 function selectedLanguage() {
@@ -16,7 +16,7 @@ function selectedLanguage() {
 
 function showLanguage(language) {
   document.documentElement.lang = language;
-  document.title = language === 'en' ? 'Process failover · Matej Š.' : 'Prozess-Failover · Matej Š.';
+  document.title = language === 'en' ? 'Process failover · Linux & Platform Engineer' : 'Prozess-Failover · Linux & Platform Engineer';
   document.querySelectorAll('[data-language]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
   });
@@ -142,8 +142,8 @@ aside { display: grid; align-content: start; gap: 1.35rem }
         <g fill="var(--paper)"><circle cx="5" cy="5" r="4.3"/><rect x="1" y="21" width="8" height="8" rx="1"/></g>
         <circle cx="34" cy="15" r="5.6" fill="var(--on-dark)"/>
       </svg>
-      <span>Matej Š.</span>
-      <small lang="en-GB">Cloud &amp; Platform Engineer</small>
+      <span>Portfolio</span>
+      <small lang="en-GB">Linux &amp; Platform Engineer</small>
     </div>
     <div class="nav-actions">
       <a data-local="index" href="index.html?lang=de"><span aria-hidden="true">←&nbsp;</span><span lang="de">Übersicht</span><span lang="en">Overview</span></a>
@@ -158,8 +158,8 @@ aside { display: grid; align-content: start; gap: 1.35rem }
   <p class="kicker"><span lang="de">Technische Anlage · 10 Läufe</span><span lang="en">Technical appendix · 10 runs</span></p>
   <h1 lang="de">Wann antwortet der Standby-Prozess?</h1>
   <h1 lang="en">When does the standby process respond?</h1>
-  <p class="intro" lang="de">Der Client erhielt die erste gültige Antwort des Standby-Prozesses <strong>96,3 bis 99,3 ms</strong> nach bestätigtem Ende des Primärprozesses. Die Wartezeit bis zur nächsten Anfrage zählt mit.</p>
-  <p class="intro" lang="en">The client received the first valid standby response <strong>96.3 to 99.3 ms</strong> after the primary process was confirmed to have exited. That includes time spent waiting for the next probe.</p>
+  <p class="intro" lang="de">In jedem der zehn Läufe scheiterte eine von 32 Anfragen. Der Client erhielt die erste gültige Antwort des Standby-Prozesses <strong>96,3 bis 99,3 ms</strong> nach bestätigtem Ende des Primärprozesses. Die Wartezeit bis zur nächsten Anfrage zählt mit.</p>
+  <p class="intro" lang="en">One of 32 requests failed in each of ten runs. The client received the first valid standby response <strong>96.3 to 99.3 ms</strong> after the primary process was confirmed to have exited. That includes time spent waiting for the next probe.</p>
   <div class="layout">
     <figure>
       <figcaption>

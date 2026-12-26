@@ -28,7 +28,7 @@ test("every cut is rejected, with precise diagnostics for the final byte", () =>
   const b = fixtureGGUF();
   for (let i = 0; i < b.length; i++) assert.throws(() => inspectGGUF(b.subarray(0,i)), /short/);
   assert.throws(() => inspectGGUF(b.slice(0,-1)), e =>
-    e.partial.fields.length === 2 && e.needed === 5 && e.left === 4);
+    e.offset === b.length-1 && e.partial.fields.length === 2 && e.needed === 5 && e.left === 4);
 });
 
 test("invalid header, unsupported type and caps", () => {
@@ -76,6 +76,14 @@ test("offline interface in English and German", () => {
       get("de").onclick();
       const german = get("output").innerHTML;
       assert.notEqual(english, german);
+      const n=fixtureGGUF().length;
+      const at=[n-1,null,n-13,n-2][get("choices").children.indexOf(button)];
+      if(at!==null) {
+        assert.ok(english.includes("byte "+at));
+        assert.ok(german.includes("Byte "+at));
+      }
+      assert.ok(german.includes("12-gguf-comparator/index.html?lang=de"));
+      assert.ok(english.includes("12-gguf-comparator/index.html?lang=en"));
       assert.equal(button["aria-pressed"], "true");
       assert.doesNotMatch(english + german, /undefined|NaN|\[object Object\]/);
     }

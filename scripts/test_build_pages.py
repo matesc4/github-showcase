@@ -36,7 +36,7 @@ class Pages(unittest.TestCase):
         self.assertIn('href="index.html?lang=de#labs"', appendix)
         for text in (gallery, appendix):
             self.assertIn('href="fonts/plex.css"', text)
-            self.assertIn("Matej Š.", text)
+            self.assertIn("Linux &amp; Platform Engineer", text)
             self.assertNotRegex(text, r"(?i)mailto:|file://|[a-z]:[\\/]Users|[.]pdf|Signaturen|Vorschau")
         fonts = self.out / "fonts"
         styles = (fonts / "plex.css").read_text("utf-8")
@@ -77,6 +77,22 @@ class Pages(unittest.TestCase):
             for lang, name in (("en", "README.md"), ("de", "README.de.md")):
                 self.assertIn(f"../../index.html?lang={lang}", text)
                 self.assertIn(f"{site.GITHUB}/{slug}/blob/{commit}/{name}", text)
+
+    def test_three_entries_and_archive(self):
+        html = (site.ROOT / "index.html").read_text("utf8")
+        cases = html.split('<section id="labs"', 1)[1].split('<details class="reports">', 1)[0]
+        self.assertEqual(cases.count('<article>'), 3)
+        self.assertIn("linux-service-reliability-lab", cases)
+        self.assertIn("11-incident-triage/kind-lab/", cases)
+        self.assertIn("infrastructure-maintenance-preflight", cases)
+        self.assertLess(html.index('id="archive"'), html.index('<details class="topics">'))
+        self.assertIn('README.md#beobachtetes-ergebnis', html)
+        self.assertIn('README.en.md#observed-result', html)
+        self.assertEqual(html.count('<article data-group="screen">'), 3)
+        self.assertEqual(html.count('<article data-group="algorithm">'), 1)
+        self.assertEqual(html.count('<article data-group="data">'), 6)
+        self.assertIn("09:14:16", html)
+        self.assertNotRegex(html, r"cfg-a|cfg-b")
 
     def test_refuses_stale_output(self):
         self.out.mkdir()

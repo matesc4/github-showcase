@@ -36,9 +36,8 @@ class IncidentLabs(unittest.TestCase):
         events = receipt["observation"]["events"]
         portfolio = (ROOT.parent / "index.html").read_text("utf-8")
         self.assertIn(events[1]["revision"][:10], portfolio)
-        labels = {"blue": "cfg-a", "green": "cfg-b", "violet": "Patch"}
         self.assertEqual(re.findall(r"\['(G\d)','([^']+)','([^']+)'", portfolio),
-                         [(stage, labels[desired], labels[event["value"]])
+                         [(stage, desired, event["value"])
                           for stage, desired, event in zip(
                               ("G1", "G2", "G2", "G2", "G3"),
                               ("blue", "green", "green", "green", "blue"), events, strict=True)])

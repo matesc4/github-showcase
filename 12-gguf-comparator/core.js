@@ -76,6 +76,12 @@
     }
     return out;
   }
+  function strictExitCode(report) {
+    const groups = [report.tokenizer, report.template];
+    if (groups.some(g => g.status === "absent-both" ||
+        g.differences.some(d => d.status.startsWith("missing-")))) return 4;
+    return groups.some(g => g.status !== "match") ? 3 : 0;
+  }
   // Toy metadata prefixes only. No tensors, weights or real templates.
   function fixture({label="Q4",tokens=["moon","river"],template="Toy: {{ input }}", reverse=false, omitTokenizer=false}={}) {
     const parts=[], num=(v,n)=>{const a=new Uint8Array(n), d=new DataView(a.buffer);
@@ -98,7 +104,7 @@
       which==="truncated"?fixture(opts).slice(0,-1):fixture(opts);
     return {left,right};
   }
-  const api={LIMIT,SCHEME,parse,compare,fixture,scenario};
+  const api={LIMIT,SCHEME,parse,compare,strictExitCode,fixture,scenario};
   if(typeof module==="object" && module.exports)module.exports=api;
   else root.GGUFComparator=api;
 })(typeof globalThis==="object"?globalThis:this);

@@ -6,15 +6,15 @@ Ein neuer Pod läuft, besteht aber die Readiness-Prüfung nicht. Was passiert mi
 
 ## Beobachtetes Ergebnis
 
-Die Tabelle zeigt den Versuch vom 23. Dezember 2026 mit kind v0.33.0 und Kubernetes v1.37.0 vor der Erweiterung um Kustomize und das Disruption Budget. Die [Läufe auf GitHub Actions](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml) zeigen den Stand der jeweiligen Revision. Das vollständige Protokoll erfordert eine GitHub-Anmeldung.
+[CI-Lauf 27](https://github.com/matesc4/github-showcase/actions/runs/51946094602/job/160607299244) vom 26. Dezember 2026, 12:16 UTC · [Git-Revision `ceacc3a`](https://github.com/matesc4/github-showcase/tree/ceacc3a72b17f968e9b123cbb4b7e51264c6c803/11-incident-triage/kind-lab) · kind v0.33.0 · Kubernetes v1.37.0. Die [gespeicherte JSON-Ausgabe](run-27.json) enthält die Ergebnisse des Laufs mit Kustomize und PodDisruptionBudget.
 
-| Messpunkt | Beobachtung | HTTP-Antwort |
-| --- | --- | --- |
-| Vor der Änderung | Zwei Replikate und zwei Endpunkte waren bereit. | `ready` |
-| Rollout blockiert | `ProgressDeadlineExceeded`. Beide ursprünglichen Endpunkte waren weiterhin bereit. Der neue Pod lief, war aber nicht bereit. | `ready` |
-| Nach dem Rollback | Der ursprüngliche Prüfpfad war wiederhergestellt. Zwei Replikate und zwei Endpunkte waren bereit. | `ready` |
+| Messpunkt | Soll in Git | Prüfpfad im Deployment | Bereite Endpunkte | HTTP |
+| --- | --- | --- | --- | --- |
+| Vor dem Eingriff | 2 Replikate, `/healthz` | `/healthz` | 2 | `ready` |
+| Rollout blockiert | 2 Replikate, `/healthz` | `/missing` | 2, dieselben Pod-UIDs | `ready` |
+| Nach dem Rollback | 2 Replikate, `/healthz` | `/healthz` | 2 | `ready` |
 
-Der Test entfernte den Cluster anschließend. Die drei HTTP-Stichproben lassen keinen Schluss auf die Verfügbarkeit zwischen den Messpunkten zu.
+Beim Fehler meldete das Deployment `ProgressDeadlineExceeded`. Ein zusätzlicher Pod lief mit `Ready=False`. Der Test setzte das Deployment gezielt auf die zuvor gelesene Revision zurück. Der Checkout belegt die Git-Revision. Die JSON-Ausgabe enthält keine numerischen Deployment-Revisionen. Vor und nach dem Fehler stimmte die Probe mit Git überein und das Budget erlaubte jeweils eine Verdrängung. Der Test entfernte den Cluster. **Drei erfolgreiche HTTP-Stichproben belegen keine durchgehende Verfügbarkeit.**
 
 ## GitOps-Prinzip im Lab
 

@@ -80,12 +80,18 @@ input{width:21px;height:21px;flex-shrink:0;accent-color:var(--t)}
 <div class="ticket"><strong>A17</strong><span id="name17"></span><b id="state17"></b></div>
 <div class="ticket"><strong>A18</strong><span id="name18"></span><b id="state18"></b></div></div>
 <p id="source" class="small"></p>
+<fieldset class="stack" style="border:1px solid var(--line);border-radius:12px">
+  <legend><span lang="en">Try your own snapshot</span><span lang="de">Eigene Beobachtung prüfen</span></legend>
+  <div class="row"><label class="row mode"><input type="checkbox" id="custom17">A17 <span lang="en">done</span><span lang="de">erledigt</span></label>
+  <label class="row mode"><input type="checkbox" id="custom18">A18 <span lang="en">done</span><span lang="de">erledigt</span></label></div>
+  <button type="button" id="evaluate"><span lang="en">Check both cards</span><span lang="de">Beide Karten prüfen</span></button>
+</fieldset>
 </section>
 <aside class="box stack"><p class="tag"><span lang="en">Independent check</span><span lang="de">Unabhängige Kontrolle</span></p>
 <h2><span lang="en">Compare by card ID</span><span lang="de">Nach Kennung vergleichen</span></h2>
 <div class="row"><strong><span lang="en">Target</span><span lang="de">Ziel</span></strong><span>A17 · <span lang="en">Done</span><span lang="de">Erledigt</span></span><span>A18 · <span lang="en">Open</span><span lang="de">Offen</span></span></div>
 <label class="row mode"><input id="countOnly" type="checkbox"><span lang="en">Only count completed cards</span><span lang="de">Nur erledigte Karten zählen</span></label>
-<div class="note stack" aria-live="polite" id="verdict"><h3 id="result"></h3><p id="reason"></p></div>
+<div class="note stack" aria-live="polite" id="verdict"><h3 id="result"></h3><p id="reason"></p><p id="checks" class="small"></p></div>
 <p><span lang="en">Try A and C with the count alone, then compare the IDs. In D the board did not reply. Check again before repeating the action.</span><span lang="de">Vergleiche A und C zuerst nach Anzahl, dann nach Kennung. In D fehlt die Antwort des Bretts. Frage den Zustand erneut ab, bevor du die Aktion wiederholst.</span></p>
 <a id="sample" href="examples.json"><span lang="en">Read sample data</span><span lang="de">Beispieldaten ansehen</span> ↗</a></aside></div></main>
 <footer class="wrap foot"><p><span lang="en">Four fictional observations. No live model or board is connected.</span><span lang="de">Vier erfundene Beobachtungen. Kein Modell und kein echtes Brett sind angebunden.</span></p><a href="README.md" data-guide=""><span lang="en">Read the guide</span><span lang="de">Anleitung lesen</span> ↗</a></footer>
@@ -202,7 +208,22 @@ const boards = {
     ]
   }
 };
-let active=0;
+// Compare the target against the request and its neighbour against the
+// previous observation. A missing value cannot confirm either assertion.
+function checkSnapshot(before,target,after){
+  const known=(id)=>after!=null && Object.hasOwn(after,id) &&
+    [target.A17,target.A18].includes(after[id]);
+  const reached=known("A17") ? after.A17===target.A17 : null;
+  const preserved=known("A18") ? after.A18===before.A18 : null;
+  return {reached,preserved,confirmed:reached===true && preserved===true};
+}
+let active=0, custom;
+$('evaluate').onclick=()=>{
+  custom={A17:$('custom17').checked,A18:$('custom18').checked};
+  active=-1;
+  $('countOnly').checked=false;
+  draw();
+};
 const cases=document.querySelectorAll('[data-case]');
 cases.forEach((b,i)=>b.onclick=()=>{active=i;draw()});
 $('countOnly').onchange=draw;
@@ -210,10 +231,20 @@ function draw(){
   const data=boards[lang], cards=data.cards || data.karten, target=data.target || data.ziel;
   const before=data.before || data.vorher;
   const observation=(data.observations || data.beobachtungen)[active];
-  const after=lang==='de' ? observation.nachher : observation.after;
+  const after=active===-1 ?
+    {A17:custom.A17?target.A17:before.A17,A18:custom.A18?target.A17:before.A18} :
+    lang==='de' ? observation.nachher : observation.after;
   const done=target.A17, countOnly=$('countOnly').checked;
   const count=after && Object.values(after).filter(v=>v===done).length;
-  const matches=after && Object.keys(target).every(id=>after[id]===target[id]);
+  const {reached,preserved,confirmed:matches}=checkSnapshot(before,target,after);
+  const label=value=>value===null?tr("unknown","unbekannt"):value?tr("yes","ja"):tr("no","nein");
+  $('checks').hidden=countOnly;
+  $('checks').textContent=tr("A17 on target","A17 wie beauftragt")+" · "+label(reached)+
+    tr(" / A18 unchanged"," / A18 unverändert")+" · "+label(preserved);
+  if(active!==-1){
+    $('custom17').checked=after?.A17===done;
+    $('custom18').checked=after?.A18===done;
+  }
   cases.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
   $('reply').textContent=data.reply_in_every_case || data.antwort_in_jedem_fall;
   $('sample').href=tr('examples.json','beispiele.json');
@@ -229,11 +260,14 @@ function draw(){
     [tr('Target confirmed','Ziel bestätigt'),tr('A17 is done and A18 is still open. This snapshot cannot identify who made the change.','A17 ist erledigt und A18 noch offen. Wer die Änderung vorgenommen hat, bleibt unbekannt.')],
     [tr('No visible change','Keine sichtbare Änderung'),tr('Both cards are open. This observation contradicts the reply.','Beide Karten sind offen. Die Beobachtung widerspricht der Antwort.')],
     [tr('Wrong card','Falsche Karte'),tr('The workshop card moved. The reading room card is still open.','Die Werkstattkarte wurde verschoben. Die Karte für den Lesesaal ist noch offen.')],
-    [tr('Outcome unknown','Ausgang unbekannt'),observation.reason || observation.grund]
+    [tr('Outcome unknown','Ausgang unbekannt'),observation?.reason || observation?.grund]
   ];
   const byCount=[tr('Count matches','Anzahl stimmt'),tr('One card is done. A count alone cannot identify it.','Eine Karte ist erledigt. Ihre Kennung lässt sich aus der Anzahl allein nicht ableiten.')];
-  const mismatch=[tr('Count differs','Anzahl weicht ab'),tr('No card is done. One was expected.','Keine Karte ist erledigt. Erwartet wurde eine.')];
-  const answer=!after ? answers[3] : countOnly ? (count===1 ? byCount : mismatch) : matches ? answers[0] : count===0 ? answers[1] : answers[2];
+  const mismatch=[tr('Count differs','Anzahl weicht ab'),count===2?tr('Both cards are done. Only one was expected.','Beide Karten sind erledigt. Erwartet wurde eine.'):tr('No card is done. One was expected.','Keine Karte ist erledigt. Erwartet wurde eine.')];
+  const extra=[tr('Neighbour also changed','Nachbarkarte ebenfalls geändert'),
+    tr('A17 is done, but the workshop task was also closed.','A17 ist erledigt, aber auch die Werkstattkarte wurde geschlossen.')];
+  const answer=!after ? answers[3] : countOnly ? (count===1 ? byCount : mismatch) :
+    matches ? answers[0] : reached ? extra : preserved ? answers[1] : answers[2];
   $('result').textContent=answer[0];
   $('reason').textContent=answer[1];
   $('verdict').className='note stack'+((countOnly?count===1:matches)?'':' warn');

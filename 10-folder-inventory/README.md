@@ -26,7 +26,9 @@ python -B inventory.py
 python -B -m unittest -v test_inventory
 ~~~
 
-Das Python-Beispiel liefert bei Limit 2 zwei Dateien mit acht Byte und bei Limit 5 fünf Dateien mit zwanzig Byte. Die Tests simulieren Zugriffsfehler und Windows-Reparse-Attribute, ohne Rechte zu ändern oder echte Verknüpfungen anzulegen.
+Das Python-Beispiel liefert bei Limit 2 zwei Dateien mit acht Byte und bei Limit 5 fünf Dateien mit zwanzig Byte. Die Tests simulieren Zugriffsfehler und Windows-Reparse-Attribute, ohne Rechte zu ändern.
+
+Unter Linux legt [test_inventory.py](test_inventory.py) zusätzlich einen echten Symlink `Sub/Back → ..` im temporären Verzeichnis an. Bei Limit 4 zählt der Test zwei Dateien mit zwölf Byte und den Ordner. Auch der Link zählt als ein Eintrag. Sein relativer Pfad steht in `skipped_paths`. Der Lauf folgt ihm nicht. Bei Limit 3 bleibt Restarbeit. Auf anderen Plattformen entfällt dieser Linux-Test.
 
 ## Grenzen
 

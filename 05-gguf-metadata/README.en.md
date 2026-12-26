@@ -2,7 +2,7 @@
 
 # Can you read all three fields?
 
-One byte can decide whether a field is complete. Compare three versions of the same tiny binary header, without loading a model.
+One byte can decide whether a field is complete. Compare four versions of the same tiny binary header, without loading a model.
 
 ![The header lists three fields. Orbit needs five bytes, but only four remain.](preview.svg)
 
@@ -13,6 +13,9 @@ One byte can decide whether a field is complete. Compare three versions of the s
 1. **Remove one byte** leaves two complete fields. The last text field declares five bytes for `Orbit` but ends after `Orbi`.
 2. **Restore the byte** puts back `74` in hexadecimal. All three fields can now be read.
 3. **Inflate the length** changes one byte of the length prefix. The reader rejects the request before reading the value.
+4. **Invalid UTF-8** replaces the i in Orbit with `FF`. Offsets start at zero. Truncation marks the first missing byte. An excessive length shows both the field start and the modified byte.
+
+[Continue to the GGUF comparator with CLI and strict mode](../12-gguf-comparator/README.en.md)
 
 ## How it works
 

@@ -60,13 +60,18 @@ class PhotoTests(unittest.TestCase):
     def test_hidden_pixels_do_not_affect_resampling(self):
         # Zwei Bilder unterscheiden sich nur innerhalb des verdeckten Felds.
         results = []
+        sources = []
         for color in ("red", "blue"):
             pixels = Image.new("RGB", (100, 60), "white")
             pixels.paste(color, (12, 8, 39, 29))
             pixels.save(self.source)
+            sources.append(self.source.read_bytes())
             output = self.target.with_name(color + ".jpg")
             photo.prepare(self.source, output, edge=43, cover=(12, 8, 27, 21))
+            with Image.open(output) as image:
+                self.assertEqual(image.size, (43, 26))
             results.append(output.read_bytes())
+        self.assertNotEqual(*sources)
         self.assertEqual(*results)
 
     def test_transparency_becomes_white_without_upscaling(self):

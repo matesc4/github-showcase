@@ -229,7 +229,10 @@ function render() {
     button.textContent = text;
     button.setAttribute("aria-pressed", String(index === active));
   });
-  el("output").innerHTML = view(active);
+  el("output").innerHTML = view(active) + (active===0 ?
+    '<p><a href="https://github.com/matesc4/github-showcase/blob/main/10-folder-inventory/test_inventory.py">'+
+    t("Linux test · real symlink Sub/Back → .. · 4 visits, 1 link skipped",
+      "Linux-Test · echter Symlink Sub/Back → .. · 4 Einträge, 1 Link übersprungen")+'</a></p>' : "");
 }
 for (const id of ["en","de"]) el(id).onclick = () => { language = id; render(); };
 render();

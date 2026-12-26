@@ -257,7 +257,11 @@ function render() {
     button.textContent = text;
     button.setAttribute("aria-pressed", String(index === active));
   });
-  el("output").innerHTML = view(active);
+  el("output").innerHTML = view(active) +
+    '<p><a href="https://github.com/matesc4/github-showcase/blob/main/07-zip-contents/release.py">'+
+    t("CI · Build this demo as a ZIP and check all four files","CI · Dieses Beispiel als ZIP bauen und alle vier Dateien prüfen")+
+    '</a> · <a href="https://github.com/matesc4/github-showcase/blob/main/07-zip-contents/release-manifest.json">'+
+    t("Reference list","Soll-Liste")+'</a></p>';
 }
 for (const id of ["en","de"]) el(id).onclick = () => { language = id; render(); };
 render();

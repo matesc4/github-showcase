@@ -64,9 +64,9 @@ test("gallery supports one shared link while explicit languages keep priority",(
     assert.equal(document.documentElement.lang, expected);
     assert.equal(demo.href, "example/index.html?lang="+expected);
     assert.equal(measurements.href, "Messung.html?lang="+expected);
-    assert.equal(ids.get("live").textContent, "cfg-a");
+    assert.equal(ids.get("live").textContent, "blue");
     phases[2].onclick();
-    assert.equal(ids.get("live").textContent, "Patch");
+    assert.equal(ids.get("live").textContent, "violet");
     toggle.onclick();
     assert.equal(document.documentElement.lang, toggle.dataset.lang);
     assert.equal(demo.href, "example/index.html?lang="+toggle.dataset.lang);
@@ -76,7 +76,7 @@ test("gallery supports one shared link while explicit languages keep priority",(
     assert.equal(ids.get("graphTitle").textContent,
       toggle.dataset.lang==="de" ? "G2 · Manuelle Änderung" : "G2 · Manual change");
     phases[3].onclick();
-    assert.equal(ids.get("live").textContent, "cfg-b");
+    assert.equal(ids.get("live").textContent, "green");
     assert.equal(ids.get("fault").style.display, "none");
   }
 });

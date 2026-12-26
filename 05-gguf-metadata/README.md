@@ -2,7 +2,7 @@
 
 # Sind alle drei Felder lesbar?
 
-Ein Byte entscheidet, ob ein Feld vollständig ist. Vergleiche drei Varianten desselben kleinen Dateikopfs, ohne ein Modell zu laden.
+Ein Byte entscheidet, ob ein Feld vollständig ist. Vergleiche vier Varianten desselben kleinen Dateikopfs, ohne ein Modell zu laden.
 
 ![Der Kopf nennt drei Felder. Orbit braucht fünf Byte, aber nur vier sind vorhanden.](preview.de.svg)
 
@@ -13,6 +13,9 @@ Ein Byte entscheidet, ob ein Feld vollständig ist. Vergleiche drei Varianten de
 1. **Ein Byte entfernen** lässt zwei vollständige Felder übrig. Für das letzte Textfeld `Orbit` sind fünf Byte angegeben, doch es endet nach `Orbi`.
 2. **Byte ergänzen** stellt das fehlende Byte mit dem Hexwert `74` wieder her. Jetzt sind alle drei Felder lesbar.
 3. **Länge erhöhen** ändert ein Byte der Längenangabe. Der Leser lehnt die Anforderung ab, bevor er den Wert liest.
+4. **Ungültiges UTF-8** ersetzt das i in Orbit durch `FF`. Die Anzeige zählt Bytepositionen ab 0. Bei einer Kürzung markiert sie das erste fehlende Byte, bei einer zu großen Längenangabe den Feldanfang und das manipulierte Byte.
+
+[Weiter zum GGUF-Vergleich mit CLI und striktem Modus](../12-gguf-comparator/README.md)
 
 ## So funktioniert es
 

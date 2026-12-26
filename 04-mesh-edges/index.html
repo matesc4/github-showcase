@@ -133,14 +133,15 @@ const explain = {
   reversed:t('ACB reverses the winding of the front face. On three edges both faces now travel in the same direction.','ACB kehrt die Orientierung der Vorderfläche um. Drei Kanten laufen auf beiden Flächen in derselben Richtung.')
 };
 const colors = {ok:'#056c60',open:'#b43b43',extra:'#8b357c',reversed:'#995800'};
-let mode='open';
+let mode='open', selected='AB';
 function graphic(edges, description) {
   const face = (name,fill) => `<polygon points="${[...name].map(k=>project(k).join(',')).join(' ')}" fill="${fill}"/>`;
   const polygons = mode==='open' ? rear.map((name,i)=>face(name,['#d5e4e9','#acccd1','#e6eeed'][i])).join('') : face(fronts[mode][0],'#d6f5e8');
   const lines = edges.map(({key,state})=>{
     const [x,y]=project(key[0]),[u,v]=project(key[1]);
     const hidden=mode!=='open' && key.includes('D');
-    return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${colors[state]}"
+    const focus=key===selected?`<path data-highlight="${key}" d="M${x} ${y} L${u} ${v}" stroke="#142d46" stroke-width="20" stroke-linecap="round" ${hidden?'stroke-dasharray="9 10"':''}/>`:'';
+    return focus+`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${colors[state]}"
       stroke-width="${state==='ok'?5:10}" ${hidden?'stroke-dasharray="9 10"':''}/>`;
   }).join('');
   const vertices = Object.keys(points).map(k=>{
@@ -149,7 +150,7 @@ function graphic(edges, description) {
     return `<circle cx="${x}" cy="${y}" r="8" fill="#142d46"/>
       <text x="${x+dx}" y="${y+dy}" font-weight="700" font-size="26" fill="#142d46">${k}</text>`;
   }).join('');
-  return `<svg viewBox="0 0 510 365" role="img" aria-label="${description}">${polygons}${lines}${vertices}</svg>`;
+  return `<svg viewBox="0 0 510 365" role="img" aria-label="${description} · ${t("Selected edge","Gewählte Kante")} ${selected}">${polygons}${lines}${vertices}</svg>`;
 }
 function render() {
   const faces=[...fronts[mode],...rear];
@@ -157,15 +158,16 @@ function render() {
   const count=edges.filter(edge=>edge.state!=='ok').length;
   const summary=t('Flagged edges','Auffällige Kanten')+' · '+count+' / '+edges.length;
   const rows=edges.map(({key,dirs,state})=>
-    `<tr><th scope="row">${key}</th><td>${dirs.map(d=>d[0]+'→'+d[1]).join(' · ')}</td>
+    `<tr style="${selected===key?'background:#e5f2ef':''}"><th scope="row">${control('edge'+key,key,selected===key)}</th><td>${dirs.map(d=>d[0]+'→'+d[1]).join(' · ')}</td>
       <td style="font-weight:700;color:${colors[state]}">${states[state]}</td></tr>`).join('');
   demo.innerHTML=`<div class="chips">${Object.keys(names).map(k=>control(k,names[k],k===mode)).join('')}</div>
     <div class="pair" aria-live="polite">
       <section class="card">
-        <h2>${names[mode]}</h2>${graphic(edges,names[mode]+'. '+explain[mode])}
+        <h2>${names[mode]} · ${selected}</h2>${graphic(edges,names[mode]+'. '+explain[mode])}
         <p>${explain[mode]}</p>
       </section>
       <section class="card stack"><h2>${summary}</h2>
+        <p>${t('Select an edge to outline it in the diagram.','Wähle eine Kante, um sie in der Grafik hervorzuheben.')}</p>
         <table><thead><tr><th scope="col">${t('Edge','Kante')}</th><th scope="col">${t('Directions','Richtungen')}</th>
           <th scope="col">${t('Result','Befund')}</th></tr></thead><tbody>${rows}</tbody></table>
         <p class="muted">${t('Faces','Flächen')} · ${faces.join(' / ')}</p>
@@ -173,7 +175,11 @@ function render() {
     </div>
     <p class="card dark">${t('A→B and B→A form a consistent pair. Dashed edges lie behind the front face.','A→B und B→A bilden ein korrektes Paar. Gestrichelte Kanten liegen hinter der Vorderfläche.')}</p>`;
 }
-handleClick(action=>{ mode=action; render(); });
+handleClick(action=>{
+  if(action.startsWith('edge')) selected=action.slice(4);
+  else mode=action;
+  render();
+});
 render();
 </script>
 </body>

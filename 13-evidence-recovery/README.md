@@ -32,3 +32,9 @@ Die Tests führen dieselben Browserskripte in Node mit einem einfachen DOM-Model
 Alle Ein- und Ausgaben sind erfunden und nur für die Dauer der Seite im Arbeitsspeicher vorhanden. Eine Revisionsbezeichnung ist kein kryptografischer Nachweis. Die Demo kennt die erwarteten Ergebnisse und zeigt den Unterschied zwischen Fortschrittshinweis, Erfolgsmeldung und unabhängiger Prüfung. Sie liest und schreibt keine lokalen Dateien, speichert keine Checkpoints über das Neuladen der Seite hinweg, verbindet sich mit keinem Dienst, prüft keinen Agenten und behandelt weder gleichzeitige Schreibzugriffe noch produktiven Wiederanlauf.
 
 Der Quellcode wurde für diese Demonstration neu geschrieben. Siehe die [Repository-Lizenz](../LICENSE).
+
+## Wiederanlauf in einem neuen Prozess
+
+`node --test test.mjs` startet den [Testprozess](restart-worker.mjs) in einem temporären Verzeichnis. Nach A und dem Fortschrittsstand 1 beendet er sich absichtlich mit Code 75. Ein neuer Prozess liest die Dateien, übernimmt A und schreibt B und C. Trotz Fortschrittsstand 3 erkennt ein weiterer Start eine verfälschte Ausgabe A, eine alte Revision B und die fehlende Datei C. Nach der Reparatur sind beim nächsten Start keine Schreibvorgänge für die Ergebnisse nötig.
+
+Die Browserdemo bleibt im Arbeitsspeicher. Der Test verwendet dieselbe Prüflogik und simuliert weder einen Stromausfall noch unterbrochene Dateischreibvorgänge.

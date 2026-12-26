@@ -62,3 +62,5 @@ Die Reihenfolge ist wichtig. Beim Verkleinern fließen benachbarte Pixel ineinan
 ## Interaktion testen
 
 Mit Node.js ab Version 20 führt `node --test test.mjs` den eingebetteten Code in einer vereinfachten Nachbildung der Seite aus. Der Test prüft beide Sprachen ohne Netzwerkzugriff.
+
+Im [Schema zum Pixeltest](index.html?lang=de) unterscheiden sich zwei weiße Bilder nur durch ein rotes oder blaues Rechteck. Der Test prüft zuerst, dass die PNG-Eingaben verschieden sind, und vergleicht nach Abdeckung und Verkleinerung alle Bytes der beiden JPEGs (43 × 26 Pixel).

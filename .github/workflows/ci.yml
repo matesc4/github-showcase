@@ -30,8 +30,41 @@ jobs:
         # Keep the pattern quoted so Node expands it on every platform.
         run: node --test "*/test.mjs"
 
+  data:
+    name: Python tests for SQLite, files and archives
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - name: Check out portfolio
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Python 3.13
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Check streaming JSON Lines diagnostics and totals
+        working-directory: 06-jsonl-check
+        run: python -B -m unittest -v
+      - name: Build the ZIP demo release and verify the independent manifest
+        working-directory: 07-zip-contents
+        run: |
+          python -B release.py
+          python -B -m unittest -v
+      - name: Test SQLite write conflicts
+        working-directory: 09-write-conflicts
+        run: python -B -m unittest -v
+      - name: Test bounded folder inventory
+        working-directory: 10-folder-inventory
+        run: python -B -m unittest -v
+
   photo:
     name: Local image helper tests
+    # Keep the protected check dependent on the full Python suite.
+    needs: data
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -40,6 +73,10 @@ jobs:
       run:
         working-directory: local-photo-prep
     steps:
+      - name: Require successful data checks
+        if: needs.data.result != 'success'
+        working-directory: .
+        run: exit 1
       - name: Check out portfolio
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -51,12 +88,6 @@ jobs:
       - name: Install declared image dependency
         run: 'python -m pip install --disable-pip-version-check --only-binary=:all: --no-deps -r requirements.txt'
       - name: Test image preparation and CLI
-        run: python -B -m unittest -v
-      - name: Test SQLite write conflicts
-        working-directory: 09-write-conflicts
-        run: python -B -m unittest -v
-      - name: Test bounded folder inventory
-        working-directory: 10-folder-inventory
         run: python -B -m unittest -v
 
   readiness:

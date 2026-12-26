@@ -28,6 +28,11 @@ for (const lng of ['en', 'de', '']) {
   assert.doesNotMatch(node('demo').innerHTML, /undefined|NaN/);
   const click = action => node('demo').events.click({detail:1,target:{closest:()=>({dataset:{action}})}});
   assert.ok(node('summary').textContent.includes(de?'Treffer · 1 / 6':'Matches · 1 / 6'));
+  assert.match(node('found').innerHTML,/href="#line-7"/);
+  assert.match(node('demo').innerHTML,/id="line-7"/);
+  click('4');
+  assert.match(node('found').innerHTML,/href="#line-70"/);
+  assert.doesNotMatch(node('found').innerHTML,/href="#line-7"/);
   click('clear'); assert.match(node('summary').textContent,/6 \/ 6/);
   click('1'); assert.match(node('summary').textContent,/2 \/ 6/);
   node('q').value='<img src=x>'; node('q').events.input();

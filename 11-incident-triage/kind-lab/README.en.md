@@ -6,15 +6,15 @@ A new pod is running but fails its readiness check. What happens to the existing
 
 ## Observed result
 
-The table records the 23 December 2026 experiment with kind v0.33.0 and Kubernetes v1.37.0, before the Kustomize and disruption budget checks were added. [GitHub Actions runs](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml) show the results for each revision. Viewing the full log requires signing in to GitHub.
+[CI run 27](https://github.com/matesc4/github-showcase/actions/runs/51946094602/job/160607299244) on 26 December 2026 at 12:16 UTC · [Git revision `ceacc3a`](https://github.com/matesc4/github-showcase/tree/ceacc3a72b17f968e9b123cbb4b7e51264c6c803/11-incident-triage/kind-lab) · kind v0.33.0 · Kubernetes v1.37.0. The [recorded JSON output](run-27.json) covers the run with Kustomize and the PodDisruptionBudget.
 
-| Checkpoint | Observation | HTTP response |
-| --- | --- | --- |
-| Before the change | Two replicas and two endpoints were ready. | `ready` |
-| Rollout stalled | `ProgressDeadlineExceeded`. Both original endpoints were still ready. The new pod was running but not ready. | `ready` |
-| After rollback | The original probe path was restored. Two replicas and two endpoints were ready. | `ready` |
+| Checkpoint | Desired in Git | Deployment probe path | Ready endpoints | HTTP |
+| --- | --- | --- | --- | --- |
+| Before injection | 2 replicas, `/healthz` | `/healthz` | 2 | `ready` |
+| Rollout stalled | 2 replicas, `/healthz` | `/missing` | 2, same pod UIDs | `ready` |
+| After rollback | 2 replicas, `/healthz` | `/healthz` | 2 | `ready` |
 
-The job then removed the cluster. Three successful HTTP samples cannot establish availability between checkpoints.
+The Deployment reported `ProgressDeadlineExceeded`. One extra pod was running with `Ready=False`. The test rolled back to the previously captured Deployment revision. The checkout identifies the Git revision. The JSON summary omits numeric Deployment revisions. Before and after the fault, the probe matched Git and the budget allowed one disruption. The test removed the cluster. **Three successful HTTP samples cannot establish continuous availability.**
 
 ## A GitOps principle in practice
 

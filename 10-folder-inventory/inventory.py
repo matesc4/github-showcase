@@ -13,6 +13,7 @@ class Summary:
     files: int = 0
     size: int = 0
     skipped: int = 0
+    skipped_paths: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     limited: bool = False
 
@@ -59,6 +60,7 @@ def walk(root, limit=32):
                         continue
                     if is_link(info):
                         result.skipped += 1
+                        result.skipped_paths.append(Path(entry.path).relative_to(root).as_posix())
                     elif stat.S_ISDIR(info.st_mode):
                         queue.append(entry.path)
                     elif stat.S_ISREG(info.st_mode):

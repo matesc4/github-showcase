@@ -34,3 +34,14 @@ node --test test.mjs
 ~~~
 
 Tests cover all five comparisons, a known CRC-32 value, a byte changed without updating its CRC, and several damaged headers. A small mock document exercises every case in both languages.
+
+## Release check in CI
+
+In the [CI workflow](../.github/workflows/ci.yml), [release.py](release.py) builds a temporary compressed ZIP with this standalone HTML demo, both previews and the license. Only after closing the archive does the checker read the separate [reference list](release-manifest.json). It compares names, counts and decompressed bytes against the checked-out files. Four negative cases produce readable archives with valid CRCs and one packaging error each. The archive stays local and is removed afterwards.
+
+~~~sh
+python -B release.py
+python -B -m unittest -v
+~~~
+
+This detects packaging errors. It does not authenticate the repository or verify a signature.

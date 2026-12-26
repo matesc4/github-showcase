@@ -25,6 +25,7 @@ for (const lng of ['en', 'de', '']) {
   assert.equal(doc.title, de ? "Wie lange bleibt „Kopiert“ sichtbar?" : "How long should “Copied” stay?");
   assert.equal(node('[hreflang="' + (lng || 'en') + '"]').attrs['aria-current'], 'page');
   assert.ok(node('demo').innerHTML.trim());
+  assert.equal(node('related').innerHTML.split('?lang='+(lng||'en')).length,3);
   assert.doesNotMatch(node('demo').innerHTML, /undefined|NaN/);
   const click = action => node('demo').events.click({detail:1,target:{closest:()=>({dataset:{action}})}});
   click('preset'); click('500'); click('1499');

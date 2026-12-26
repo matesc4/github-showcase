@@ -56,6 +56,8 @@ tr+tr,tbody tr{border-top:1px solid var(--line)}
 mark{color:#08634f;background:#d6f5e8;padding:1px 3px}
 @media(max-width:710px){.pair{grid-template-columns:minmax(0,1fr)}header{padding:16px 0}.brand{gap:7px}.brand svg{width:28px}.stepper{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:400px){body{padding:0 3px 25px}.chips{gap:8px}button{padding:10px}.brand{font-size:.95rem}nav a{padding:7px 10px}table{font-size:.83rem}}
+#log p{padding:8px;scroll-margin:20px;overflow-wrap:anywhere}
+#log p:target{background:#ffefb5;outline:2px solid #995800}
 </style>
 </head>
 <body>
@@ -128,7 +130,15 @@ demo.innerHTML=`<section class="card stack">
     <section class="card"><h2 id="summary" aria-live="polite"></h2><div class="stack" style="margin-top:20px" id="found"></div></section>
     <section class="card"><h2>${t('Why others were excluded','Warum andere ausscheiden')}</h2>
       <div id="skipped" class="stack" style="margin-top:20px"></div></section>
-  </div>`;
+  </div>
+  <section id="log" class="card stack">
+    <h2>${t("Sample import log","Beispiel für ein Importprotokoll")}</h2>
+    <p>${t("NFD splits é into e and a combining accent. Removing the accent gives the search key.",
+      "NFD zerlegt é in e und ein kombinierendes Akzentzeichen. Ohne das Akzentzeichen entsteht der Suchschlüssel.")}</p>
+    <code>Café → Cafe + U+0301 → ${fold("Café")}</code>
+    ${[...data].sort((a,b)=>a.id-b.id).map(({id,title})=>
+      `<p id="line-${id}" tabindex="-1"><code>#${id} · 09:${String(Math.floor(id/60)).padStart(2,'0')}:${String(id%60).padStart(2,'0')}Z · IMPORT · ${title}</code></p>`).join('')}
+  </section>`;
 const input=byId('q');
 function render() {
   const results=search(input.value);
@@ -137,7 +147,7 @@ function render() {
   byId('summary').textContent=t('Matches','Treffer')+' · '+hits.length+' / '+results.length;
   // Only fixed sample labels are rendered. The query stays in the search field.
   byId('found').innerHTML=hits.map(({id,title})=>
-    `<div class="row"><strong><mark>#${id}</mark> ${title}</strong><span class="muted">${fold(title)}</span></div>`
+    `<div class="row"><strong><a href="#line-${id}"><mark>#${id}</mark> ${title} · ${t("Go to line","Zur Zeile")} ↓</a></strong><span class="muted">${fold(title)}</span></div>`
   ).join('') || t('No matches. Try fewer terms.','Keine Treffer. Probiere weniger Begriffe.');
   byId('skipped').innerHTML=misses.map(({id,title,titleOK,idOK})=>{
     const reason = !idOK && !titleOK ? t('ID and title','Kennung und Titel') : !idOK ? t('ID','Kennung') : t('Title','Titel');

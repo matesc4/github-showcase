@@ -109,7 +109,7 @@ function inspectGGUF(bytes) {
   let at = 0;
   function take(n) {
     if (n > bytes.length - at) {
-      throw Object.assign(Error("short"), { needed: n, left: bytes.length - at });
+      throw Object.assign(Error("short"), { needed: n, left: bytes.length - at, offset: bytes.length });
     }
     at += n;
     return at - n;
@@ -117,13 +117,23 @@ function inspectGGUF(bytes) {
   const u32 = () => source.getUint32(take(4), true);
   function bounded64(max) {
     const count = source.getBigUint64(take(8), true);
-    if (count > BigInt(max)) throw Error("limit");
+    if (count > BigInt(max)) throw Object.assign(Error("limit"), { offset: at - 8 });
     return Number(count);
   }
   function text(max) {
     const n = bounded64(max);
     const start = take(n);
-    return decoder.decode(bytes.subarray(start, at));
+    try { return decoder.decode(bytes.subarray(start, at)); }
+    catch (error) {
+      // Only replay a failed field, bounded to 128 bytes. Locate the first
+      // byte the decoder rejects, or the end of an unfinished sequence.
+      const probe = new TextDecoder("utf-8", {fatal:true});
+      let i = start;
+      try {
+        for (; i < at; i++) probe.decode(bytes.subarray(i,i+1), {stream:true});
+      } catch { /* i is the rejected byte */ }
+      throw Object.assign(error, {offset:i});
+    }
   }
   try {
     if (u32() !== 0x46554747) throw Error("magic");
@@ -142,7 +152,7 @@ function inspectGGUF(bytes) {
     if (at !== bytes.length) throw Error("extra");
     return result;
   } catch (error) {
-    throw Object.assign(error, { partial: result, offset: at });
+    throw Object.assign(error, { partial: result, offset: error.offset ?? at });
   }
 }
 
@@ -153,22 +163,24 @@ const copy = {
   "en": {
     "title": "Can you read all three fields?",
     "category": "05   /   GGUF metadata",
-    "intro": "One byte can decide whether a field is complete. Compare three versions of the same tiny binary header, without loading a model.",
+    "intro": "One byte can decide whether a field is complete. Compare four versions of the same tiny binary header, without loading a model.",
     "options": [
       "Remove one byte",
       "Restore the byte",
-      "Inflate the length"
+      "Inflate the length",
+      "Invalid UTF-8"
     ],
     "scope": "This reader handles a small subset of little-endian GGUF v3 with zero tensors. Reading a header says nothing about whether a model runs."
   },
   "de": {
     "title": "Sind alle drei Felder lesbar?",
     "category": "05   /   GGUF-Metadaten",
-    "intro": "Ein Byte entscheidet, ob ein Feld vollständig ist. Vergleiche drei Varianten desselben kleinen Dateikopfs, ohne ein Modell zu laden.",
+    "intro": "Ein Byte entscheidet, ob ein Feld vollständig ist. Vergleiche vier Varianten desselben kleinen Dateikopfs, ohne ein Modell zu laden.",
     "options": [
       "Ein Byte entfernen",
       "Byte ergänzen",
-      "Länge erhöhen"
+      "Länge erhöhen",
+      "Ungültiges UTF-8"
     ],
     "scope": "Der Leser unterstützt einen kleinen Ausschnitt von GGUF v3 in Little-Endian-Reihenfolge mit null Tensoren. Ein lesbarer Kopf sagt nichts über die Lauffähigkeit eines Modells aus."
   }
@@ -193,6 +205,7 @@ function view(which) {
   const bytes = which === 0 ? original.slice(0, -1) : original.slice();
   // Last byte of the final u64 length makes the request exceed the reader's limit.
   if (which === 2) bytes[bytes.length - 6] = 1;
+  if (which === 3) bytes[bytes.length - 2] = 0xff;
   let info, failure;
   try { info = inspectGGUF(bytes); }
   catch (error) { info = error.partial; failure = error; }
@@ -205,22 +218,32 @@ function view(which) {
   if (which === 0) tail.push("—");
   const last = good ? "" : row(mono("general.author"),
     which === 0 ? t("Declared 5 bytes, only 4 remain.","5 Byte angegeben, nur 4 vorhanden.") :
+    which === 3 ? t("FF is invalid in UTF-8.","FF ist in UTF-8 ungültig.") :
     t("Value length exceeds 128 bytes.","Die Länge des Werts übersteigt 128 Byte."),
-    which === 0 ? t("Truncated","Abgeschnitten") : t("Limit reached","Grenze erreicht"), "warning");
+    which === 0 ? t("Truncated","Abgeschnitten") : which === 3 ? "UTF-8" : t("Limit reached","Grenze erreicht"), "warning");
   const data = '<p class="label">' + t("Last value in hex","Letzter Wert als Hexzahlen") + '</p>' +
     '<div class="track">' + tail.map(hex =>
-      '<span class="' + (hex === "—" ? "hot" : which === 2 ? "cold" : "") + '">' + hex + '</span>').join("") + '</div>';
+      '<span class="' + (hex === "—" || hex === "ff" ? "hot" : which === 2 ? "cold" : "") + '">' + hex + '</span>').join("") + '</div>';
   const notes = [
     t("The missing 74 is the letter t in Orbit. The reader stops before decoding an incomplete value.",
       "74 steht für das fehlende t in Orbit. Der Leser stoppt, bevor er den unvollständigen Wert decodiert."),
     t("All text fields are readable. The sample contains no model weights.",
       "Alle Textfelder sind lesbar. Das Beispiel enthält keine Modellgewichte."),
     t("The bytes are still there. A changed length alone is enough for the reader to reject the value.",
-      "Die Bytes sind noch da. Schon die veränderte Längenangabe genügt, damit der Leser den Wert ablehnt.")
+      "Die Bytes sind noch da. Schon die veränderte Längenangabe genügt, damit der Leser den Wert ablehnt."),
+    t("The string has all five bytes. FF replaces the letter i and the decoder stops.",
+      "Alle fünf Byte sind vorhanden. FF ersetzt den Buchstaben i und der Decoder bricht ab.")
   ];
+  const position = !failure ? "" : '<p><strong>'+
+    (which===2?t("Length starts at byte ","Längenfeld ab Byte "):
+      which===0?t("First missing byte ","Erstes fehlendes Byte "):t("Invalid byte ","Ungültiges Byte "))+
+    failure.offset+'</strong>'+(which===2?t(" · changed byte "," · geändertes Byte ")+(bytes.length-6):"")+
+    t(" (zero-based)"," (ab 0 gezählt)")+'</p>';
   return panel(info.fields.length + t(" of "," von ") + info.count + t(" fields read"," Feldern gelesen"),
     subtitle, good ? t("Readable","Lesbar") : t("Read stopped","Lesen gestoppt"),
-    good ? "" : "warning", data + body + last, notes[which]);
+    good ? "" : "warning", data + body + last, position + notes[which]) +
+    '<p><a href="../12-gguf-comparator/index.html?lang='+language+'">'+
+    t("12 · Compare metadata with the GGUF CLI","12 · Metadaten mit der GGUF-CLI vergleichen")+' →</a></p>';
 }
 
 function render() {

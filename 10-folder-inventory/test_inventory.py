@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 import stat
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -10,6 +11,22 @@ from inventory import is_link, walk
 
 
 class InventoryTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux symlink fixture")
+    def test_real_link_to_root_is_counted_once_and_never_followed(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Sub").mkdir()
+            (root / "A.txt").write_bytes(b"hello")
+            (root / "Sub/B.txt").write_bytes(b"example")
+            (root / "Sub/Back").symlink_to("..", target_is_directory=True)
+            self.assertTrue((root / "Sub/Back").samefile(root))
+            report = walk(root, limit=4)
+            self.assertTrue(report.complete)
+            self.assertEqual((report.visits, report.files, report.size), (4, 2, 12))
+            self.assertEqual(report.skipped, 1)
+            self.assertEqual(report.skipped_paths, ["Sub/Back"])
+            self.assertTrue(walk(root, limit=3).limited)
+
     def test_limit_within_one_folder(self):
         with TemporaryDirectory() as temp:
             for index in range(5):

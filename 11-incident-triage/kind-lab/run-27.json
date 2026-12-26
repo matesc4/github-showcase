@@ -1,0 +1,28 @@
+{
+  "lab": "readiness-rollout",
+  "status": "passed",
+  "observedAtUtc": "2026-12-26T12:16:11.331Z",
+  "kind": "v0.33.0",
+  "kubernetes": "v1.37.0",
+  "baseline": {
+    "readyReplicas": 2,
+    "readyEndpoints": 2,
+    "http": "ready",
+    "probeMatchesGit": true,
+    "disruptionsAllowed": 1
+  },
+  "regression": {
+    "oldReadyEndpoints": 2,
+    "newRunningNotReady": 1,
+    "reason": "ProgressDeadlineExceeded",
+    "http": "ready"
+  },
+  "rollback": {
+    "readyReplicas": 2,
+    "readyEndpoints": 2,
+    "http": "ready",
+    "probeMatchesGit": true,
+    "disruptionsAllowed": 1
+  },
+  "cleanup": "completed"
+}

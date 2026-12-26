@@ -1,8 +1,10 @@
 import {openSync, statSync, fstatSync, readSync, closeSync, constants} from "node:fs";
 import core from "./core.js";
 const paths=process.argv.slice(2);
-if(paths.length!==2){
-  console.error("Usage: node compare.mjs LEFT.gguf RIGHT.gguf");process.exitCode=2;
+const strict=paths[0]==="--strict";
+if(strict) paths.shift();
+if(paths.length!==2 || paths.some(path=>path.startsWith("--"))){
+  console.error("Usage: node compare.mjs [--strict] LEFT.gguf RIGHT.gguf");process.exitCode=2;
 } else {
   function prefix(path){
     // Reject devices and pipes before opening; nonblocking open plus fstat also
@@ -19,7 +21,9 @@ if(paths.length!==2){
   }
   try{
     const left=core.parse(prefix(paths[0])),right=core.parse(prefix(paths[1]));
-    console.log(JSON.stringify(core.compare(left,right),null,2));
+    const report=core.compare(left,right);
+    console.log(JSON.stringify(report,null,2));
+    if(strict) process.exitCode=core.strictExitCode(report);
   }catch(e){console.error("Comparison stopped:",e.code||e.message);process.exitCode=1;}
 }
 

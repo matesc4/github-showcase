@@ -222,7 +222,13 @@ function render() {
     button.textContent = text;
     button.setAttribute("aria-pressed", String(index === active));
   });
-  el("output").innerHTML = view(active);
+  el("output").innerHTML = view(active) +
+    '<div class="note"><strong>'+t("For longer logs · Python CLI","Für längere Protokolle · Python-CLI")+
+    '</strong><p><code>python -B check_log.py sample.jsonl</code></p><p>'+
+    t("5 records · 3 valid · syntax error on line 2 · duplicate key on line 4",
+      "5 Zeilen · 3 gültig · Syntaxfehler in Zeile 2 · doppelter Schlüssel in Zeile 4")+
+    '</p><a href="https://github.com/matesc4/github-showcase/blob/main/06-jsonl-check/README'+
+    (language==="de"?"":".en")+'.md">'+t("Run locally","Lokal ausführen")+'</a></div>';
 }
 for (const id of ["en","de"]) el(id).onclick = () => { language = id; render(); };
 render();

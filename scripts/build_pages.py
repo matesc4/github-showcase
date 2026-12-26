@@ -37,20 +37,20 @@ ASSETS = (
 # To update a project, review its standalone HTML and pin both commit and file SHA-256.
 PROJECTS = {
     "linux-service-reliability-lab": (
-        "0cd67e787b2cfe459a45115ddd21df775c017f8e",
+        "547098bde3cf1c70aed422f7bf316dd2e797a033",
         "677c235feef9163200cf531eeca339e11e10f0d95c1e1c297199e42d2bab4e57"),
     "infrastructure-maintenance-preflight": (
-        "e54d35c143df9ece76234f91d556e277dfd04121",
-        "11d620441f866e39814a58a2f46bdc52f0bad0883c4585dd177b71249107dbc3"),
+        "ce3ae0c7aa8f283b502199f38e6cbdaca0967e06",
+        "78e966c375e7842b41448fd3c7ff090ff6e2600003805d067c11807dd62d8514"),
     "gpu-capacity-admission-control": (
-        "265a3070804e117ddd3df03ab51ca2fc91c08e77",
-        "581e3817e937f3d3f106ae4744a26c6d62dec15c719c49e298623daf82eded6b"),
+        "80fe0bb0ce9d839de73fc07991caac8af6b33ca8",
+        "7d445cf8de42f25b266a4fbd4ec37244d1df0ec2609382a91a908e587921e079"),
     "benchmark-quality-telemetry": (
-        "fccd9f78c59f64d10fb447b4151613e767a3b48f",
-        "e7746ec0f388f1246e2fe0d02b0fbaf701a24a2ecddea98bf66524d93c4b86eb"),
+        "2cd4ef3df9e6e805b93322828f0fd49d8146f5b1",
+        "a0c972b243f03397de4df3f4d85205513a2f0c51f1c4494b367fd620c698ef3c"),
     "read-only-mcp-server": (
-        "c02e608db05393efe8265acac8a62df75ff32854",
-        "348712e3cce99f6a2f9dd9540369f770471b68cc481f5e68bc1ec7825bd6186d"),
+        "c171e7858827c8c605d6a0aa95aa6402b394e40a",
+        "5777ad22d2b3ce4b25d7b4e4f01b5d30155f4928e924f85f1579e68b4141fcef"),
 }
 
 

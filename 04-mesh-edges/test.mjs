@@ -35,6 +35,11 @@ for (const lng of ['en', 'de', '']) {
   assert.ok(node('demo').innerHTML.includes(de?'Gleiche Richtung':'Same direction'));
   assert.doesNotMatch(node('demo').innerHTML, /undefined|NaN/);
 
+  for(const key of ['AB','AC','AD','BC','BD','CD']){
+    click('edge'+key);
+    assert.ok(node('demo').innerHTML.includes('data-highlight="'+key+'"'));
+    assert.ok(node('demo').innerHTML.includes('data-action="edge'+key+'" aria-pressed="true"'));
+  }
   const readme = read(de ? 'README.md' : 'README.en.md');
   const svg = de ? 'preview.de.svg' : 'preview.svg';
   assert.ok(readme.includes('](' + svg + ')'));

@@ -31,3 +31,5 @@ node test.mjs
 ```
 
 Die Tests prüfen alte und doppelte Bestätigungen, vertauschte Antworten und identischen Text in verschiedenen Versionen. Die Tests führen das eingebettete JavaScript der Demo aus und prüfen beide Sprachen mit einer vereinfachten DOM-Nachbildung.
+
+**Asynchrone Oberflächen** · [01 Späte Antworten](../01-late-responses/README.md) · [03 Grenzfall · Kopiermeldung](../03-copy-feedback/README.md)
