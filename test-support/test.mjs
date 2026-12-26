@@ -38,10 +38,23 @@ test("gallery supports one shared link while explicit languages keep priority",(
   ]) {
     const demo = {dataset:{page:"example/index.html"}};
     const toggle = {dataset:{lang:expected==="de"?"en":"de"},setAttribute(){}};
+    // Keep element state across language changes, including the selected GitOps phase.
+    const element = () => ({
+      style:{}, setAttribute(key, value){this[key]=value;},
+      replaceChildren(...children){this.children=children;}
+    });
+    const ids = new Map(Array.from(html.matchAll(/\bid="([^"]+)"/g), m=>[m[1],element()]));
+    const measurements = element();
+    const phases = Array.from(html.matchAll(/<button\b[^>]*\bdata-step="(\d+)"/g), m=>({
+      ...element(), dataset:{step:m[1]}
+    }));
+    assert.equal(phases.length, 5);
     const document = {
-      documentElement:{}, getElementById:()=>({}), querySelector:()=>({}),
+      documentElement:{}, getElementById:id=>ids.get(id),
+      createElement:element, createTextNode:textContent=>({textContent}),
+      querySelector:selector=>selector==="[data-measurements]" ? measurements : null,
       querySelectorAll:selector=>({
-        "[data-page]":[demo], "[data-lang]":[toggle]
+        "[data-page]":[demo], "[data-lang]":[toggle], "[data-step]":phases
       }[selector] || [])
     };
     runInNewContext(script, {
@@ -50,8 +63,20 @@ test("gallery supports one shared link while explicit languages keep priority",(
     });
     assert.equal(document.documentElement.lang, expected);
     assert.equal(demo.href, "example/index.html?lang="+expected);
+    assert.equal(measurements.href, "Messung.html?lang="+expected);
+    assert.equal(ids.get("live").textContent, "cfg-a");
+    phases[2].onclick();
+    assert.equal(ids.get("live").textContent, "Patch");
     toggle.onclick();
     assert.equal(document.documentElement.lang, toggle.dataset.lang);
     assert.equal(demo.href, "example/index.html?lang="+toggle.dataset.lang);
+    assert.equal(measurements.href, "Messung.html?lang="+toggle.dataset.lang);
+    assert.equal(phases[2]["aria-pressed"], "true");
+    assert.equal(ids.get("fault").style.display, "inline");
+    assert.equal(ids.get("graphTitle").textContent,
+      toggle.dataset.lang==="de" ? "G2 · Manuelle Änderung" : "G2 · Manual change");
+    phases[3].onclick();
+    assert.equal(ids.get("live").textContent, "cfg-b");
+    assert.equal(ids.get("fault").style.display, "none");
   }
 });
