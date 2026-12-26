@@ -34,6 +34,14 @@ class IncidentLabs(unittest.TestCase):
         self.python(str(VM / "verify_cluster.py"))
         receipt = json.loads((VM / "receipt.json").read_bytes())
         events = receipt["observation"]["events"]
+        portfolio = (ROOT.parent / "index.html").read_text("utf-8")
+        self.assertIn(events[1]["revision"][:10], portfolio)
+        labels = {"blue": "cfg-a", "green": "cfg-b", "violet": "Patch"}
+        self.assertEqual(re.findall(r"\['(G\d)','([^']+)','([^']+)'", portfolio),
+                         [(stage, labels[desired], labels[event["value"]])
+                          for stage, desired, event in zip(
+                              ("G1", "G2", "G2", "G2", "G3"),
+                              ("blue", "green", "green", "green", "blue"), events, strict=True)])
         html = (ROOT / "labs/index.html").read_text("utf-8")
         self.assertIn(f'<code>{receipt["run_id"]}</code>', html)
         self.assertEqual(re.findall(r"<code>([a-z]+)</code><small>RV ([0-9]+)</small>", html),
@@ -46,6 +54,14 @@ class IncidentLabs(unittest.TestCase):
         html = (ROOT / "labs/index.html").read_text("utf-8")
         runs, _ = json.JSONDecoder().raw_decode(html.split("const runs=", 1)[1])
         self.assertEqual(len(runs), 10)
+        measurements = (ROOT.parent / "Messung.html").read_text("utf-8")
+        points = re.findall(r'--x:([\d.]+)%"></td><td class="value"><span lang="de">([\d,]+)'
+                            r'</span><span lang="en">([\d.]+)</span>', measurements)
+        self.assertEqual(len(points), len(runs))
+        for (x, de, en), run in zip(points, runs, strict=True):
+            self.assertAlmostEqual(float(x), (run["first"] - 96) * 25)
+            self.assertEqual(en, f'{run["first"]:.1f}')
+            self.assertEqual(de, en.replace(".", ","))
         for offset, system, label in ((0, "windows", "Windows"), (5, "linux", "Ubuntu · WSL")):
             data = json.loads((EVIDENCE / f"failover-{system}.json").read_bytes())
             self.assertEqual(data["system"], system)

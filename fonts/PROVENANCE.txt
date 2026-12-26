@@ -1,0 +1,29 @@
+IBM Plex
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+SIL Open Font License 1.1 (OFL.txt)
+https://github.com/IBM/plex/tree/8b06138d4db20ddf4436d25717e9e6fe0be7ed7f
+Complete static TrueType files and original license, unmodified.
+
+OFL.txt
+https://raw.githubusercontent.com/IBM/plex/8b06138d4db20ddf4436d25717e9e6fe0be7ed7f/LICENSE.txt
+SHA256 7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da
+
+IBMPlexMono-Bold.ttf  v2.005
+https://raw.githubusercontent.com/IBM/plex/8b06138d4db20ddf4436d25717e9e6fe0be7ed7f/packages/plex-mono/fonts/complete/ttf/IBMPlexMono-Bold.ttf
+SHA256 74e5eedcfa4596497d34e19023cabdabd3a8c852b903007a5654a59591a72ffb
+
+IBMPlexMono-Regular.ttf  v2.005
+https://raw.githubusercontent.com/IBM/plex/8b06138d4db20ddf4436d25717e9e6fe0be7ed7f/packages/plex-mono/fonts/complete/ttf/IBMPlexMono-Regular.ttf
+SHA256 7c6fbddca4b700be918f5f6183d9bd4464fa427fe435f0b480d77fe2bb8c5a43
+
+IBMPlexSans-Bold.ttf  v3.006
+https://raw.githubusercontent.com/IBM/plex/8b06138d4db20ddf4436d25717e9e6fe0be7ed7f/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Bold.ttf
+SHA256 22f59d358e8b9b9fb38ac6ee26a7ea7263ffa1c89a9056c101acff5add91f5d6
+
+IBMPlexSans-Regular.ttf  v3.006
+https://raw.githubusercontent.com/IBM/plex/8b06138d4db20ddf4436d25717e9e6fe0be7ed7f/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf
+SHA256 b47ebd72b5ce53b60f909033ff84d6fc12358cc147e2981f8c321ad3f36246b6
+
+IBMPlexSans-SemiBold.ttf  v3.006
+https://raw.githubusercontent.com/IBM/plex/8b06138d4db20ddf4436d25717e9e6fe0be7ed7f/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-SemiBold.ttf
+SHA256 c51119b25f4a296da2b66edf3201b9aa1735091ed7efc1fca0313346f3851a4d

@@ -119,3 +119,5 @@ Die [Website-Tests](scripts/test_incident_labs.py) prüfen die beiden Labs offli
 ## Lizenz
 
 Die [MIT-Lizenz](LICENSE) gilt für den eigenen Code, die Tests, Anleitungen, Illustrationen und erfundenen Beispieldaten in diesem Repository. Du darfst sie anpassen und auch kommerziell nutzen. Übernimm den Urheberrechts- und Erlaubnisvermerk in alle Kopien oder wesentlichen Teile. Für externe Abhängigkeiten wie Pillow gelten deren eigene Lizenzen.
+
+Die eingebetteten [IBM-Plex-Schriften](fonts/PROVENANCE.txt) stehen unter der [SIL Open Font License 1.1](fonts/OFL.txt).
