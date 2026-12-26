@@ -81,4 +81,8 @@ function render(){
   });
 }
 byId('lang').onclick=()=>{en=!en;render();if(location.protocol==='https:' || location.protocol==='http:')history.replaceState(null,'','?lang='+document.documentElement.lang+location.hash)};run.onchange=render;render();
+// Some sites strip #failover from shared links. Leave explicit anchors to the browser.
+if (pref === 'auto') requestAnimationFrame(() => {
+  if (!location.hash) byId('failover').scrollIntoView();
+});
 </script></body></html>
