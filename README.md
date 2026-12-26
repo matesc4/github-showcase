@@ -2,23 +2,23 @@
 
 # Linux & Platform Engineering
 
-**[Open demo](https://matesc4.github.io/github-showcase/?lang=en#labs)** · [Core logic](11-incident-triage/kind-lab/run.mjs) · [Tests](11-incident-triage/kind-lab/test.mjs) · [Measurements](https://matesc4.github.io/github-showcase/Messung.html?lang=en) · [GitHub Actions](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml)
+**[Explore the operational cases](https://matesc4.github.io/github-showcase/?lang=en#labs)** · [Core logic](11-incident-triage/kind-lab/run.mjs) · [Tests](11-incident-triage/kind-lab/test.mjs) · [Measurements](https://matesc4.github.io/github-showcase/Messung.html?lang=en) · [GitHub Actions](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml)
 
-I supported Linux and OpenShift in production. In my own test environments, I show how I investigate incidents and verify recovery.
+**Matej Š.** · I supported Linux and OpenShift in production. These labs show how I test recovery.
 
 ## Three operational decisions
 
 | Project or lab | What to investigate | Try it |
 | --- | --- | --- |
+| **[Kubernetes in a test cluster](11-incident-triage/kind-lab/README.en.md)** | The new pod is running but the rollout has stalled. Which endpoints are still ready? | [Three checkpoints](11-incident-triage/kind-lab/README.en.md#observed-result) · [Triage demo](https://matesc4.github.io/github-showcase/11-incident-triage/index.html?lang=en) |
 | **[Check the Linux service response](https://github.com/matesc4/linux-service-reliability-lab)** | The service is running again. Does it reply correctly? | [Open demo](https://matesc4.github.io/github-showcase/projects/linux-service-reliability-lab/index.html?lang=en) · [ZIP](https://github.com/matesc4/linux-service-reliability-lab/archive/refs/heads/main.zip) |
-| **[Roll back a deployment](11-incident-triage/kind-lab/README.en.md#observed-result)** | The new pod is running. Which endpoints are still ready? | [Observations](11-incident-triage/kind-lab/README.en.md#observed-result) · [Open triage](https://matesc4.github.io/github-showcase/11-incident-triage/index.html?lang=en) |
 | **[Approve maintenance](https://github.com/matesc4/infrastructure-maintenance-preflight)** | The update fits the maintenance window. Does the rollback fit too? | [Open demo](https://matesc4.github.io/github-showcase/projects/infrastructure-maintenance-preflight/index.html?lang=en) · [ZIP](https://github.com/matesc4/infrastructure-maintenance-preflight/archive/refs/heads/main.zip) |
 
-**Kubernetes in a test cluster.** Both original endpoints stayed ready during a deliberately stalled rollout. The HTTP probe returned `ready` before the change, during the stall and after rollback. Three samples cannot establish continuous availability. [Observations and limits](11-incident-triage/kind-lab/README.en.md) · [Security policy](SECURITY.md)
+**[Kubernetes test run 27](https://github.com/matesc4/github-showcase/actions/runs/51946094602/job/160607299244)** · Both original endpoints stayed ready during a deliberately stalled rollout. The HTTP probe returned `ready` before the change, during the stall and after rollback. Three samples cannot establish continuous availability. [Run record](11-incident-triage/kind-lab/run-27.json) · [Security policy](SECURITY.md)
 
 ## Two more incident triage experiments
 
-- **[GitOps with Argo CD](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=en#gitops)** · On an isolated K3s node, Argo CD repaired a deliberate ConfigMap edit without a new commit. A later commit restored the original desired value. [Code and run receipt](11-incident-triage/argocd-lab/README.en.md)
+- **[GitOps with Argo CD](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=en#gitops)** · On an isolated K3s node, Argo CD repaired a deliberate ConfigMap edit without a new commit. A later commit restored the original desired value. [Interactive diagram](https://matesc4.github.io/github-showcase/?lang=en#gitops) · [Code and run receipt](11-incident-triage/argocd-lab/README.en.md)
 - **[Process failover](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=en#failover)** · One of 32 requests failed in each run. [Ten runs on one host](https://matesc4.github.io/github-showcase/Messung.html?lang=en) measured 96.3–99.3 ms until the first valid standby response, including the wait for the next probe. [Experiment and measurements](11-incident-triage/failover-lab/README.en.md)
 
 ## From diagnosis to a customer decision
@@ -28,7 +28,7 @@ I supported Linux and OpenShift in production. In my own test environments, I sh
 
 ## Archive · 21 work samples
 
-The [gallery](https://matesc4.github.io/github-showcase/?lang=en) contains 21 bilingual work samples. Five standalone projects complement 16 exercises. Kubernetes triage is one of those 16 and includes both recovery experiments.
+The [gallery](https://matesc4.github.io/github-showcase/?lang=en#archive) contains 21 bilingual work samples. Five standalone projects complement 16 exercises. Kubernetes triage is one of those 16 and includes both recovery experiments.
 
 [Download the gallery and 16 exercises](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip) · Extract the ZIP and open `index.html`. The five standalone projects have separate downloads. The showcase license applies to this repository only.
 

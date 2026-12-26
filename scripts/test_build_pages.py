@@ -1,5 +1,6 @@
 """Exercise the actual local gallery and assets without accessing the network."""
 import hashlib
+import json
 import re
 import tempfile
 import unittest
@@ -100,11 +101,24 @@ class Pages(unittest.TestCase):
 
     def test_three_entries_and_archive(self):
         html = (site.ROOT / "index.html").read_text("utf8")
-        cases = html.split('<section id="labs"', 1)[1].split('<details class="reports">', 1)[0]
-        self.assertEqual(cases.count('<article>'), 3)
-        self.assertIn("linux-service-reliability-lab", cases)
-        self.assertIn("11-incident-triage/kind-lab/", cases)
-        self.assertIn("infrastructure-maintenance-preflight", cases)
+        cases = html.split('<section id="labs"', 1)[1].split('</section>', 1)[0]
+        archive = html.split('id="archive"', 1)[1].split('<script>', 1)[0]
+        self.assertEqual(len(re.findall(r'<article\b', cases)), 3)
+        self.assertEqual(archive.count("data-core"), 3)
+        tables = [(site.ROOT / name).read_text("utf8").split("| --- | --- | --- |", 1)[1].split("\n\n", 1)[0]
+                  for name in ("README.md", "README.de.md")]
+        for content in (cases, archive, *tables):
+            self.assertLess(content.index("11-incident-triage/kind-lab/"),
+                            content.index("linux-service-reliability-lab"))
+            self.assertLess(content.index("linux-service-reliability-lab"),
+                            content.index("infrastructure-maintenance-preflight"))
+        for section in (cases, archive):
+            self.assertIn('data-lab href=', section)
+        self.assertEqual(html.count('id="diagram"'), 1)
+        self.assertLess(html.index(cases), html.index('id="gitops"'))
+        self.assertLess(html.index('id="gitops"'), html.index('id="diagram"'))
+        self.assertLess(html.index('id="diagram"'), html.index('id="archive"'))
+        self.assertEqual(re.findall(r'<button type="button" data-step="(\d)"', html), list("01234"))
         self.assertLess(html.index('id="archive"'), html.index('<details class="topics">'))
         self.assertIn('README.md#beobachtetes-ergebnis', html)
         self.assertIn('README.en.md#observed-result', html)
@@ -113,6 +127,23 @@ class Pages(unittest.TestCase):
         self.assertEqual(html.count('<article data-group="data">'), 6)
         self.assertIn("09:14:16", html)
         self.assertNotRegex(html, r"cfg-a|cfg-b")
+
+    def test_featured_kubernetes_evidence(self):
+        lab = site.ROOT / "11-incident-triage" / "kind-lab"
+        run = json.loads((lab / "run-27.json").read_text("utf8"))
+        html = (site.ROOT / "index.html").read_text("utf8")
+        featured = html.split('<section id="labs"', 1)[1].split('</article>', 1)[0]
+        self.assertIn("actions/runs/51946094602/job/160607299244", featured)
+        self.assertIn("11-incident-triage/kind-lab/run.mjs", featured)
+        self.assertIn("Drei Messpunkte", featured)
+        self.assertIn("Three checkpoints", featured)
+        rows = re.findall(r"<tr[^>]*>(.*?)</tr>", featured.split("<tbody>", 1)[1])
+        self.assertEqual(len(rows), 3)
+        for row, phase, probe in zip(rows, ("baseline", "regression", "rollback"),
+                                     ("/healthz", "/missing", "/healthz")):
+            count_key = "oldReadyEndpoints" if phase == "regression" else "readyEndpoints"
+            self.assertEqual(re.findall(r"<td>(.*?)</td>", row),
+                             [probe, str(run[phase][count_key]), run[phase]["http"]])
 
     def test_refuses_stale_output(self):
         self.out.mkdir()
