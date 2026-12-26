@@ -28,6 +28,27 @@ test("unexpected attributes, malformed closures and extra scripts fail closed",(
   ]) assert.throws(()=>fixtureScripts(markup,['<script>']));
 });
 
+test("kind lab routes shared links only to its two guides and keeps a manual fallback",()=>{
+  const html = readFileSync(new URL("../11-incident-triage/kind-lab/index.html", import.meta.url), "utf8");
+  const [script] = fixtureScripts(html, ["<script>"]);
+  const base = "https://github.com/matesc4/github-showcase/blob/main/11-incident-triage/kind-lab/";
+  const links = new Map(Array.from(html.matchAll(/<a id="(de|en)"[^>]* href="([^"]+)"/g),
+    m=>[m[1], {href:m[2]}]));
+  for (const [search, language, expected] of [
+    ["?lang=auto","de-AT","README.md"], ["?lang=auto","de","README.md"],
+    ["?lang=auto","fr","README.en.md"], ["?lang=en","de-DE","README.en.md"],
+    ["?lang=de","en","README.md"], ["?lang=auto&url=https://example.org","en","README.en.md"],
+    ["?lang=https://example.org","en",null], ["","de",null]
+  ]) {
+    const destinations = [];
+    runInNewContext(script, {
+      document:{getElementById:id=>links.get(id)}, URLSearchParams, navigator:{language},
+      location:{search, replace:href=>destinations.push(href)}
+    });
+    assert.deepEqual(destinations, expected ? [base+expected] : []);
+  }
+});
+
 test("gallery supports one shared link while explicit languages keep priority",()=>{
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const [script] = fixtureScripts(html, ["<script>"]);

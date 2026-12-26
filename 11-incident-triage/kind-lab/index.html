@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Kubernetes · Readiness &amp; Rollback</title>
+<style>
+body{margin:0;color:#142e44;background:#f5f4ed;font:1rem/1.5 system-ui,sans-serif}
+main{width:min(32rem,90%);margin:10vh auto}
+h1{font-size:clamp(1.5rem,5vw,2rem);line-height:1.2}
+a{color:#08665c;display:inline-block;padding:.65rem 0;font-weight:600}
+a:focus-visible{outline:3px solid #df922d;outline-offset:3px}
+nav{display:grid;gap:.5rem;margin-bottom:1rem}
+nav a{background:#fff;border:1px solid #d5dad8;border-radius:.75rem;padding:1rem}
+</style>
+</head>
+<body>
+<main>
+  <strong>Kubernetes · kind</strong>
+  <h1>Readiness &amp; Rollback</h1>
+  <nav aria-label="GitHub">
+    <a id="de" lang="de" hreflang="de" href="https://github.com/matesc4/github-showcase/blob/main/11-incident-triage/kind-lab/README.md">Deutsch · Lab auf GitHub ↗</a>
+    <a id="en" lang="en" hreflang="en" href="https://github.com/matesc4/github-showcase/blob/main/11-incident-triage/kind-lab/README.en.md">English · Lab on GitHub ↗</a>
+  </nav>
+  <a href="../../index.html?lang=auto#labs">← Portfolio</a>
+</main>
+<script>
+// Only the two fixed README links above are destinations. Each offers a language switch.
+const requested = new URLSearchParams(location.search).get('lang');
+if (requested === 'auto' || requested === 'de' || requested === 'en') {
+  const german = requested === 'de' || (requested === 'auto' && /^de(?:-|$)/i.test(navigator.language));
+  location.replace(document.getElementById(german ? 'de' : 'en').href);
+}
+</script>
+</body>
+</html>

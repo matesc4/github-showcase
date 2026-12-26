@@ -17,15 +17,17 @@ class Pages(unittest.TestCase):
         self.out = Path(work.name) / "site"
 
     def test_artifact_and_gallery(self):
-        sample = ('<style></style><main><script>document.documentElement.lang=lang;'
+        sample = ('<style></style><main><script>'
+                  'let lang=new URLSearchParams(location.search).get("lang")==="en"?"en":"de";'
+                  'document.documentElement.lang=lang;'
                   'guide.href=t("README.md","README.de.md");</script></main>')
         with patch.object(site, "fetch_project", return_value=sample) as download:
             site.build(site.ROOT, self.out)
         self.assertCountEqual([c.args[0] for c in download.call_args_list], site.PROJECTS)
         files = [p for p in self.out.rglob("*") if p.is_file()]
-        self.assertEqual(len(files), 65)
+        self.assertEqual(len(files), 66)
         self.assertCountEqual([p.suffix for p in files],
-                              [".html"] * 24 + [".svg"] * 30 + [".jpg", ".png", ".js"]
+                              [".html"] * 25 + [".svg"] * 30 + [".jpg", ".png", ".js"]
                               + [".ttf"] * 5 + [".css", ".txt", ".txt"])
         gallery = (self.out / "index.html").read_text("utf-8")
         self.assertIn("const hosted = true;", gallery)
@@ -74,9 +76,27 @@ class Pages(unittest.TestCase):
                 self.assertNotRegex(text, r"""['"]README(?:\.de|\.en)?\.md['"]""")
         for slug, (commit, _) in site.PROJECTS.items():
             text = (self.out / "projects" / slug / "index.html").read_text("utf-8")
+            auto = slug in ("linux-service-reliability-lab", "infrastructure-maintenance-preflight")
+            self.assertEqual(text.count('requestedLang === "auto"'), int(auto))
+            self.assertEqual(text.count('navigator.language'), int(auto))
             for lang, name in (("en", "README.md"), ("de", "README.de.md")):
                 self.assertIn(f"../../index.html?lang={lang}", text)
                 self.assertIn(f"{site.GITHUB}/{slug}/blob/{commit}/{name}", text)
+
+    def test_requires_review_of_changed_project_language_logic(self):
+        for slug in ("linux-service-reliability-lab", "infrastructure-maintenance-preflight"):
+            with self.assertRaisesRegex(ValueError, "Review demo language selector"):
+                site.web_demo("<header></header><script>document.documentElement.lang='de'</script>", slug)
+
+    def test_kind_lab_language_links(self):
+        lab = "11-incident-triage/kind-lab/"
+        html = (site.ROOT / lab / "index.html").read_text("utf-8")
+        base = site.SHOWCASE + lab
+        self.assertEqual(re.findall(r'href="(https?://[^"]+)"', html),
+                         [base + "README.md", base + "README.en.md"])
+        for name, other in (("README.md", "README.en.md"), ("README.en.md", "README.md")):
+            guide = (site.ROOT / lab / name).read_text("utf-8")
+            self.assertIn(f"]({other})", guide.splitlines()[0])
 
     def test_three_entries_and_archive(self):
         html = (site.ROOT / "index.html").read_text("utf8")
