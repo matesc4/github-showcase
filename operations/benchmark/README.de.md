@@ -12,6 +12,28 @@ Bei einem privaten Modellvergleich brach ein Lauf ab, weil beim Erfassen von Wer
 
 Code, Tests und Dokumentation sind mit KI-Unterstützung entstanden. Das Beispiel übernimmt aus dem Praxisfall nur die Gesamtzahlen. Antworten und Zeitwerte sind frei erfunden. Es läuft offline mit der Standardbibliothek von Python ab Version 3.10 und braucht weder private Daten noch ein Modell. In diesem Verzeichnis ausführen.
 
+### Prozess abbrechen und mit gespeicherten Daten fortfahren
+
+Einen noch nicht vergebenen Verzeichnisnamen wählen. Die drei Befehle einzeln ausführen. **Der erste Befehl endet absichtlich mit Rückgabecode 75.** Jeder Befehl startet einen neuen Python-Prozess.
+
+```sh
+python -B recovery.py --interrupt demo-run
+python -B recovery.py --resume demo-run
+python -B recovery.py --resume demo-run
+```
+
+| Prozess | Erwarteter Auszug aus der Ausgabe | Gespeicherte Zeilen |
+| --- | --- | --- |
+| Abbruch | `Interrupted \| checkpoint 101/160 \| response 102 uncommitted` | 101 |
+| Erster Wiederanlauf | `Added 59 \| unchanged 101` | 160 |
+| Zweiter Wiederanlauf | `Added 0 \| unchanged 101` | 160 |
+
+Der erste Prozess speichert 101 Zeilen in `demo-run/results.sqlite3` und schreibt ihre Schlüssel und SHA-256-Prüfsummen in die separate Datei `demo-run/checkpoint.json`. Dann fügt er Antwort 102 in einer neuen Transaktion ein. Noch vor dem Commit beendet `os._exit(75)` den Prozess abrupt. SQLite verwirft die unbestätigte Änderung beim Wiederöffnen. Jeder Wiederanlauf liest die gespeicherte Prüfliste ein und prüft den Datenbestand, bevor er Antworten ergänzt.
+
+Das Programm lehnt vorhandene Verzeichnisse beim Anlegen eines Laufs ab. Fehlt beim Wiederanlauf die Datenbank, stimmt die SQLite-Anwendungskennung nicht oder ist die Prüfliste fehlerhaft, endet der Versuch mit Rückgabecode 1. Mit `python -B -m unittest -v test_restart` lassen sich die Fehlerfälle in temporären Verzeichnissen prüfen. Die Tests decken eine abgeschnittene Prüfliste, doppelte Einträge, eine falsche Prüfsumme und einen geänderten Datensatz ab. Außerdem vergleichen sie nach dem zweiten Wiederanlauf jede Zeile.
+
+### Schnelltest im Arbeitsspeicher
+
 ```sh
 python -B recovery.py
 python -B -m unittest
@@ -46,7 +68,7 @@ Jeder Befehl startet mit einer eigenen SQLite-Datenbank im Arbeitsspeicher. In a
 2. Innerhalb einer Schreibtransaktion prüft es die ursprünglichen Schlüssel und Prüfsummen und gleicht die vorhandenen Schlüssel mit dem Versuchsplan ab. Der gemeinsame Primärschlüssel aus Modell und Runde verhindert Duplikate.
 3. Es ergänzt nur offene Kombinationen und prüft vor dem Speichern den gesamten Lauf. Ein Test beschädigt beim Einfügen absichtlich eine neue Zeile und prüft, ob die Datenbank alle Ergänzungen zurücknimmt.
 
-Die Simulation läuft in einem Prozess. Sie setzt eine vertrauenswürdige Prüfliste voraus und kann spätere künstliche Antworten zum Abgleich erneut erzeugen. Ein echter Neustart braucht dauerhaft gespeicherte Daten und eine separat geschützte Prüfliste. Reale Modellantworten können bei einer Wiederholung abweichen.
+Der Standardaufruf und die Webansicht laufen im Arbeitsspeicher. Der Test mit Dateien deckt einen Prozessabbruch ab. Ein Stromausfall liegt außerhalb des Tests. Beide Varianten setzen eine vertrauenswürdige Prüfliste voraus. Wer beide Dateien ändern kann, könnte die Nachweise ersetzen. Im realen Betrieb sollte die Prüfliste daher gesondert geschützt sein. Nur im synthetischen Beispiel lassen sich die späteren Antworten zum Vergleich exakt nachbilden.
 
 Verwandte Beispiele sind die [Wiederherstellung von Dateibeständen](../../13-evidence-recovery/README.md) und die [Auswertung von Benchmark-Telemetrie](https://github.com/matesc4/benchmark-quality-telemetry/blob/main/README.de.md).
 

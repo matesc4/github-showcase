@@ -1,74 +1,96 @@
-"""Small offline checks inspired by a private Linux/WSL setup. Python 3.11+."""
-from datetime import datetime
+"""Run the recovery, startup and export exercises with Python 3.11+."""
 from contextlib import closing
+from datetime import datetime
 import json
 from pathlib import Path
 import sqlite3
 import tempfile
 
+from decisions import compare_inventory, query, readiness, review
+from startup import Scenario, diagnose
+
 
 def inventory(connection, cutoff):
-    """Use UTC-aware timestamps and compare individual records, including the boundary."""
+    """Compare UTC-aware instants, including the boundary."""
     rows = connection.execute("SELECT id, created, amount FROM orders")
     return {key: amount for key, when, amount in rows
             if datetime.fromisoformat(when) <= cutoff}
 
 
-def restore_check(path, expected, cutoff):
-    with closing(sqlite3.connect(path.resolve(strict=True).as_uri() + "?mode=ro", uri=True)) as db:
-        if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):
-            raise ValueError("integrity check failed")
-        actual = inventory(db, cutoff)
-    return sorted(k for k in set(expected) | set(actual) if expected.get(k) != actual.get(k))
+def _read_only(path):
+    return sqlite3.connect(path.resolve(strict=True).as_uri() + "?mode=ro", uri=True)
+
+
+def _backup_to_new_file(source, path):
+    with path.open("xb"):
+        pass
+    with closing(sqlite3.connect(path)) as destination:
+        source.backup(destination)
 
 
 def sample_snapshot(path):
-    with path.open("xb"):
-        pass
-    source = sqlite3.connect(":memory:")
-    source.execute("CREATE TABLE orders(id TEXT PRIMARY KEY, created TEXT, amount INTEGER)")
-    source.executemany("INSERT INTO orders VALUES(?,?,?)", [
-        ("A", "2026-01-10T09:00:00Z", 50), ("B", "2026-01-10T11:00:00+01:00", 50),
-        ("C", "2026-01-10T10:00:01Z", 30)])
-    source.commit()
-    dest = sqlite3.connect(path)
-    try:
-        source.backup(dest)
-    finally:
-        dest.close()
-        source.close()
+    with closing(sqlite3.connect(":memory:")) as source:
+        source.execute("CREATE TABLE orders(id TEXT PRIMARY KEY, created TEXT, amount INTEGER)")
+        source.executemany("INSERT INTO orders VALUES(?,?,?)", [
+            ("A", "2026-01-10T09:00:00Z", 50),
+            ("B", "2026-01-10T11:00:00+01:00", 50),
+            ("C", "2026-01-10T10:00:01Z", 30)])
+        source.commit()
+        _backup_to_new_file(source, path)
 
 
-def readiness(service, dependency, expected_version, observed_version):
-    if not dependency:
-        return "wait_for_dependency"
-    if service != "active":
-        return "check_startup"
-    return "probe_service" if observed_version == expected_version else "review_config"
+def restore_snapshot(snapshot, directory):
+    """Restore from a read-only backup into a new directory. Close both handles."""
+    with closing(_read_only(snapshot)) as source:
+        directory.mkdir()
+        restored = directory / "orders.sqlite"
+        _backup_to_new_file(source, restored)
+    return restored
 
 
-def query(profile, tool, snapshot):
-    """An offline allow-list model. The caller provides a pre-authenticated role."""
-    fields = {"status": "ready", "diagnostics": "last_check", "history": "samples",
-              "report": "summary"}
-    if profile != "operator" or tool not in fields:
-        raise PermissionError("not allowed")
-    return {fields[tool]: snapshot[fields[tool]]}
+def verify_restored(path, expected, cutoff):
+    with closing(_read_only(path)) as db:
+        if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+            raise ValueError("integrity check failed")
+        actual = inventory(db, cutoff)
+    return compare_inventory(expected, actual)
 
 
-def review(sections, required=("findings", "source", "decision")):
-    missing = [k for k in required if not isinstance(sections.get(k), str) or not sections[k].strip()]
-    return {"export_allowed": not missing, "missing": missing}
+def restore_check(path, expected, cutoff):
+    with tempfile.TemporaryDirectory() as work:
+        restored = restore_snapshot(path, Path(work) / "restored")
+        return verify_restored(restored, expected, cutoff)
+
+
+def export_report(sections, destination):
+    """Write a new plain-text report only after an explicit release."""
+    fields = dict(sections)
+    if not review(fields)["export_allowed"]:
+        raise PermissionError("report incomplete or not approved")
+    report = "\n".join(f"{key.title()}: {fields[key]}" for key in ("findings", "source", "decision"))
+    with destination.open("x", encoding="utf-8") as output:
+        output.write(report + "\n")
+    return destination
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as work:
-        copy = Path(work) / "snapshot.sqlite"
-        sample_snapshot(copy)
+        snapshot = Path(work) / "snapshot.sqlite"
+        sample_snapshot(snapshot)
+        cutoff = datetime.fromisoformat("2026-01-10T10:00:00Z")
+        mismatch = restore_check(snapshot, {"A": 40, "B": 60}, cutoff)
+        report = {"findings": f"Mismatched orders: {', '.join(mismatch)}",
+                  "source": "Recovery drill", "decision": "hold"}
+        destination = Path(work) / "report.txt"
+        try:
+            export_report(report, destination)
+        except PermissionError:
+            print("Hold blocked export:", not destination.exists())
+        export_report(dict(report, decision="approve"), destination)
+        print(destination.read_text(encoding="utf-8"))
         print(json.dumps({
-            "restore_mismatch": restore_check(copy, {"A": 40, "B": 60},
-                                              datetime.fromisoformat("2026-01-10T10:00:00Z")),
-            "startup": readiness("active", True, 2, 1),
+            "restore_mismatch": mismatch,
+            "startup": diagnose(Scenario(version=1)),
+            "startup_after_update": diagnose(Scenario()),
             "read_only": query("operator", "status", {"ready": True, "other": 17}),
-            "document": review({"findings": "Probe failed", "source": "Fixture 1"})
         }, indent=2))
