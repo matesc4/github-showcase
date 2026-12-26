@@ -38,8 +38,8 @@ ASSETS = (
 # To update a project, review its standalone HTML and pin both commit and file SHA-256.
 PROJECTS = {
     "linux-service-reliability-lab": (
-        "547098bde3cf1c70aed422f7bf316dd2e797a033",
-        "677c235feef9163200cf531eeca339e11e10f0d95c1e1c297199e42d2bab4e57"),
+        "6f46c615e60ed956a15bd617805fce241bd0e5b6",
+        "e0e4bc7fb68f0e9ea5c1903f79050356e60f7b49bd77d900ea27e7e52231bc49"),
     "infrastructure-maintenance-preflight": (
         "ce3ae0c7aa8f283b502199f38e6cbdaca0967e06",
         "78e966c375e7842b41448fd3c7ff090ff6e2600003805d067c11807dd62d8514"),
