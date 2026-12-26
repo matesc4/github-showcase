@@ -30,11 +30,13 @@
 
 [Eight operational questions](operations/README.md) · [DNS fallback](operations/dns/README.md) · [Resume a model comparison](operations/benchmark/README.md) · [Restore and release checks](operations/controls/README.md)
 
-## Archive · 21 work samples
+[Benchmark report and CSV](https://matesc4.github.io/github-showcase/operations/benchmark.html?lang=en) · [Monitoring integration test](operations/monitoring/integration.py)
 
-The [gallery](https://matesc4.github.io/github-showcase/?lang=en#archive) contains 21 bilingual work samples. Five standalone projects complement 16 exercises. Kubernetes triage is one of those 16 and includes both recovery experiments.
+## Archive · 24 work samples
 
-[Download the gallery and 16 exercises](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip) · Extract the ZIP and open `index.html`. The five standalone projects have separate downloads. The showcase license applies to this repository only.
+The [gallery](https://matesc4.github.io/github-showcase/?lang=en#archive) contains 24 bilingual work samples. Five standalone projects complement 19 exercises, including Linux monitoring, DNS fallback and benchmark recovery. Kubernetes triage is one of those 19 and includes both recovery experiments.
+
+[Download the gallery and 19 exercises](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip) · Extract the ZIP and open `index.html`. The five standalone projects have separate downloads. The showcase license applies to this repository only.
 
 ### Capacity, benchmarks and MCP
 
@@ -57,7 +59,7 @@ The [gallery](https://matesc4.github.io/github-showcase/?lang=en#archive) contai
 | Preview | Try it yourself |
 | --- | --- |
 | [<img src="tool-use-case-study/preview.svg" width="226" alt="Did the assistant move the right card?">](tool-use-case-study/README.en.md) | **[Did the assistant move the right card?](tool-use-case-study/README.en.md)**<br>Four identical replies, four board states. In two cases the count looks right.<br>[Open demo](https://matesc4.github.io/github-showcase/tool-use-case-study/index.html?lang=en) |
-| **INC-042** | [Check an incident report](document-review-demo/README.en.md) · The process starts at 09:14:00 UTC. The external probe reports HTTP 200 at 09:14:16. [Open demo](https://matesc4.github.io/github-showcase/document-review-demo/index.html?lang=en) |
+| **INC-042** | [Check an incident report](document-review-demo/README.en.md) · The process starts at 09:14:00 UTC. The external probe reports HTTP 200 at 09:14:19. [Open demo](https://matesc4.github.io/github-showcase/document-review-demo/index.html?lang=en) |
 | [<img src="12-gguf-comparator/preview.svg" width="226" alt="Compare GGUF metadata">](12-gguf-comparator/README.en.md) | **[Compare GGUF metadata](12-gguf-comparator/README.en.md)**<br>Compare tokenizer and chat-template metadata independently. Missing data is not a match.<br>[Open demo](https://matesc4.github.io/github-showcase/12-gguf-comparator/index.html?lang=en) |
 | [<img src="13-evidence-recovery/preview.svg" width="226" alt="Resume and verify a task">](13-evidence-recovery/README.en.md) | **[Resume and verify a task](13-evidence-recovery/README.en.md)**<br>An interrupted fictional task reports success. Check whether the expected evidence really exists.<br>[Open demo](https://matesc4.github.io/github-showcase/13-evidence-recovery/index.html?lang=en) |
 

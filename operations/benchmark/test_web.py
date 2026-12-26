@@ -7,6 +7,17 @@ from web import build_report, create_app
 
 
 class ReportTests(unittest.TestCase):
+    def test_published_snapshot(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        html = (root / "benchmark.html").read_text(encoding="utf-8")
+        pages, data = build_report()
+        self.assertEqual((root / "results.csv").read_text(encoding="utf-8"), data.replace("\r\n", "\n"))
+        for page in pages.values():
+            self.assertIn(page[page.index("<h1>"):page.index("</h1>")], html)
+            self.assertIn(page[page.index("<table>"):page.index("</table>")], html)
+
+
     def test_summary_and_download(self):
         pages, _ = build_report()
         page = pages["en"]

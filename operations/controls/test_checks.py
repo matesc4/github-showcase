@@ -1,27 +1,22 @@
-from datetime import datetime
-from pathlib import Path
-import tempfile
 import unittest
 
-from checks import query, readiness, restore_check, review, sample_snapshot
+from decisions import compare_inventory, query, readiness, review
 
 
 class Checks(unittest.TestCase):
-    def test_correct_total_can_hide_two_wrong_rows(self):
-        with tempfile.TemporaryDirectory() as work:
-            snapshot = Path(work) / "copy.db"
-            sample_snapshot(snapshot)
-            t = datetime.fromisoformat("2026-01-10T10:00:00Z")
-            self.assertEqual(restore_check(snapshot, {"A": 40, "B": 60}, t), ["A", "B"])
-            self.assertEqual(restore_check(snapshot, {"A": 50, "B": 50}, t), [])
-            self.assertEqual(restore_check(snapshot, {"A": 50, "D": 50}, t), ["B", "D"])
-            with self.assertRaises(FileExistsError):
-                sample_snapshot(snapshot)
+    def test_inventory_handles_missing_and_null_separately(self):
+        for expected, actual in [({}, {"A": None}), ({"A": None}, {}),
+                                 ({"A": None}, {"A": None}), ({"A": 0}, {"A": None})]:
+            with self.subTest(expected=expected, actual=actual):
+                self.assertEqual(compare_inventory(expected, actual), ["A"])
+        self.assertEqual(compare_inventory({"A": 0}, {"A": 0}), [])
 
     def test_active_is_insufficient(self):
         self.assertEqual(readiness("active", False, 2, 1), "wait_for_dependency")
         self.assertEqual(readiness("inactive", True, 2, 1), "check_startup")
         self.assertEqual(readiness("active", True, 2, 1), "review_config")
+        self.assertEqual(readiness("active", True, None, None), "review_config")
+        self.assertEqual(readiness("active", True, 1, True), "review_config")
         self.assertEqual(readiness("active", True, 2, 2), "probe_service")
 
     def test_closed_by_default(self):
@@ -34,8 +29,13 @@ class Checks(unittest.TestCase):
             query("operator", "write", sample)
 
     def test_report_gate(self):
-        row = dict(findings="ok", source="fixture", decision="hold")
+        row = dict(findings="ok", source="fixture", decision="approve")
         self.assertTrue(review(row)["export_allowed"])
-        for empty in ("", " ", None):
-            self.assertEqual(review(dict(row, source=empty))["missing"], ["source"])
+        for decision in ("hold", "pending", "approve later", "", None):
+            self.assertFalse(review(dict(row, decision=decision))["export_allowed"])
+        for key in row:
+            for empty in ("", " ", None):
+                result = review({**row, key: empty})
+                self.assertEqual(result["missing"], [key])
+                self.assertFalse(result["export_allowed"])
         self.assertFalse(review({})["export_allowed"])

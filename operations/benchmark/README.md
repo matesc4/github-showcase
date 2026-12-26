@@ -12,6 +12,28 @@ In a personal model comparison, a failure while recording tool results interrupt
 
 This AI-assisted implementation, its tests and documentation recreate the recovery decision with invented responses and timings. Only the aggregate counts come from the case. No private records, model, network connection or installation of dependencies are required. Run here with Python 3.10+ and its standard library.
 
+### Interrupt a process and resume from disk
+
+Choose a directory name that does not exist yet. Run these commands separately. **Exit code 75 from the first command is intentional.** Each command starts a new Python process.
+
+```sh
+python -B recovery.py --interrupt demo-run
+python -B recovery.py --resume demo-run
+python -B recovery.py --resume demo-run
+```
+
+| Process | Expected output excerpt | Committed rows |
+| --- | --- | --- |
+| Abrupt exit | `Interrupted \| checkpoint 101/160 \| response 102 uncommitted` | 101 |
+| First restart | `Added 59 \| unchanged 101` | 160 |
+| Second restart | `Added 0 \| unchanged 101` | 160 |
+
+The first process commits 101 rows to `demo-run/results.sqlite3` and flushes their keys and SHA-256 digests to a separate file, `demo-run/checkpoint.json`. It inserts response 102 in a new transaction, then calls `os._exit(75)` before committing or closing the database. SQLite discards the uncommitted change on recovery. Each restart reads the saved checklist and audits the data before appending any responses.
+
+The demo refuses to initialize an existing directory. A missing database, a different SQLite application ID or an invalid checklist stops recovery with exit code 1. To try the failure cases in temporary directories, run `python -B -m unittest -v test_restart`. The tests cover a truncated checklist, duplicate entries, a wrong digest and a changed record. They also compare every row after a second restart.
+
+### Quick check in memory
+
 ```sh
 python -B recovery.py
 python -B -m unittest
@@ -46,7 +68,7 @@ Run each command separately. Each starts a fresh in-memory SQLite database and e
 2. Start a write transaction. Check the original keys and digests, then compare the stored keys with the plan. A composite primary key prevents duplicate trials.
 3. Insert only missing planned keys. Check the entire run before committing. A test deliberately corrupts a new row during insertion and verifies that the whole batch rolls back.
 
-The example simulates an interruption within one process. It assumes a trusted snapshot and can regenerate later synthetic rows for comparison. A real restart needs durable storage and a separately protected snapshot. Real model responses may differ on replay.
+The default command and web view run in memory. The disk exercise tests an abrupt process exit. Power failures are outside its scope. Both modes assume a trusted checklist. Someone who can change both files could replace the evidence, so protect the checklist separately in a real deployment. Only the synthetic exercise can regenerate later responses exactly for comparison.
 
 Related exercises include [recovering file-based evidence](../../13-evidence-recovery/README.en.md) and [benchmark quality and telemetry](https://github.com/matesc4/benchmark-quality-telemetry).
 

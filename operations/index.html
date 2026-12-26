@@ -2,6 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Linux · OpenClaw · systemd · Prometheus · Grafana</title>
+<meta property="og:title" content="Linux · OpenClaw · Prometheus &amp; Grafana">
+<meta property="og:image" content="https://matesc4.github.io/github-showcase/operations/monitor.png">
+<meta property="og:type" content="website">
 <link rel="stylesheet" href="../fonts/plex.css">
 <style>
 *{box-sizing:border-box}
@@ -51,10 +54,10 @@ article{display:flex;flex-direction:column;align-items:flex-start}article a{marg
 <article id="benchmark"><p class="mono">FastAPI · SQLite</p><h2 lang="de">Abbruch nach 101 Antworten</h2><h2 lang="en">Interrupted after 101 replies</h2>
 <p lang="de">Beim Wiederanlauf eines lokalen Modellvergleichs blieben 101 Datensätze unverändert. 59 kamen hinzu. Das Beispiel prüft die Integrität mit synthetischen Daten. Die Qualität der Antworten ist eine eigene Frage.</p>
 <p lang="en">Resuming a local model comparison preserved 101 records and added 59. This exercise verifies integrity using synthetic data. Answer quality requires a separate check.</p>
-<a data-doc="benchmark" href="https://github.com/matesc4/github-showcase/tree/main/operations/benchmark"><span lang="de">Webansicht und CSV testen</span><span lang="en">Try the web report and CSV</span> ↗</a></article>
+<a id="report" href="benchmark.html?lang=en"><span lang="de">Bericht und CSV öffnen</span><span lang="en">Open report and CSV</span> →</a></article>
 <article id="restore"><p class="mono">SQLite · WSL2 · MCP</p><h2 lang="de">Summe stimmt, zwei Fehler bleiben</h2><h2 lang="en">Correct total, two wrong records</h2>
-<p lang="de">Die Kopie enthält zweimal 50 statt 40 und 60. Erst der Abgleich der einzelnen Datensätze zum Stichtag zeigt die Abweichung. Weitere Übungen prüfen Dienststart, Lesezugriffe und Dokumentenfreigaben.</p>
-<p lang="en">The copy contains 50 twice instead of 40 and 60. Comparing individual records at the cutoff reveals the discrepancy. Further exercises cover startup, read access and document release.</p>
+<p lang="de">Nach der Rücksicherung enthält die Datenbank zweimal 50 statt 40 und 60. Erst der Einzelabgleich zum Stichtag zeigt die Abweichung. Weitere Übungen prüfen Dienststart, Lesezugriffe und Dokumentenfreigaben.</p>
+<p lang="en">The restored database contains 50 twice instead of 40 and 60. Comparing individual records at the cutoff reveals the discrepancy. Further exercises cover startup, read access and document release.</p>
 <a data-doc="controls" href="https://github.com/matesc4/github-showcase/tree/main/operations/controls"><span lang="de">Prüfungen öffnen</span><span lang="en">Explore checks</span> ↗</a></article>
 </div></main>
 <footer><span lang="de">Eigene Laborpraxis · Öffentliche Nachbildungen mit KI-Unterstützung · Synthetische Daten</span><span lang="en">Personal lab work · AI-assisted reproductions · Synthetic data</span></footer>
@@ -78,6 +81,7 @@ function select(i){
 function show(){
  const lang=de?'de':'en';document.documentElement.lang=lang;
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+ pick('report').href='benchmark.html?lang='+lang;
  pick('back').href='../index.html?lang='+lang;
  document.querySelectorAll('[data-doc]').forEach(a=>a.href='https://github.com/matesc4/github-showcase/blob/main/operations/'+a.dataset.doc+(de?'/README.de.md':'/README.md'));
  pick('trace').replaceChildren(...values.map((s,i)=>{const b=document.createElement('button');b.innerHTML='<span>0'+i+' min</span><b>'+(s??'—')+'</b>';

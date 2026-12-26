@@ -18,6 +18,10 @@ DEMOS = (
 ASSETS = (
     "Messung.html",
     "operations/index.html",
+    "operations/benchmark.html",
+    "operations/results.csv",
+    "operations/recovery.png",
+    "operations/monitor.png",
     "fonts/plex.css",
     "fonts/OFL.txt",
     "fonts/PROVENANCE.txt",
@@ -39,7 +43,7 @@ ASSETS = (
 # To update a project, review its standalone HTML and pin both commit and file SHA-256.
 PROJECTS = {
     "linux-service-reliability-lab": (
-        "6f46c615e60ed956a15bd617805fce241bd0e5b6",
+        "ea0d05dc17e02008148c7fc06faea50bad195898",
         "e0e4bc7fb68f0e9ea5c1903f79050356e60f7b49bd77d900ea27e7e52231bc49"),
     "infrastructure-maintenance-preflight": (
         "ce3ae0c7aa8f283b502199f38e6cbdaca0967e06",
@@ -48,10 +52,10 @@ PROJECTS = {
         "80fe0bb0ce9d839de73fc07991caac8af6b33ca8",
         "7d445cf8de42f25b266a4fbd4ec37244d1df0ec2609382a91a908e587921e079"),
     "benchmark-quality-telemetry": (
-        "2cd4ef3df9e6e805b93322828f0fd49d8146f5b1",
+        "cbb4f4d509943c9e903cb663abfebe6d57190e95",
         "a0c972b243f03397de4df3f4d85205513a2f0c51f1c4494b367fd620c698ef3c"),
     "read-only-mcp-server": (
-        "c171e7858827c8c605d6a0aa95aa6402b394e40a",
+        "d8b253ec9d9359c971f34d2d70d44b81373486f6",
         "5777ad22d2b3ce4b25d7b4e4f01b5d30155f4928e924f85f1579e68b4141fcef"),
 }
 

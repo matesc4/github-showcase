@@ -26,13 +26,13 @@ class Pages(unittest.TestCase):
             site.build(site.ROOT, self.out)
         self.assertCountEqual([c.args[0] for c in download.call_args_list], site.PROJECTS)
         files = [p for p in self.out.rglob("*") if p.is_file()]
-        self.assertEqual(len(files), 67)
+        self.assertEqual(len(files), 71)
         self.assertCountEqual([p.suffix for p in files],
-                              [".html"] * 26 + [".svg"] * 30 + [".jpg", ".png", ".js"]
+                              [".html"] * 27 + [".svg"] * 30 + [".jpg", ".png", ".png", ".png", ".js", ".csv"]
                               + [".ttf"] * 5 + [".css", ".txt", ".txt"])
         gallery = (self.out / "index.html").read_text("utf-8")
         self.assertIn("const hosted = true;", gallery)
-        self.assertEqual(gallery.count('<article data-group="'), 21)
+        self.assertEqual(gallery.count('<article data-group="'), 24)
         self.assertIn('href="#labs"', gallery)
         self.assertIn('href="Messung.html?lang=en"', gallery)
         appendix = (self.out / "Messung.html").read_text("utf-8")
@@ -52,7 +52,7 @@ class Pages(unittest.TestCase):
         reports = "11-incident-triage/labs/index.html"
         self.assertEqual((self.out / reports).read_bytes(), (site.ROOT / reports).read_bytes())
         self.assertEqual(set(re.findall(r'data-page="([^"]+)"', gallery)),
-                         {f"{demo}/index.html" for demo in site.DEMOS} | {reports, "operations/index.html"})
+                         {f"{demo}/index.html" for demo in site.DEMOS} | {reports, "operations/index.html", "operations/benchmark.html"})
         triage = (self.out / "11-incident-triage/index.html").read_text("utf-8")
         for section in ("gitops", "failover"):
             self.assertIn(f'href="{reports}?lang=en#{section}"', gallery)
@@ -104,7 +104,13 @@ class Pages(unittest.TestCase):
         cases = html.split('<section id="labs"', 1)[1].split('</section>', 1)[0]
         archive = html.split('id="archive"', 1)[1].split('<script>', 1)[0]
         self.assertEqual(len(re.findall(r'<article\b', cases)), 3)
-        self.assertEqual(archive.count("data-core"), 3)
+        self.assertEqual(archive.count("data-core"), 6)
+        for page in ("operations/index.html?lang=en", "operations/index.html?lang=en#dns",
+                     "operations/benchmark.html?lang=en"):
+            self.assertIn(f'href="{page}"', archive)
+        self.assertIn("24 work samples", archive)
+        self.assertIn("24 Arbeitsproben", archive)
+        self.assertEqual(archive.count('data-group="operations" data-core'), 3)
         tables = [(site.ROOT / name).read_text("utf8").split("| --- | --- | --- |", 1)[1].split("\n\n", 1)[0]
                   for name in ("README.md", "README.de.md")]
         self.assertLess(archive.index("linux-service-reliability-lab"),

@@ -30,11 +30,13 @@
 
 [Acht Betriebsfragen](operations/README.de.md) · [DNS-Umschaltung](operations/dns/README.de.md) · [Modellvergleich fortsetzen](operations/benchmark/README.de.md) · [Rücksicherung und Freigabe](operations/controls/README.de.md)
 
-## Archiv · 21 Arbeitsproben
+[Benchmarkbericht und CSV](https://matesc4.github.io/github-showcase/operations/benchmark.html?lang=de) · [Integrationstest für das Monitoring](operations/monitoring/integration.py)
 
-Die [Galerie](https://matesc4.github.io/github-showcase/?lang=de#archive) enthält 21 Arbeitsproben auf Deutsch und Englisch. Zu den fünf eigenständigen Projekten kommen 16 Übungen. Die Kubernetes-Triage gehört zu diesen 16 und umfasst auch die beiden Experimente zur Wiederherstellung.
+## Archiv · 24 Arbeitsproben
 
-[Galerie und 16 Übungen als ZIP](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip) · Entpacke die Datei und öffne `index.html`. Die fünf eigenständigen Projekte lassen sich separat herunterladen. Die Lizenz dieses Repositories gilt nur für den Showcase.
+Die [Galerie](https://matesc4.github.io/github-showcase/?lang=de#archive) enthält 24 Arbeitsproben auf Deutsch und Englisch. Zu den fünf eigenständigen Projekten kommen 19 Übungen, darunter Linux-Monitoring, DNS-Umschaltung und Benchmark-Wiederanlauf. Die Kubernetes-Triage gehört zu diesen 19 und umfasst auch die beiden Experimente zur Wiederherstellung.
+
+[Galerie und 19 Übungen als ZIP](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip) · Entpacke die Datei und öffne `index.html`. Die fünf eigenständigen Projekte lassen sich separat herunterladen. Die Lizenz dieses Repositories gilt nur für den Showcase.
 
 ### Kapazität, Benchmarks und MCP
 
@@ -57,7 +59,7 @@ Die [Galerie](https://matesc4.github.io/github-showcase/?lang=de#archive) enthä
 | Vorschau | Selbst ausprobieren |
 | --- | --- |
 | [<img src="tool-use-case-study/preview.de.svg" width="226" alt="Hat die KI die richtige Karte verschoben?">](tool-use-case-study/README.md) | **[Hat die KI die richtige Karte verschoben?](tool-use-case-study/README.md)**<br>Vier gleiche Antworten, vier Zustände. In zwei Fällen stimmt die Anzahl der erledigten Karten.<br>[Demo öffnen](https://matesc4.github.io/github-showcase/tool-use-case-study/index.html?lang=de) |
-| **INC-042** | [Störungsbericht prüfen](document-review-demo/README.md) · Prozessstart um 09:14:00 UTC, externe Probe mit HTTP 200 erst um 09:14:16. [Demo öffnen](https://matesc4.github.io/github-showcase/document-review-demo/index.html?lang=de) |
+| **INC-042** | [Störungsbericht prüfen](document-review-demo/README.md) · Prozessstart um 09:14:00 UTC, externe Probe mit HTTP 200 erst um 09:14:19. [Demo öffnen](https://matesc4.github.io/github-showcase/document-review-demo/index.html?lang=de) |
 | [<img src="12-gguf-comparator/preview.de.svg" width="226" alt="GGUF-Metadaten vergleichen">](12-gguf-comparator/README.md) | **[GGUF-Metadaten vergleichen](12-gguf-comparator/README.md)**<br>Vergleiche Tokenizer- und Chat-Template-Metadaten getrennt. Fehlende Daten sind keine Übereinstimmung.<br>[Demo öffnen](https://matesc4.github.io/github-showcase/12-gguf-comparator/index.html?lang=de) |
 | [<img src="13-evidence-recovery/preview.de.svg" width="226" alt="Aufgabe fortsetzen und prüfen">](13-evidence-recovery/README.md) | **[Aufgabe fortsetzen und prüfen](13-evidence-recovery/README.md)**<br>Eine unterbrochene fiktive Aufgabe meldet Erfolg. Prüfe, ob die erwarteten Nachweise tatsächlich vorliegen.<br>[Demo öffnen](https://matesc4.github.io/github-showcase/13-evidence-recovery/index.html?lang=de) |
 
