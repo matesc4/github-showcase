@@ -26,9 +26,9 @@ class Pages(unittest.TestCase):
             site.build(site.ROOT, self.out)
         self.assertCountEqual([c.args[0] for c in download.call_args_list], site.PROJECTS)
         files = [p for p in self.out.rglob("*") if p.is_file()]
-        self.assertEqual(len(files), 66)
+        self.assertEqual(len(files), 67)
         self.assertCountEqual([p.suffix for p in files],
-                              [".html"] * 25 + [".svg"] * 30 + [".jpg", ".png", ".js"]
+                              [".html"] * 26 + [".svg"] * 30 + [".jpg", ".png", ".js"]
                               + [".ttf"] * 5 + [".css", ".txt", ".txt"])
         gallery = (self.out / "index.html").read_text("utf-8")
         self.assertIn("const hosted = true;", gallery)
@@ -52,7 +52,7 @@ class Pages(unittest.TestCase):
         reports = "11-incident-triage/labs/index.html"
         self.assertEqual((self.out / reports).read_bytes(), (site.ROOT / reports).read_bytes())
         self.assertEqual(set(re.findall(r'data-page="([^"]+)"', gallery)),
-                         {f"{demo}/index.html" for demo in site.DEMOS} | {reports})
+                         {f"{demo}/index.html" for demo in site.DEMOS} | {reports, "operations/index.html"})
         triage = (self.out / "11-incident-triage/index.html").read_text("utf-8")
         for section in ("gitops", "failover"):
             self.assertIn(f'href="{reports}?lang=en#{section}"', gallery)
@@ -107,11 +107,13 @@ class Pages(unittest.TestCase):
         self.assertEqual(archive.count("data-core"), 3)
         tables = [(site.ROOT / name).read_text("utf8").split("| --- | --- | --- |", 1)[1].split("\n\n", 1)[0]
                   for name in ("README.md", "README.de.md")]
-        for content in (cases, archive, *tables):
+        self.assertLess(archive.index("linux-service-reliability-lab"),
+                        archive.index("infrastructure-maintenance-preflight"))
+        for content in (cases, *tables):
             self.assertLess(content.index("11-incident-triage/kind-lab/"),
+                            content.index("operations/monitoring"))
+            self.assertLess(content.index("operations/monitoring"),
                             content.index("linux-service-reliability-lab"))
-            self.assertLess(content.index("linux-service-reliability-lab"),
-                            content.index("infrastructure-maintenance-preflight"))
         for section in (cases, archive):
             self.assertIn('data-lab href=', section)
         self.assertEqual(html.count('id="diagram"'), 1)

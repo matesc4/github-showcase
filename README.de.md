@@ -4,15 +4,15 @@
 
 **[Betriebsfälle öffnen](https://matesc4.github.io/github-showcase/?lang=de#labs)** · [Kernlogik](11-incident-triage/kind-lab/run.mjs) · [Tests](11-incident-triage/kind-lab/test.mjs) · [Messwerte](https://matesc4.github.io/github-showcase/Messung.html?lang=de) · [GitHub Actions](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml)
 
-**Matej Š.** · Ich habe Linux und OpenShift im Produktivbetrieb betreut. Hier zeige ich eigene Tests zur Wiederherstellung.
+**Matej Š.** · Mit einem Kollegen betrieb ich OpenShift- und OKD-Cluster für Entwicklung und Produktion. Die IT der ABBAG baute ich auf und betrieb sie vier Jahre allein. Hier zeige ich eigene Laborversuche.
 
 ## Drei Entscheidungen im Betrieb
 
 | Projekt oder Lab | Fragestellung | Ausprobieren |
 | --- | --- | --- |
 | **[Kubernetes im Testcluster](11-incident-triage/kind-lab/README.md)** | Der neue Pod läuft, der Rollout hängt. Welche Endpunkte sind noch bereit? | [Drei Messpunkte](11-incident-triage/kind-lab/README.md#beobachtetes-ergebnis) · [Triage-Demo](https://matesc4.github.io/github-showcase/11-incident-triage/index.html?lang=de) |
+| **[Linux-Monitoring](operations/monitoring/README.de.md)** | Ist das Gateway gestört oder fehlt eine Messung? | [Fünf Messpunkte](https://matesc4.github.io/github-showcase/operations/index.html?lang=de) |
 | **[Linux-Antwort prüfen](https://github.com/matesc4/linux-service-reliability-lab/blob/main/README.de.md)** | Der Dienst läuft wieder. Antwortet er auch korrekt? | [Demo öffnen](https://matesc4.github.io/github-showcase/projects/linux-service-reliability-lab/index.html?lang=de) · [ZIP](https://github.com/matesc4/linux-service-reliability-lab/archive/refs/heads/main.zip) |
-| **[Wartung freigeben](https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/README.de.md)** | Das Update passt ins Zeitfenster. Passt der Rollback auch? | [Demo öffnen](https://matesc4.github.io/github-showcase/projects/infrastructure-maintenance-preflight/index.html?lang=de) · [ZIP](https://github.com/matesc4/infrastructure-maintenance-preflight/archive/refs/heads/main.zip) |
 
 **[Kubernetes-Testlauf 27](https://github.com/matesc4/github-showcase/actions/runs/51946094602/job/160607299244)** · Beim absichtlich blockierten Rollout blieben beide bisherigen Endpunkte bereit. Die HTTP-Prüfung lieferte vor der Änderung, während der Störung und nach dem Rollback jeweils `ready`. Diese drei Stichproben belegen keine durchgehende Verfügbarkeit. [Messprotokoll](11-incident-triage/kind-lab/run-27.json) · [Sicherheitsrichtlinie](SECURITY.md)
 
@@ -25,6 +25,10 @@
 
 - [Linux-Supportfall](https://github.com/matesc4/linux-service-reliability-lab/blob/main/SUPPORT-CASE.de.md) · Welche Beobachtung verhindert die Freigabe und welche Daten braucht das Anwendungsteam? [Offline-Tests](https://github.com/matesc4/linux-service-reliability-lab/actions/workflows/ci.yml)
 - [Wartungsentscheidung](https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/SUPPORT-CASE.de.md) · Wann fehlt der Nachweis einer erfolgreichen Wiederherstellung? [Offline-Tests](https://github.com/matesc4/infrastructure-maintenance-preflight/actions/workflows/ci.yml)
+
+## Linux, Windows und WSL2
+
+[Acht Betriebsfragen](operations/README.de.md) · [DNS-Umschaltung](operations/dns/README.de.md) · [Modellvergleich fortsetzen](operations/benchmark/README.de.md) · [Rücksicherung und Freigabe](operations/controls/README.de.md)
 
 ## Archiv · 21 Arbeitsproben
 

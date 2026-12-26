@@ -186,8 +186,8 @@ main summary:hover{text-decoration:underline}
 <section id="labs" aria-labelledby="cases">
 <div class="hero">
 <div class="wrap profile">
-<p lang="de"><strong>Matej Š.</strong> · Ich habe Linux und OpenShift im Produktivbetrieb betreut. Hier zeige ich eigene Tests zur Wiederherstellung.</p>
-<p lang="en"><strong>Matej Š.</strong> · I supported Linux and OpenShift in production. These labs show how I test recovery.</p>
+<p lang="de"><strong>Matej Š.</strong> · Mit einem Kollegen betrieb ich OpenShift- und OKD-Cluster für Entwicklung und Produktion. Die IT der ABBAG baute ich auf und betrieb sie vier Jahre allein. Hier zeige ich eigene Laborversuche.</p>
+<p lang="en"><strong>Matej Š.</strong> · A colleague and I ran OpenShift and OKD clusters for development and production. I built ABBAG’s IT infrastructure and ran IT operations on my own for four years. These are my personal lab experiments.</p>
 </div>
 <p id="cases" class="sr"><span lang="de">Drei Entscheidungen im Betrieb</span><span lang="en">Three operational decisions</span></p>
 </div>
@@ -225,14 +225,16 @@ main summary:hover{text-decoration:underline}
 </div>
 </article>
 <div class="wrap related">
+<article><div class="label">Linux · Prometheus · Grafana</div>
+<h2><span lang="de">Fehler oder Messlücke?</span><span lang="en">Failure or missing data?</span></h2>
+<p lang="de">Ein OpenClaw-Gateway meldet HTTP 503. Eine Minute später fehlt die Messung. Was lässt sich daraus ableiten?</p><p lang="en">An OpenClaw gateway returns HTTP 503. One minute later the reading is missing. What can we conclude?</p>
+<a data-page="operations/index.html" href="operations/index.html?lang=en"><span lang="de">Messpunkte vergleichen</span><span lang="en">Compare observations</span></a>
+<a data-docs="operations/monitoring" href="https://github.com/matesc4/github-showcase/blob/main/operations/monitoring/README.md"><span lang="de">Python und Grafana</span><span lang="en">Python and Grafana</span> ↗</a></article>
 <article><div class="label">Linux · systemd</div>
 <h2><span lang="de">Antwort nach dem Neustart prüfen</span><span lang="en">Check the reply after a restart</span></h2>
 <p lang="de">Der Dienst läuft wieder. Antwortet er auch korrekt?</p><p lang="en">The service is running again. Does it reply correctly?</p>
 <a data-repo="https://github.com/matesc4/linux-service-reliability-lab" href="https://github.com/matesc4/linux-service-reliability-lab"><span lang="de">systemd-Lab öffnen</span><span lang="en">Explore the systemd lab</span></a></article>
-<article><div class="label">VM · Simulation</div>
-<h2><span lang="de">Wartung freigeben</span><span lang="en">Approve maintenance</span></h2>
-<p lang="de">Das Update passt ins Zeitfenster. Passt der Rollback auch?</p><p lang="en">The update fits the maintenance window. Does the rollback fit too?</p>
-<a data-repo="https://github.com/matesc4/infrastructure-maintenance-preflight" href="https://github.com/matesc4/infrastructure-maintenance-preflight"><span lang="de">Vorabprüfung testen</span><span lang="en">Try the preflight check</span></a></article>
+
 </div>
 </div>
 </section>
@@ -275,6 +277,16 @@ main summary:hover{text-decoration:underline}
 </div>
 </details>
 <section aria-labelledby="gallery-title">
+<div class="wrap related">
+<article><div class="label">DNS · Linux</div>
+<h2><span lang="de">Wenn der erste Server schweigt</span><span lang="en">When the first server stays silent</span></h2>
+<p lang="de">Im Labor brauchte der Wechsel zum Ersatzserver einmal rund eine Sekunde, einmal nur eine Millisekunde.</p><p lang="en">In the lab, fallback took about a second in one case and just a millisecond in another.</p>
+<a data-page="operations/index.html" href="operations/index.html?lang=en#dns"><span lang="de">Ursache prüfen</span><span lang="en">Check the cause</span></a></article>
+<article><div class="label">FastAPI · SQLite</div>
+<h2><span lang="de">101 geprüft, 59 ergänzt</span><span lang="en">101 verified, 59 added</span></h2>
+<p lang="de">Ein lokaler Modellvergleich brach ab. Wie lässt sich nach dem Wiederanlauf die Vollständigkeit prüfen?</p><p lang="en">A local model comparison stopped midway. How can we check for missing records after resuming?</p>
+<a data-page="operations/index.html" href="operations/index.html?lang=en#benchmark"><span lang="de">Wiederanlauf prüfen</span><span lang="en">Inspect recovery</span></a></article>
+</div>
 <div class="bar" id="archive"><h2 id="gallery-title"><span lang="de">Archiv · 21 Arbeitsproben</span><span lang="en">Archive · 21 work samples</span></h2>
 <a data-source="" href="https://github.com/matesc4/github-showcase"><span lang="de">Galerie auf GitHub</span><span lang="en">Gallery on GitHub</span> ↗</a></div>
 <details class="topics"><summary><span lang="de">Arbeitsproben filtern</span><span lang="en">Filter work samples</span></summary>
@@ -498,6 +510,7 @@ function setLanguage(next) {
   document.documentElement.lang = lang;
   document.title = tr(...titles);
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+  document.querySelectorAll('[data-docs]').forEach(a=>a.href='https://github.com/matesc4/github-showcase/blob/main/'+a.dataset.docs+tr('/README.md','/README.de.md'));
   document.querySelectorAll('[data-page]').forEach(a=>a.href=a.dataset.page+'?lang='+lang+(a.hash||''));
   document.querySelectorAll('[data-guide]').forEach(a=>{
     const dir = a.dataset.guide;
