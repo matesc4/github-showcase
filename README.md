@@ -4,15 +4,15 @@
 
 **[Explore the operational cases](https://matesc4.github.io/github-showcase/?lang=en#labs)** · [Core logic](11-incident-triage/kind-lab/run.mjs) · [Tests](11-incident-triage/kind-lab/test.mjs) · [Measurements](https://matesc4.github.io/github-showcase/Messung.html?lang=en) · [GitHub Actions](https://github.com/matesc4/github-showcase/actions/workflows/ci.yml)
 
-**Matej Š.** · I supported Linux and OpenShift in production. These labs show how I test recovery.
+**Matej Š.** · A colleague and I ran OpenShift and OKD clusters for development and production. I built ABBAG’s IT infrastructure and ran IT operations on my own for four years. These are my personal lab experiments.
 
 ## Three operational decisions
 
 | Project or lab | What to investigate | Try it |
 | --- | --- | --- |
 | **[Kubernetes in a test cluster](11-incident-triage/kind-lab/README.en.md)** | The new pod is running but the rollout has stalled. Which endpoints are still ready? | [Three checkpoints](11-incident-triage/kind-lab/README.en.md#observed-result) · [Triage demo](https://matesc4.github.io/github-showcase/11-incident-triage/index.html?lang=en) |
+| **[Linux monitoring](operations/monitoring/README.md)** | Is the gateway unready or is an observation missing? | [Five checkpoints](https://matesc4.github.io/github-showcase/operations/index.html?lang=en) |
 | **[Check the Linux service response](https://github.com/matesc4/linux-service-reliability-lab)** | The service is running again. Does it reply correctly? | [Open demo](https://matesc4.github.io/github-showcase/projects/linux-service-reliability-lab/index.html?lang=en) · [ZIP](https://github.com/matesc4/linux-service-reliability-lab/archive/refs/heads/main.zip) |
-| **[Approve maintenance](https://github.com/matesc4/infrastructure-maintenance-preflight)** | The update fits the maintenance window. Does the rollback fit too? | [Open demo](https://matesc4.github.io/github-showcase/projects/infrastructure-maintenance-preflight/index.html?lang=en) · [ZIP](https://github.com/matesc4/infrastructure-maintenance-preflight/archive/refs/heads/main.zip) |
 
 **[Kubernetes test run 27](https://github.com/matesc4/github-showcase/actions/runs/51946094602/job/160607299244)** · Both original endpoints stayed ready during a deliberately stalled rollout. The HTTP probe returned `ready` before the change, during the stall and after rollback. Three samples cannot establish continuous availability. [Run record](11-incident-triage/kind-lab/run-27.json) · [Security policy](SECURITY.md)
 
@@ -25,6 +25,10 @@
 
 - [Linux support case](https://github.com/matesc4/linux-service-reliability-lab/blob/main/SUPPORT-CASE.md) · What blocks the release and what evidence does the application team need? [Offline tests](https://github.com/matesc4/linux-service-reliability-lab/actions/workflows/ci.yml)
 - [Maintenance decision](https://github.com/matesc4/infrastructure-maintenance-preflight/blob/main/SUPPORT-CASE.md) · When is proof of a successful restore missing? [Offline tests](https://github.com/matesc4/infrastructure-maintenance-preflight/actions/workflows/ci.yml)
+
+## Linux, Windows and WSL2
+
+[Eight operational questions](operations/README.md) · [DNS fallback](operations/dns/README.md) · [Resume a model comparison](operations/benchmark/README.md) · [Restore and release checks](operations/controls/README.md)
 
 ## Archive · 21 work samples
 

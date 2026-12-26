@@ -17,6 +17,7 @@ DEMOS = (
 )
 ASSETS = (
     "Messung.html",
+    "operations/index.html",
     "fonts/plex.css",
     "fonts/OFL.txt",
     "fonts/PROVENANCE.txt",

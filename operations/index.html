@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux · OpenClaw · systemd · Prometheus · Grafana</title>
+<link rel="stylesheet" href="../fonts/plex.css">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0f1e26;--ice:#8fd3e8;--gold:#f2a65a;--paper:#f6f4ef}
+html:lang(en) [lang=de],html:lang(de) [lang=en]{display:none}
+body{margin:0;color:var(--ink);background:var(--paper);font:1.04rem/1.53 "IBM Plex Sans",system-ui,sans-serif}
+main,nav,footer{width:min(1060px,91%);margin:auto}
+nav,nav div,.row{display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav{padding:1.1rem 0}a{color:#165b73;text-underline-offset:.2em;font-weight:600}
+button{color:inherit;background:transparent;font:inherit;cursor:pointer;border:1px solid currentColor;border-radius:.28rem;padding:.3rem .6rem}
+nav [aria-pressed=true]{color:white;background:var(--ink)}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,4.6vw,3.8rem);line-height:1.09;max-width:22ch;letter-spacing:-.03em}
+h2{font-size:1.45rem;line-height:1.17}
+p{margin:.8rem 0;max-width:73ch}
+header{margin:2rem 0}.mono,code{font:600 .94rem/1.4 "IBM Plex Mono",monospace}
+.mono{letter-spacing:.035em;text-transform:uppercase;color:#165b73;margin:0 0 .75rem}
+.lab{padding:clamp(1rem,3vw,2.4rem);background:var(--ink);color:var(--paper);border-radius:.5rem}
+.lab a,.lab .mono{color:var(--ice)}
+.trace{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;margin:1.25rem 0}
+.trace button{padding:1.2rem .15rem;display:grid;gap:.75rem;justify-items:center;border:1px solid #5b7782}
+.trace b{font:700 clamp(1.05rem,3.8vw,2rem)/1.1 "IBM Plex Mono",monospace;color:var(--ice)}
+.trace button:nth-child(2) b{color:var(--gold)}
+.trace button:nth-child(3) b{color:#c3ccd2}
+.trace button[aria-pressed=true],.trace button:hover{background:#203c49;box-shadow:inset 0 -4px var(--ice)}
+:focus-visible{outline:3px solid #df7717;outline-offset:3px}
+#result{min-height:8.8rem}#result code{color:var(--gold);overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:2rem;padding:2.5rem 0}
+article,footer{border-top:2px solid var(--ink);padding:1.3rem 0}
+article{display:flex;flex-direction:column;align-items:flex-start}article a{margin-top:auto}
+@media(max-width:500px){.trace{gap:.22rem}.trace button{font-size:.77rem}#result{min-height:13rem}nav{gap:.3rem}}
+</style></head>
+<body><nav><a id="back" href="../index.html?lang=en"><span lang="de">← Arbeitsproben</span><span lang="en">← Work samples</span></a>
+<div><button lang="de-AT" data-lang="de">DE</button><button lang="en-GB" data-lang="en">EN</button></div></nav>
+<main><header><p class="mono">Linux · OpenClaw · systemd</p>
+<h1 lang="de">Dienst gestört oder Messung ausgefallen?</h1><h1 lang="en">Did the service fail or did the check go missing?</h1>
+<p lang="de">In meinem Ubuntu-Labor unter WSL2 prüft ein systemd-Timer die Bereitschaft des OpenClaw-Gateways. Über Node Exporter und Prometheus gelangen die Messwerte zu Grafana. Dieses Beispiel zeigt fünf simulierte Minuten.</p>
+<p lang="en">In my Ubuntu lab on WSL2, a systemd timer checks whether the OpenClaw gateway is ready. Node Exporter and Prometheus feed the readings into Grafana. This example replays five simulated minutes.</p>
+</header>
+<section class="lab" aria-labelledby="pick"><div class="row"><h2 id="pick"><span lang="de">Wähle einen Messpunkt</span><span lang="en">Select a checkpoint</span></h2><a data-doc="monitoring" href="https://github.com/matesc4/github-showcase/tree/main/operations/monitoring">Python · Grafana ↗</a></div>
+<div class="trace" id="trace"></div>
+<div id="result" aria-live="polite"><h2 id="verdict"></h2><p id="action"></p><code id="metrics"></code></div></section>
+<div class="cards">
+<article id="dns"><p class="mono">DNS · Linux</p><h2 lang="de">Eine Sekunde bis zur Antwort</h2><h2 lang="en">One second to resolve</h2>
+<p lang="de">Im isolierten dnsmasq-Test brauchte der Wechsel bei ausbleibender Antwort rund eine Sekunde, bei gestopptem Dienst rund eine Millisekunde. Eine vereinfachte TCP-Übung zeigt den Unterschied zwischen Wartezeit und sofortigem Abbruch.</p>
+<p lang="en">In my isolated dnsmasq test, fallback took about a second when the first server stayed silent and about a millisecond when it stopped. A simplified TCP exercise compares a timeout with an immediate disconnect.</p>
+<a data-doc="dns" href="https://github.com/matesc4/github-showcase/tree/main/operations/dns"><span lang="de">Versuch nachstellen</span><span lang="en">Run the exercise</span> ↗</a></article>
+<article id="benchmark"><p class="mono">FastAPI · SQLite</p><h2 lang="de">Abbruch nach 101 Antworten</h2><h2 lang="en">Interrupted after 101 replies</h2>
+<p lang="de">Beim Wiederanlauf eines lokalen Modellvergleichs blieben 101 Datensätze unverändert. 59 kamen hinzu. Das Beispiel prüft die Integrität mit synthetischen Daten. Die Qualität der Antworten ist eine eigene Frage.</p>
+<p lang="en">Resuming a local model comparison preserved 101 records and added 59. This exercise verifies integrity using synthetic data. Answer quality requires a separate check.</p>
+<a data-doc="benchmark" href="https://github.com/matesc4/github-showcase/tree/main/operations/benchmark"><span lang="de">Webansicht und CSV testen</span><span lang="en">Try the web report and CSV</span> ↗</a></article>
+<article id="restore"><p class="mono">SQLite · WSL2 · MCP</p><h2 lang="de">Summe stimmt, zwei Fehler bleiben</h2><h2 lang="en">Correct total, two wrong records</h2>
+<p lang="de">Die Kopie enthält zweimal 50 statt 40 und 60. Erst der Abgleich der einzelnen Datensätze zum Stichtag zeigt die Abweichung. Weitere Übungen prüfen Dienststart, Lesezugriffe und Dokumentenfreigaben.</p>
+<p lang="en">The copy contains 50 twice instead of 40 and 60. Comparing individual records at the cutoff reveals the discrepancy. Further exercises cover startup, read access and document release.</p>
+<a data-doc="controls" href="https://github.com/matesc4/github-showcase/tree/main/operations/controls"><span lang="de">Prüfungen öffnen</span><span lang="en">Explore checks</span> ↗</a></article>
+</div></main>
+<footer><span lang="de">Eigene Laborpraxis · Öffentliche Nachbildungen mit KI-Unterstützung · Synthetische Daten</span><span lang="en">Personal lab work · AI-assisted reproductions · Synthetic data</span></footer>
+<script>
+const values=[200,503,null,200,200];
+const pick=id=>document.getElementById(id);
+const pref=new URLSearchParams(location.search).get('lang');
+let de=pref==='de'||(pref==='auto'&&/^de(?:-|$)/i.test(navigator.language));
+let point=1;
+function select(i){
+ point=i;
+ [...pick('trace').children].forEach((el,k)=>el.setAttribute('aria-pressed',String(i===k)));
+ const status=values[i];
+ const msg=status===null?
+ ['Messung fehlt','No observation','Prüfroutine und Timer kontrollieren. Ohne Antwort bleibt der Zustand des Gateways offen.','Check the probe and timer. Without a response the gateway state remains unknown.']:
+ status===503?['Gateway meldet HTTP 503','Gateway returned HTTP 503','Der Dienst meldet sich als nicht bereit. Protokoll und abhängige Dienste prüfen.','The gateway reported that it was unready. Inspect its log and dependencies.']:
+ ['Gateway meldet HTTP 200','Gateway returned HTTP 200','Vor der Freigabe den Inhalt der Anwendungsantwort prüfen. Ein einzelner Messpunkt belegt keine durchgehende Verfügbarkeit.','Check the application response body before release. One sample cannot establish continuous availability.'];
+ pick('verdict').textContent=msg[de?0:1];pick('action').textContent=msg[de?2:3];
+ pick('metrics').textContent=status===null?'lab_gateway_observed 0':'lab_gateway_observed 1  ·  lab_gateway_ready '+Number(status===200);
+}
+function show(){
+ const lang=de?'de':'en';document.documentElement.lang=lang;
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+ pick('back').href='../index.html?lang='+lang;
+ document.querySelectorAll('[data-doc]').forEach(a=>a.href='https://github.com/matesc4/github-showcase/blob/main/operations/'+a.dataset.doc+(de?'/README.de.md':'/README.md'));
+ pick('trace').replaceChildren(...values.map((s,i)=>{const b=document.createElement('button');b.innerHTML='<span>0'+i+' min</span><b>'+(s??'—')+'</b>';
+ b.setAttribute('aria-label','Minute '+i+', '+(s?'HTTP '+s:(de?'Messung fehlt':'No observation')));b.onclick=()=>select(i);return b}));
+ select(point);
+ try{history.replaceState(null,'','?lang='+lang+location.hash)}catch{}
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{de=b.dataset.lang==='de';show()});show();
+</script></body></html>
