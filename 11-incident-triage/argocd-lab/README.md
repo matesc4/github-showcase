@@ -2,7 +2,9 @@
 
 **Deutsch** · [English](README.en.md) · [Incident-Triage](../README.md) · [Fünf Zustände vergleichen](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=de#gitops)
 
-Eine einzige ConfigMap macht drei Ursachen für eine Änderung unterscheidbar. Git ändert den Sollwert, ein absichtlicher Eingriff erzeugt Drift und Argo CD soll sie bei unverändertem Commit korrigieren. Erst danach führt ein neuer Git-Commit zum Ausgangswert zurück.
+**Selbstheilung auf K3s** · Ein manueller Eingriff änderte die ConfigMap von `green` auf `violet`. Argo CD stellte `green` wieder her. Git blieb währenddessen auf G2.
+
+**Rücksetzung per Git** · Erst der neue Commit G3 änderte den Sollwert auf `blue`. Der [Readiness-Versuch mit kind](../kind-lab/README.md) prüft separat einen Deployment-Rollback ohne GitOps-Controller.
 
 **Live-Nachweis** · Argo CD 3.6.7 hat den Sync, die automatische Reparatur und die Rückführung per Git in einer [K3s-Einweg-VM](k3s-vm/QUELLEN.md) ausgeführt. Der [Laufbeleg](k3s-vm/receipt.json) enthält vier Zugriffsprüfungen und fünf Beobachtungen. Mit `python -B k3s-vm/verify_cluster.py` lässt sich der Beleg offline prüfen. Der separate kind-Adapter unten wurde noch nicht im Cluster erprobt.
 

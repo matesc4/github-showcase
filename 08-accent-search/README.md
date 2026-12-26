@@ -6,6 +6,8 @@ Zwei Einträge tragen denselben Titel. Kombiniere Text und Zeilennummer, um eine
 
 ![Die Suche cafe #7 findet Café Luma in Zeile 7 und schließt den gleichen Titel in Zeile 70 aus.](preview.de.svg)
 
+Die Treffer springen zur jeweiligen Zeile im erfundenen Importprotokoll. `cafe #7` und `cafe #70` führen zu zwei verschiedenen Einträgen mit demselben Namen. Die Suche normalisiert ausschließlich den Vergleichstext.
+
 ## So funktioniert es
 
 Für den Vergleich wird Text kleingeschrieben, per Unicode NFD zerlegt und von kombinierenden Zeichen befreit. `ß` und `ẞ` werden zu `ss`. Durch Leerraum getrennte Wörter müssen alle als Teil des Titels vorkommen. Die Reihenfolge ist egal. Ein Ausdruck mit führendem `#` muss die ganze Zeilenkennung treffen. `#07`, `#7x` und `#` treffen also nicht auf `#7` zu. Eine leere Eingabe zeigt alle Zeilen. Der Suchtext bleibt im Eingabefeld und wird weder als HTML noch als regulärer Ausdruck interpretiert.

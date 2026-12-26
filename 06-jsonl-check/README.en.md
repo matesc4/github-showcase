@@ -34,3 +34,16 @@ node --test test.mjs
 ~~~
 
 Tests cover incomplete records, escaped quotes, nested objects, blank lines, Unicode separators, exact byte limits and a missing final LF. A small mock document exercises every case in both languages.
+
+## Streaming log checks
+
+[check_log.py](check_log.py) reads a file or standard input (`-`) with Python 3.10+. The [example log](sample.jsonl) contains two deliberate errors.
+
+~~~sh
+python -B check_log.py sample.jsonl
+python -B -m unittest -v
+~~~
+
+Each issue reports a one-based line number and one-based UTF-8 byte position within the line. `duplicate` marks the opening quote of the repeated key. Other codes are `syntax`, `utf8`, `long` and `depth`. At the parser depth limit the byte position is unknown (`null`). Output omits record contents. The final row summarizes the run, here `{"lines":5,"valid":3,"invalid":2}`.
+
+The default `--max-bytes` is 65,536 per line, with a range of 1 to 1,048,576 excluding LF or CRLF. Oversized lines are discarded in bounded chunks. Exit codes are 0 for success, 1 for invalid lines and 2 for invocation or I/O errors. No schema validation is performed.

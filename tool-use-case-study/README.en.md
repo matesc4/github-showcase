@@ -41,3 +41,7 @@ A matching snapshot confirms the state at one moment. It cannot identify who cha
 ## Test the interaction
 
 With Node.js 20 or later, run `node --test test.mjs` to exercise the embedded script against a lightweight model of the page. The test covers both languages offline.
+
+## Try a custom snapshot
+
+Tick both boxes and choose **Check both cards**. A17 meets its target but A18 also changed. `checkSnapshot` compares A17 with the request and A18 with its previous state. Success requires both checks to pass. Missing observations remain unknown. `node --test test.mjs` checks all four combinations, incomplete snapshots and language switches. The controls only change the local simulation.

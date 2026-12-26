@@ -31,3 +31,5 @@ node test.mjs
 ```
 
 Checks cover old and duplicate confirmations, out-of-order replies and identical text in distinct revisions. The tests run the JavaScript embedded in the demo and check both languages with a small DOM stub.
+
+**Asynchronous interfaces** · [01 Late replies](../01-late-responses/README.en.md) · [03 Edge case · copy feedback](../03-copy-feedback/README.en.md)

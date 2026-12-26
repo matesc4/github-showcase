@@ -2,9 +2,9 @@
 
 Deutsch · [English](README.en.md) · [Incident-Triage](../README.md) · [Alle zehn Läufe ansehen](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=de#failover)
 
-Wie lange dauert es, bis ein Client nach dem Ende des aktiven Prozesses wieder eine gültige Antwort sieht? Dieser Versuch misst den Wechsel zwischen zwei echten, zustandslosen Python-Prozessen. Eine eigenständige Client-Probe sendet über denselben lokalen Einstieg weiter, während der Versuchsleiter den aktiven Prozess beendet.
+**In jedem der zehn Läufe ging eine von 32 Anfragen verloren.** Zwei zustandslose Python-Prozesse auf demselben Rechner dienten als primärer Dienst und Ersatz. Der Client fragte alle 50 ms (Sollabstand) denselben lokalen Zugang ab. Er wiederholte fehlgeschlagene Anfragen nicht.
 
-**Messung auf einem Rechner** · In fünf Läufen unter [Windows](evidence/failover-windows.json) mit Python 3.13.14 und fünf unter [Ubuntu in WSL](evidence/failover-linux.json) mit Python 3.14.4 folgte auf sechs erfolgreiche Anfragen jeweils ein Fehler. Die erste gültige Ersatzantwort traf 96,308 bis 99,272 ms nach dem bestätigten Prozessende ein. Das schließt die Wartezeit bis zur nächsten Probe ein. Die 320 Anfragen erlauben keine Aussage über die Verfügbarkeit des Rechners.
+**Messung auf einem Rechner** · In fünf Läufen unter [Windows](evidence/failover-windows.json) mit Python 3.13.14 und fünf unter [Ubuntu in WSL](evidence/failover-linux.json) mit Python 3.14.4 folgte auf sechs erfolgreiche Anfragen jeweils ein Fehler. Die erste gültige Ersatzantwort traf 96,308 bis 99,272 ms nach dem bestätigten Prozessende ein. Das schließt die Wartezeit bis zur nächsten Probe ein. Diese Client-Messung liefert weder eine allgemeine Umschaltgarantie noch einen Nachweis für Cluster-Hochverfügbarkeit.
 
 | Rolle | Beobachtbares Verhalten |
 |---|---|

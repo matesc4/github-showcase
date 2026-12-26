@@ -26,7 +26,9 @@ python -B inventory.py
 python -B -m unittest -v test_inventory
 ~~~
 
-The Python example returns two files and eight bytes at limit 2, then five files and twenty bytes at limit 5. The tests simulate an access error and Windows reparse attributes without requiring changes to permissions or real links.
+The Python example returns two files and eight bytes at limit 2, then five files and twenty bytes at limit 5. The tests simulate an access error and Windows reparse attributes without changing permissions.
+
+On Linux, [test_inventory.py](test_inventory.py) also creates a real `Sub/Back → ..` symlink in a temporary directory. At limit 4 the test counts two files totaling twelve bytes and one folder. The link accounts for one more visit. Its relative path appears in `skipped_paths` and the walk never follows it. At limit 3 work remains. Other platforms skip this Linux test.
 
 ## Scope
 

@@ -83,6 +83,8 @@ test("offline page renders all scenarios in both languages and keeps selection",
       getId("de").onclick();
       const de=getId("output").innerHTML;
       assert.notEqual(en,de);
+      assert.equal(en.includes("kind-lab/README.en.md"),button.id==="case-1");
+      assert.equal(de.includes("kind-lab/README.md"),button.id==="case-1");
       assert.equal(button["aria-pressed"],true);
       assert.match(en,/Evidence-based finding/);
       assert.match(de,/Beleggestützte Einschätzung/);

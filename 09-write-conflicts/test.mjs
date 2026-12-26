@@ -68,6 +68,10 @@ test("offline interface in English and German", () => {
       get("de").onclick();
       const german = get("output").innerHTML;
       assert.notEqual(english, german);
+      const sql=readFileSync(new URL("./cas.py",import.meta.url),"utf8").match(/"([A-Z]+ card SET [^"]+)"/)[1];
+      const guarded=get("choices").children.indexOf(button)!==3;
+      assert.equal(english.includes(sql),guarded);
+      assert.equal(german.includes(sql),guarded);
       assert.equal(button["aria-pressed"], "true");
       assert.doesNotMatch(english + german, /undefined|NaN|\[object Object\]/);
     }

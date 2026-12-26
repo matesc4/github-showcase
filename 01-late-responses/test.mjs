@@ -25,6 +25,7 @@ for (const lng of ['en', 'de', '']) {
   assert.equal(doc.title, de ? "Kann eine späte Antwort die Farbe ändern?" : "Can a late reply repaint the screen?");
   assert.equal(node('[hreflang="' + (lng || 'en') + '"]').attrs['aria-current'], 'page');
   assert.ok(node('demo').innerHTML.trim());
+  assert.equal(node('related').innerHTML.split('?lang='+(lng||'en')).length,3);
   assert.doesNotMatch(node('demo').innerHTML, /undefined|NaN/);
   const click = action => node('demo').events.click({detail:1,target:{closest:()=>({dataset:{action}})}});
   click('first'); click('next'); click('prev');
@@ -34,6 +35,13 @@ for (const lng of ['en', 'de', '']) {
   assert.ok(node('demo').innerHTML.includes(de?'Blau · #3':'Blue · #3'));
   assert.doesNotMatch(node('demo').innerHTML, /undefined|NaN/);
 
+  for(const order of ['231','123','312','132','213','321']){
+    click('order'+order);
+    const output=node('demo').innerHTML;
+    assert.ok(output.includes(de?'Blau · #3':'Blue · #3'));
+    assert.equal(output.includes(de?'Rot · #1':'Red · #1'),order.indexOf('1')>order.indexOf('3'));
+    assert.deepEqual([...output.matchAll(/#([123]) · (Discarded|Verworfen)/g)].map(m=>m[1]),[...order].filter(id=>id!=='3'));
+  }
   const readme = read(de ? 'README.md' : 'README.en.md');
   const svg = de ? 'preview.de.svg' : 'preview.svg';
   assert.ok(readme.includes('](' + svg + ')'));

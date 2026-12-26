@@ -162,7 +162,7 @@ reportLabel:"Worker report",verifiedLabel:"Independent check",checkpointLabel:"S
 reported:"Done",notReported:"Not reported done",allVerified:"Verified complete",notVerified:"Not complete",of:" of ",files:" files",
 missing:"Missing",stale:"Old revision",mismatch:"Wrong result",verified:"Matches",none:"No output",
 eventLabel:"What just happened?",ready:"No processing has occurred.",interrupted:"The first file was processed. The checkpoint says 1/3; two files still have no output.",claimed:"The report changed, not the output. A completion claim cannot substitute for evidence.",changed:"The input revision for B changed. Even a plausible older result cannot prove the current revision was processed.",removed:"C has no output. A saved progress hint cannot restore missing evidence by itself.",corrupted:"A has the current revision but its result differs from the expected value.",resumed:"Processed again: ",
-noWrites:"nothing. All current results already match.",scope:"Scope: a deterministic, in-memory simulation using invented records and hand-written expectations. No real files, services, agents, persistent checkpoints or cryptographic integrity checks. The page itself is not a production recovery system.",
+noWrites:"nothing. All current results already match.",scope:"Scope: a deterministic, in-memory simulation using invented records and hand-written expectations. No real files, services, agents, persistent checkpoints or cryptographic integrity checks. The separate Node test restarts real processes with files in a temporary directory.",
 guide:"Read the guide",gallery:"Back to gallery"},
 de:{
 category:"KI & Prüfung · 13",question:"Ist diese Aufgabe wirklich erledigt?",
@@ -172,7 +172,7 @@ reportLabel:"Bearbeitermeldung",verifiedLabel:"Unabhängige Prüfung",checkpoint
 reported:"Erledigt",notReported:"Nicht als erledigt gemeldet",allVerified:"Vollständig bestätigt",notVerified:"Nicht vollständig",of:" von ",files:" Dateien",
 missing:"Fehlt",stale:"Alte Revision",mismatch:"Falsches Ergebnis",verified:"Stimmt",none:"Keine Ausgabe",
 eventLabel:"Was ist gerade passiert?",ready:"Noch keine Verarbeitung.",interrupted:"Die erste Datei ist verarbeitet. Der Fortschrittshinweis steht bei 1/3; zwei Ausgaben fehlen.",claimed:"Nur die Meldung hat sich geändert. Eine Erfolgsmeldung ersetzt keinen Nachweis.",changed:"Die Eingaberevision von B hat sich geändert. Auch ein plausibles älteres Ergebnis belegt die aktuelle Revision nicht.",removed:"Die Ausgabe von C fehlt. Der Fortschrittshinweis kann diesen Nachweis nicht ersetzen.",corrupted:"A hat die aktuelle Revision, aber das Ergebnis weicht von der Erwartung ab.",resumed:"Erneut verarbeitet: ",
-noWrites:"nichts. Alle aktuellen Ergebnisse stimmen bereits.",scope:"Umfang: deterministische Simulation im Arbeitsspeicher mit erfundenen Daten und manuell vorgegebenen Erwartungen. Keine echten Dateien, Dienste, Agenten, dauerhaften Checkpoints oder kryptografische Integritätsprüfung. Kein produktives Wiederanlaufsystem.",
+noWrites:"nichts. Alle aktuellen Ergebnisse stimmen bereits.",scope:"Umfang: deterministische Simulation im Arbeitsspeicher mit erfundenen Daten und manuell vorgegebenen Erwartungen. Keine echten Dateien, Dienste, Agenten, dauerhaften Checkpoints oder kryptografische Integritätsprüfung. Der separate Node-Test startet echte Prozesse mit Dateien in einem temporären Verzeichnis neu.",
 guide:"Anleitung lesen",gallery:"Zurück zur Galerie"}
 };
 function render(){

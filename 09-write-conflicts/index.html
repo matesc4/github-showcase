@@ -185,7 +185,13 @@ function view(which) {
     which === 2 ? t("Reviewed","Geprüft") : t("First edit lost","Erste Änderung verloren");
   return panel("v" + state.version + "   ·   " + state.title,
     t("Final stored title","Zuletzt gespeicherter Titel"), verdict, which === 3 ? "warning" : "",
-    bar + entries, message);
+    bar + entries, message) + (history.some(item => item.status === "conflict") ?
+      '<div class="note"><b>'+t("SQLite · same base version","SQLite · gleiche Ausgangsversion")+'</b><p><code>'+
+      'UPDATE card SET version = version + 1, title = ? WHERE id = 1 AND version = ?</code></p><p>'+
+      t("The first update changes one row. The second matches zero rows because the version is now 2.",
+        "Das erste Update ändert eine Zeile. Das zweite trifft keine Zeile mehr, weil die Version jetzt 2 ist.")+
+      '</p><a href="https://github.com/matesc4/github-showcase/blob/main/09-write-conflicts/test_cas.py">'+
+      t("Parallel test · two threads, one successful write","Paralleltest · zwei Threads, ein erfolgreicher Schreibzugriff")+'</a></div>' : "");
 }
 
 function render() {

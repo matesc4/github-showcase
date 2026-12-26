@@ -31,3 +31,5 @@ node test.mjs
 ```
 
 The tests compare both timers at the exact boundary, deliver an older reply late, and close and reopen the panel with callbacks pending. The tests run the JavaScript embedded in the demo and check both languages with a small DOM stub.
+
+**Asynchronous interfaces** · [01 Late replies](../01-late-responses/README.en.md) · [02 Saving while typing](../02-save-while-typing/README.en.md)

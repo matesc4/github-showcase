@@ -1,6 +1,20 @@
 **Deutsch** · [English](README.en.md) · [Alle Arbeitsproben](../README.de.md)
 
-# Einen Widerspruch im Dokument erkennen
+# Widersprüche im Bericht prüfen
+
+## Störungsbericht · INC-042
+
+Der erfundene Bericht nennt 09:14:00 UTC als ersten erfolgreichen externen Abruf nach dem Neustart. Welche Messquelle kann das belegen?
+
+| UTC | Quelle | Beobachtung |
+|---|---|---|
+| 09:14:00 | Prozesslog | Neustart abgeschlossen |
+| 09:14:06 | Externe Probe | `GET /catalog` ergibt HTTP 503 |
+| 09:14:16 | Externe Probe | `GET /catalog` ergibt HTTP 200 |
+
+Bei synchronen Uhren und vollständigem Protokoll zählt für diese Aussage der erste erfolgreiche **externe Abruf um 09:14:16 UTC**. Das Prozesslog bestätigt nur den Neustart. Der genaue Zeitpunkt der Wiederherstellung zwischen zwei Messungen bleibt offen. In der [Demo](index.html?lang=de) kannst du die Quelle prüfen und die Korrektur zurücknehmen.
+
+## Zweiter Fall · Materialkosten
 
 Ein Projektbericht geht zur Freigabe. Die Zahlen in der Materialliste ergeben eine stimmige Summe. Kann der Bericht trotzdem einen Fehler enthalten?
 

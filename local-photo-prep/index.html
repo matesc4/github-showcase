@@ -59,6 +59,11 @@ img{display:block;width:100%;height:auto}
 dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:8px 10px;padding-block:16px;border-block:1px solid var(--line)}
 dd{margin:0;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
 figure button{flex:1;padding-inline:8px}
+.fixture{margin-top:20px}
+.fixture .sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+.fixture figure{display:grid;gap:8px;justify-items:center;text-align:center}
+.fixture svg{width:min(100%,180px);height:auto;border:1px solid var(--line);background:white}
+.fixture .merged{padding-top:12px;border-top:1px solid var(--line)}
 </style></head>
 <body>
 <header><div class="wrap"><nav><a href="../index.html?lang=en" data-page="../index.html">← <span lang="en">All examples</span><span lang="de">Alle Arbeitsproben</span></a>
@@ -78,7 +83,30 @@ figure button{flex:1;padding-inline:8px}
 <p><span lang="en">Move the divider across the label beneath the two dials. In the JPEG the fictional ID is covered in black.</span><span lang="de">Schiebe die Trennlinie über das Schild unter den beiden Reglern. Im JPEG ist die erfundene Kennung schwarz abgedeckt.</span></p>
 <dl><dt><span lang="en">Source</span><span lang="de">Quelle</span></dt><dd>960 × 600 px</dd><dt><span lang="en">Top left</span><span lang="de">Oben links</span></dt><dd>573, 375</dd><dt><span lang="en">Mask size</span><span lang="de">Abdeckung</span></dt><dd>234 × 52 px</dd><dt>JPEG</dt><dd>720 × 450 px</dd></dl>
 <div class="note"><strong><span lang="en">Why cover first?</span><span lang="de">Warum zuerst abdecken?</span></strong><p><span lang="en">Resizing blends neighbouring pixels. Replace the ID first so its colours cannot affect nearby pixels in the output.</span><span lang="de">Verkleinern mischt benachbarte Pixel. Wer die Kennung zuerst abdeckt, hält ihre Farbwerte aus dem Ergebnis heraus.</span></p></div>
-<a href="examples/ausgabe.jpg" download><span lang="en">Download sample JPEG</span><span lang="de">Beispiel-JPEG herunterladen</span> ↓</a></aside></div></main>
+<a href="examples/ausgabe.jpg" download><span lang="en">Download sample JPEG</span><span lang="de">Beispiel-JPEG herunterladen</span> ↓</a></aside></div>
+<section class="box stack fixture">
+<p class="tag"><span lang="en">Diagram · Python test</span><span lang="de">Schema · Python-Test</span></p>
+<h2><span lang="en">Does the hidden colour affect the JPEG?</span><span lang="de">Beeinflusst die verdeckte Farbe das JPEG?</span></h2>
+<div class="grid">
+  <div class="stack">
+    <div class="sources">
+      <figure><svg aria-hidden="true" viewBox="0 0 100 60"><rect x="12" y="8" width="27" height="21" fill="red"/></svg>
+        <figcaption>A · <span lang="en">Red</span><span lang="de">Rot</span> · 100 × 60</figcaption></figure>
+      <figure><svg aria-hidden="true" viewBox="0 0 100 60"><rect x="12" y="8" width="27" height="21" fill="blue"/></svg>
+        <figcaption>B · <span lang="en">Blue</span><span lang="de">Blau</span> · 100 × 60</figcaption></figure>
+    </div>
+    <figure class="merged">
+      <figcaption>↓ <span lang="en">Cover first, then resize</span><span lang="de">Erst abdecken, dann verkleinern</span> ↓</figcaption>
+      <svg aria-hidden="true" viewBox="0 0 100 60"><rect x="12" y="8" width="27" height="21" fill="black"/></svg>
+      <figcaption>JPEG A = JPEG B · 43 × 26 px</figcaption>
+    </figure>
+  </div>
+  <div class="stack">
+    <p><span lang="en">The test changes only a 27 × 21 pixel patch starting at (12, 8). Both inputs receive the same opaque black mask before resizing.</span><span lang="de">Der Test ändert nur ein Feld von 27 × 21 Pixeln ab (12, 8). Vor dem Verkleinern bekommen beide Eingaben dieselbe deckende schwarze Maske.</span></p>
+    <p class="note"><span lang="en">The test compares every byte of the two JPEG files. They match for this pair of inputs. The diagram shows the mask, without JPEG compression effects.</span><span lang="de">Der Test vergleicht jedes Byte der beiden JPEG-Dateien. Bei diesem Bildpaar stimmen alle Bytes überein. Das Schema zeigt die Maske ohne JPEG-Kompressionseffekte.</span></p>
+    <a href="https://github.com/matesc4/github-showcase/blob/main/local-photo-prep/test_photo.py"><span lang="en">Read the pixel test</span><span lang="de">Pixeltest ansehen</span> →</a>
+  </div>
+</div></section></main>
 <footer class="wrap foot"><p><span lang="en">No automatic redaction. Always check the full image before sharing.</span><span lang="de">Keine automatische Erkennung. Prüfe vor dem Teilen das ganze Bild.</span></p><a href="README.md" data-guide=""><span lang="en">Read the guide</span><span lang="de">Anleitung lesen</span> ↗</a></footer>
 <script>
 const titles = ["Cover an ID before resizing", "Kennung vor dem Verkleinern abdecken"];

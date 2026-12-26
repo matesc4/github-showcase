@@ -66,7 +66,7 @@ mark{color:#08634f;background:#d6f5e8;padding:1px 3px}
 <h1 id="title"></h1>
 <p id="intro"></p>
 <div id="demo"></div>
-<footer><span id="limit"></span></footer>
+<footer><span id="limit"></span><p id="related"></p></footer>
 </main>
 <script id="core">
 'use strict';
@@ -106,7 +106,8 @@ byId('brand').textContent = t('Working examples','Arbeitsproben');
 byId('series').textContent = '01  /  ' + t("Interface timing", "Zeitabläufe");
 byId('title').textContent = document.title = t("Can a late reply repaint the screen?", "Kann eine späte Antwort die Farbe ändern?");
 byId('intro').textContent = t("You open palette A, switch to B, then return to A. The latest request shows blue. A much older reply for A brings back red. Which color should stay?", "Du öffnest Palette A, wechselst zu B und wieder zu A. Die aktuelle Anfrage zeigt Blau. Eine viel ältere Antwort für A liefert Rot. Welche Farbe soll bleiben?");
-byId('limit').textContent = t("This deterministic replay models one view. It ignores stale replies without cancelling network requests or managing a cache.", "Die feste Abfolge bildet eine einzelne Ansicht nach. Veraltete Antworten werden verworfen. Netzwerkabbrüche und Zwischenspeicher bleiben außen vor.");
+byId('limit').textContent = t("Each reply order models one view. It ignores stale replies without cancelling network requests or managing a cache.", "Jede Antwortfolge bildet eine einzelne Ansicht nach. Veraltete Antworten werden verworfen. Netzwerkabbrüche und Zwischenspeicher bleiben außen vor.");
+byId('related').innerHTML = `<strong>${t('Asynchronous interfaces','Asynchrone Oberflächen')}</strong><br><a href="../02-save-while-typing/index.html?lang=${lang}">02 ${t("Saving while typing","Speichern während der Eingabe")}</a> · <a href="../03-copy-feedback/index.html?lang=${lang}">03 ${t("Edge case · copy feedback","Grenzfall · Kopiermeldung")}</a>`;
 const demo = byId('demo');
 function control(action, text, selected, extra='') {
   const state = selected == null ? '' : ' aria-pressed="' + selected + '"';
@@ -122,16 +123,22 @@ function handleClick(callback) {
     if (event.detail === 0) demo.querySelector('[data-action="' + action + '"]')?.focus();
   });
 }
-const steps = [
+const labels = [
   [t('Open A','A öffnen'),t('Request 1 for A is still in flight.','Anfrage 1 für A wartet auf Antwort.')],
   [t('Open B','B öffnen'),t('Request 2 starts while request 1 is pending.','Anfrage 2 startet, während Anfrage 1 noch offen ist.')],
   [t('Return to A','Zurück zu A'),t('A is on screen again, now under request 3.','A ist wieder geöffnet, jetzt mit Anfrage 3.')],
-  [t('B · Ochre','B · Ocker'),t('B replies first. You are already back on A.','B antwortet zuerst. Du bist schon wieder bei A.')],
+  [t('B · Ochre','B · Ocker'),t('Request 2 returns ochre. You are already back on A.','Anfrage 2 liefert Ocker. Du bist schon wieder bei A.')],
   [t('A · Blue','A · Blau'),t('The latest request for A returns blue.','Die jüngste Anfrage für A liefert Blau.')],
-  [t('A · Red','A · Rot'),t('Request 1 finally returns red. Compare the two views.','Anfrage 1 liefert verspätet Rot. Vergleiche beide Ansichten.')]
+  [t('A · Red','A · Rot'),t('Request 1 returns red. Compare the two views.','Anfrage 1 liefert Rot. Vergleiche beide Ansichten.')]
 ];
+const orders = ['231','123','312','132','213','321'];
+let order = orders[0];
+function sequence() {
+  const replies = [...order].map(id=>events.find(e=>e.reply===Number(id)));
+  return [...events.slice(0,3),...replies];
+}
 function panel(strict) {
-  const {active, shown, result, pending} = replay(events.slice(0,current),strict);
+  const {active, shown, result, pending} = replay(sequence().slice(0,current),strict);
   const colors = {blue:['#1c58ba',t('Blue','Blau')], red:['#b43b43',t('Red','Rot')],
     ochre:['#926000',t('Ochre','Ocker')], wait:['#486173',t('Waiting','Warten')]};
   const [hex, name] = colors[shown?.color || 'wait'];
@@ -142,21 +149,30 @@ function panel(strict) {
     <div class="bar"><span>${t('Palette','Palette')} ${active.key} · ${t('Request','Anfrage')} ${active.id}</span>
       <span class="tag ${stale?'bad':shown?'good':''}">${decision}</span></div>
     <div class="swatch" style="background:${hex}">${name}${shown?' · #'+shown.from:''}</div>
-    <p class="muted">${stale?t('Request 1 matched A and overwrote blue.','Anfrage 1 passt zu A und überschreibt Blau.'):
+    <p class="muted">${stale?t('Request 1 matched A despite its obsolete ID.','Anfrage 1 passt zu A, obwohl ihre Kennung veraltet ist.'):
       strict?t('Only the ID of the latest visit counts.','Nur die Kennung des letzten Aufrufs zählt.'):
       t('Every reply for the open palette counts.','Jede Antwort zur offenen Palette zählt.')}</p>
     <p class="row">${t('Pending requests','Offene Anfragen')}<strong>${pending}</strong></p>
   </article>`;
 }
 
-const count = steps.length;
+const count = labels.length;
 let current = count;
 function render() {
+  const history=sequence();
+  const steps=history.map((event,i)=>event.reply?labels[2+event.reply]:labels[i]);
+  const decisions=history.slice(3,current).map((event,i)=>{
+    const accepted=replay(history.slice(0,i+4),true).result==='accepted';
+    return `<span class="tag ${accepted?'good':'bad'}">#${event.reply} · ${accepted?t('Accepted','Übernommen'):t('Discarded','Verworfen')}</span>`;
+  }).join(' ');
   const options = steps.map(([name], i) =>
     control(String(i+1), `<small>0${i+1}</small>${name}`,current === i+1)).join('');
   demo.innerHTML = `<section class="card stack">
     <div class="bar"><h2>${t('Replay the sequence','Ablauf nachspielen')}</h2>
       <span class="tag">${current} / ${count}</span></div>
+    <div><p class="label">${t('Reply order by request ID','Antwortfolge nach Anfrage-ID')}</p>
+      <div class="chips">${orders.map(ids=>control('order'+ids,[...ids].join(' → '),ids===order)).join('')}</div>
+    </div>
     <div class="stepper">${options}</div>
     <div class="bar">
       <div class="chips">
@@ -169,10 +185,17 @@ function render() {
   </section>
   <div class="stack" aria-live="polite">
     <div class="card dark"><p class="label">${t('Current event','Aktuelles Ereignis')}</p>${steps[current-1][1]}</div>
+    ${decisions?`<div class="chips"><strong>${t('ID check','ID-Prüfung')}</strong> ${decisions}</div>`:''}
     <div class="pair">${panel(false)}${panel(true)}</div>
   </div>`;
 }
 handleClick(action => {
+  if(action.startsWith('order')){
+    order=action.slice(5);
+    current=count;
+    render();
+    return;
+  }
   current = action==='first'?1 : action==='prev'?current-1 : action==='next'?current+1 : Number(action);
   render();
 });

@@ -2,6 +2,10 @@
 
 # Incident triage lab
 
+**[Open the Kubernetes experiment with kind](kind-lab/README.en.md)** · When the new pod failed readiness, both original endpoints remained ready. The test compared pod UIDs, rolled back to the captured Deployment revision and checked HTTP again. Three samples cannot establish continuous availability.
+
+This experiment runs without a GitOps controller. In a separate K3s experiment, Argo CD corrected a manual change at the same commit. A new commit then restored the original desired value. On a single host, process failover lost one of 32 requests in each of ten runs.
+
 [Open the offline demonstration](index.html?lang=en) · [GitOps with Argo CD](argocd-lab/README.en.md) · [Measure failover](failover-lab/README.en.md) · [View recorded results](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=en)
 
 A Kubernetes-style status label says something useful, but not necessarily what happened. Six entirely fictional scenarios illustrate how an operator can separate a symptom from a supported finding. Choose a case, inspect the observation list and compare the tempting shortcut with the conservative conclusion and a proposed read-only follow-up.
@@ -9,11 +13,15 @@ A Kubernetes-style status label says something useful, but not necessarily what 
 | Scenario | What the reader should learn |
 |---|---|
 | Repeated restarts | CrashLoopBackOff alone is not an explanation. The recent termination record supports a reported OOM kill, not the cause of memory pressure. |
-| Rollout stalls | Running is not Ready; a failed readiness probe is not evidence of a restart. |
+| [Rollout stalls](kind-lab/README.en.md) | Running is not Ready; a failed readiness probe is not evidence of a restart. |
 | Name not found | The specific Service lookup failed, while a control name resolved. A cluster-wide DNS outage is not established. |
 | Request denied | A matching authorization denial is evidence of denied access, not an unreachable API. |
 | Old failure | Discard an old observation and a fresh observation for another resource. Keep the cause unresolved. |
 | Conflicting views | Contradictory observations for the same target require reconciliation. |
+
+## Two test paths
+
+The [Pages workflow](../.github/workflows/pages.yml) runs at least 44 offline tests through the [verification script](../scripts/test_incident_labs.py). The minimum counts are 28 for Argo CD, 6 for K3s evidence and 10 for failover. The separate [CI workflow](../.github/workflows/ci.yml) tests the demo and also starts a disposable Kubernetes cluster for readiness and rollback. [Run 27](https://github.com/matesc4/github-showcase/actions/runs/51946094602) records that experiment.
 
 ## Run and test
 
@@ -36,8 +44,3 @@ The simulator doesn't access any cluster, invoke tools, provide automated remedi
 Background references (official Kubernetes documentation): [Pod lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/), [probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/), [DNS](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/), [authorization](https://kubernetes.io/docs/reference/access-authn-authz/authorization/). All exercise content and code were written independently.
 
 [English showcase overview](../README.md) · [Deutsch](README.md)
-
-
-## Companion: reproducible Kubernetes workload lab
-
-The [kind readiness and rollback lab](kind-lab/README.en.md) runs separately on a disposable GitHub-hosted Kubernetes cluster. The browser exercise above remains a fictional simulation. The lab tests an intentional readiness-probe regression in a toy workload, checks Service endpoints and rolls back only the Deployment. It does not test OpenShift or a production cluster.

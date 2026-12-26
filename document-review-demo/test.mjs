@@ -47,6 +47,8 @@ for (const locale of ['de', 'en']) {
   const other = locale === 'de' ? 'en' : 'de';
   test(locale + ' | each answer reveals the same evidence and reversible correction', () => {
     const {get, find, language} = openPage(locale);
+    get('costCase').onclick();
+    assert.equal(get('costReport').hidden,false);
     const cents = id => Number(get(id).textContent.replace(/\D/g, ''));
     const show = name => find('view').find(n => n.dataset.view === name).onclick();
     assert.equal(find('choice').length, 3);
@@ -67,5 +69,31 @@ for (const locale of ['de', 'en']) {
       language(locale);
       assert.equal(cents('summary'), 148000);
     }
+  });
+}
+
+for(const locale of ['de','en']){
+  test(locale+' | external HTTP evidence settles the first successful probe, with reversible edits',()=>{
+    const {get,find,language}=openPage(locale);
+    assert.equal(get("incidentReport").hidden,false);
+    assert.equal(get("costReport").hidden,true);
+    assert.equal(get("reportTime").textContent,"09:14:00");
+    assert.equal(get("incidentFinding").hidden,true);
+    for(const button of find("time")){
+      button.onclick();
+      assert.equal(get("incidentFinding").hidden,false);
+      assert.equal(get("incidentFinding").className.includes("warn"),button.dataset.time!=="success");
+    }
+    const original=get("timeFeedback").textContent;
+    get("reviseTime").onclick();
+    language(locale==="de"?"en":"de");
+    assert.notEqual(get("timeFeedback").textContent,original);
+    assert.equal(get("failure").textContent,"09:14:06");
+    assert.equal(get("reportTime").textContent,"09:14:16");
+    get("costCase").onclick();
+    get("incidentCase").onclick();
+    assert.equal(get("reportTime").textContent,get("success").textContent);
+    get("reviseTime").onclick();
+    assert.equal(get("reportTime").textContent,get("restart").textContent);
   });
 }

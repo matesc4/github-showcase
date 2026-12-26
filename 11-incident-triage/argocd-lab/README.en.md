@@ -2,7 +2,9 @@
 
 [Deutsch](README.md) · **English** · [Incident triage](../README.en.md) · [Compare five states](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=en#gitops)
 
-One ConfigMap separates three reasons a value might change. Git changes the desired value, an intentional edit creates drift and Argo CD should repair the drift at the same commit. Only then does a new Git commit restore the original value.
+**Self-healing on K3s** · A manual edit changed the ConfigMap from `green` to `violet`. Argo CD restored `green` while Git stayed at G2.
+
+**Restore through Git** · Only the new G3 commit changed the desired value back to `blue`. The [kind readiness experiment](../kind-lab/README.en.md) tests a separate Deployment rollback without a GitOps controller.
 
 **Live evidence** · Argo CD 3.6.7 performed the sync, automatic repair and Git-based return on a disposable [K3s guest](k3s-vm/SOURCES.en.md). The [run receipt](k3s-vm/receipt.json) includes the four access checks and five observations. Check it offline with `python -B k3s-vm/verify_cluster.py`. The kind-specific adapter below has not been run on a cluster.
 

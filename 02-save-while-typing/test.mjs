@@ -25,6 +25,7 @@ for (const lng of ['en', 'de', '']) {
   assert.equal(doc.title, de ? "Weiterschreiben, während gespeichert wird?" : "Can you keep typing while saving?");
   assert.equal(node('[hreflang="' + (lng || 'en') + '"]').attrs['aria-current'], 'page');
   assert.ok(node('demo').innerHTML.trim());
+  assert.equal(node('related').innerHTML.split('?lang='+(lng||'en')).length,3);
   assert.doesNotMatch(node('demo').innerHTML, /undefined|NaN/);
   const click = action => node('demo').events.click({detail:1,target:{closest:()=>({dataset:{action}})}});
   assert.ok(node('demo').innerHTML.includes(de?'Beta wurde überschrieben':'Beta was overwritten'));
@@ -33,6 +34,8 @@ for (const lng of ['en', 'de', '']) {
   click('5'); assert.ok(node('demo').innerHTML.includes('Beta · 2'));
   assert.doesNotMatch(node('demo').innerHTML, /undefined|NaN/);
 
+  assert.match(node('demo').innerHTML,/Beta \(v2\)/);
+  assert.ok(node('demo').innerHTML.includes('../09-write-conflicts/index.html?lang='+(lng||'en')));
   const readme = read(de ? 'README.md' : 'README.en.md');
   const svg = de ? 'preview.de.svg' : 'preview.svg';
   assert.ok(readme.includes('](' + svg + ')'));

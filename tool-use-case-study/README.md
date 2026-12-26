@@ -47,3 +47,7 @@ Die [deutschen Beispieldaten](beispiele.json) und die [englische Fassung](exampl
 ## Interaktion testen
 
 Mit Node.js ab Version 20 führt `node --test test.mjs` den eingebetteten Code in einer vereinfachten Nachbildung der Seite aus. Der Test prüft beide Sprachen ohne Netzwerkzugriff.
+
+## Eigene Beobachtung prüfen
+
+Setze beide Häkchen und wähle **Beide Karten prüfen**. A17 erfüllt das Ziel, aber A18 hat sich ebenfalls geändert. `checkSnapshot` prüft A17 gegen den Auftrag und A18 gegen den Ausgangszustand. Nur zwei bestätigte Teilprüfungen ergeben Erfolg. Eine fehlende Beobachtung bleibt unbekannt. `node --test test.mjs` prüft alle vier Kombinationen, unvollständige Beobachtungen und die Sprachumschaltung. Die Häkchen verändern nur die lokale Simulation.

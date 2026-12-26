@@ -38,3 +38,16 @@ The CLI reads at most 32 MiB from the start of each locally chosen regular file.
 
 A bounded metadata reader for little-endian GGUF v2/v3 only. Big-endian data, full tensor and file validation, shards and larger prefixes are not covered. The comparison is between typed bytes, so semantically equivalent values encoded differently may differ. Unknown key semantics, fields outside the selected namespace, external templates and runtime settings are not interpreted. A match does not establish identical model weights, origin or runtime output and is not benchmark eligibility. No model is loaded.
 
+## Exit codes for CI
+
+`node compare.mjs --strict left.gguf right.gguf` produces the same JSON as the default mode. By default any completed comparison exits with 0. For names starting with `--`, use a path such as `./--file.gguf`.
+
+| Result | Default | `--strict` |
+|---|---|---|
+| Both groups match | 0 | 0 |
+| Changed value or type | 0 | 3 |
+| Missing key on one side or a whole group absent on both sides | 0 | 4 |
+| Unreadable, incomplete, invalid or over-limit metadata | 1 | 1 |
+| Incorrect invocation | 2 | 2 |
+
+Missing data takes precedence over changed values. Exit codes 1 and 2 produce no JSON.

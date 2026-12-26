@@ -2,9 +2,9 @@
 
 [Deutsch](README.md) · English · [Incident triage](../README.en.md) · [Explore all ten runs](https://matesc4.github.io/github-showcase/11-incident-triage/labs/index.html?lang=en#failover)
 
-How long does it take a client to observe a valid response after the active process exits? This experiment measures the switch between two real, stateless Python processes. An independent client keeps probing the same local entry point while the supervisor terminates the active process.
+**One of 32 requests failed in each of ten runs.** Two stateless Python processes on the same host served as primary and standby. The client probed a single local entry point at a target interval of 50 ms without retries.
 
-**Measured on one host** · Five runs on [Windows](evidence/failover-windows.json) with Python 3.13.14 and five on [Ubuntu in WSL](evidence/failover-linux.json) with Python 3.14.4 each recorded six successful requests followed by one error. The first valid standby response arrived 96.308 to 99.272 ms after confirmed exit. This includes the wait for the next probe. The 320 requests cannot establish host availability.
+**Measured on one host** · Five runs on [Windows](evidence/failover-windows.json) with Python 3.13.14 and five on [Ubuntu in WSL](evidence/failover-linux.json) with Python 3.14.4 each recorded six successful requests followed by one error. The first valid standby response arrived 96.308 to 99.272 ms after confirmed exit. This includes the wait for the next probe. This client measurement establishes neither a failover guarantee nor cluster high availability.
 
 | Role | Observable behavior |
 |---|---|

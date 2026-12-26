@@ -184,3 +184,27 @@ test("colliding display checksums do not produce a false metadata match",()=>{
  assert.equal(r.left,"4ab1a688");assert.equal(r.right,r.left);
  assert.equal(r.status,"different");
 });
+
+test("strict CLI distinguishes changes, missing keys, input errors and usage",()=>{
+ const dir=mkdtempSync(join(tmpdir(),"strict-"));
+ try {
+  const cli=fileURLToPath(new URL("./compare.mjs",import.meta.url));
+  const a=join(dir,"a.gguf"), b=join(dir,"b.gguf");
+  const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:"utf8",timeout:5000});
+  assert.equal(run("--strict",a).status,2);
+  assert.equal(run("--strict",a,b).status,1);
+  for(const [name,code] of [["same",0],["changed-template",3],["changed-tokenizer",3],["missing-template",4],["truncated",1]]){
+   const {left,right}=C.scenario(name);
+   writeFileSync(a,left);writeFileSync(b,right);
+   const strict=run("--strict",a,b), normal=run(a,b);
+   assert.equal(strict.status,code,name);
+   assert.equal(normal.status,code===1?1:0);
+   assert.equal(strict.stdout,normal.stdout);
+  }
+  writeFileSync(a,C.fixture({template:null}));writeFileSync(b,C.fixture({template:null}));
+  assert.equal(run("--strict",a,b).status,4);
+  writeFileSync(a,C.fixture());
+  writeFileSync(b,rawPrefix([["tokenizer.ggml.model",8,rawString("other")],["tokenizer.chat_template",8,rawString("changed")]]));
+  assert.equal(run("--strict",a,b).status,4);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});

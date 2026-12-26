@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Two totals for one project</title>
+<title>Which timestamp belongs in the report?</title>
 <style>
 :root{color-scheme:light;--ink:#122c42;--deep:#102839;--t:#00695e;--mint:#9ae3cc;--wash:#e3f3ec;--paper:#fbf9f2;--muted:#4e6472;--line:#cdd8d8;--alert:#a3371c;--peach:#ffebe0}
 *{box-sizing:border-box}
@@ -74,9 +74,44 @@ form button{text-align:left;padding-block:15px}
 <body>
 <header><div class="wrap"><nav><a href="../index.html?lang=en" data-page="../index.html">← <span lang="en">All examples</span><span lang="de">Alle Arbeitsproben</span></a>
 <div class="switch"><button data-lang="en" aria-label="English">EN</button><button data-lang="de" aria-label="Deutsch">DE</button></div></nav>
-<div class="lead"><div><p class="tag"><span lang="en">Document review · Fictional case</span><span lang="de">Dokumentenprüfung · Erfundener Fall</span></p><h1><span lang="en">Two totals for one project</span><span lang="de">Zwei Summen für einen Auftrag</span></h1><p><span lang="en">Read the report, decide what needs correcting and compare both versions.</span><span lang="de">Lies den Bericht, entscheide, was geändert werden muss, und vergleiche die Fassungen.</span></p></div></div>
+<div class="lead"><div><p class="tag"><span lang="en">Document review · Fictional case</span><span lang="de">Dokumentenprüfung · Erfundener Fall</span></p><h1 id="caseTitle"></h1><p><span lang="en">Read the report, decide what needs correcting and compare both versions.</span><span lang="de">Lies den Bericht, entscheide, was geändert werden muss, und vergleiche die Fassungen.</span></p></div></div>
 </div></header>
-<main class="wrap"><noscript>Enable JavaScript for the controls. / Bitte JavaScript für die Bedienung aktivieren.</noscript><div class="grid">
+<main class="wrap"><noscript>Enable JavaScript for the controls. / Bitte JavaScript für die Bedienung aktivieren.</noscript>
+<div class="row" style="justify-content:flex-start;margin-bottom:20px">
+  <button id="incidentCase"><span lang="en">Incident report</span><span lang="de">Störungsbericht</span></button>
+  <button id="costCase"><span lang="en">Materials report</span><span lang="de">Materialkosten</span></button>
+</div>
+<div class="grid" id="incidentReport">
+  <article class="box stack">
+    <p class="tag">INC-042 · 2026-06-12 · UTC</p>
+    <h2><span lang="en">Catalogue service unavailable</span><span lang="de">Katalogdienst nicht erreichbar</span></h2>
+    <p><span lang="en">After the restart, the external probe first recorded a successful response at</span><span lang="de">Nach dem Neustart meldete die externe Probe den ersten erfolgreichen Abruf um</span> <strong id="reportTime"></strong> UTC.</p>
+    <h3><span lang="en">Recorded events</span><span lang="de">Protokollierte Ereignisse</span></h3>
+    <table><tbody>
+      <tr><th scope="row"><span lang="en">Process log · restart completed</span><span lang="de">Prozesslog · Neustart abgeschlossen</span></th><td><code id="restart"></code></td></tr>
+      <tr><th scope="row"><span lang="en">External probe</span><span lang="de">Externe Probe</span><br><code>GET /catalog · HTTP 503</code></th><td><code id="failure"></code></td></tr>
+      <tr><th scope="row"><span lang="en">External probe</span><span lang="de">Externe Probe</span><br><code>GET /catalog · HTTP 200</code></th><td><code id="success"></code></td></tr>
+    </tbody></table>
+    <p class="small"><span lang="en">Fictional synchronized clocks. The table includes every probe from the restart through the first success. The probe interval is ten seconds.</span><span lang="de">Erfundene Daten mit synchronen Uhren. Die Tabelle enthält alle Proben vom Neustart bis zum ersten Erfolg. Der Messabstand beträgt zehn Sekunden.</span></p>
+  </article>
+  <aside class="box stack">
+    <p class="tag"><span lang="en">Source check</span><span lang="de">Quellenprüfung</span></p>
+    <h2><span lang="en">Which time supports the claim?</span><span lang="de">Welche Uhrzeit belegt die Aussage?</span></h2>
+    <div class="stack" id="timeChoices">
+      <button data-time="restart"></button>
+      <button data-time="failure"></button>
+      <button data-time="success"></button>
+    </div>
+    <div id="incidentFinding" class="note stack" aria-live="polite" hidden>
+      <strong id="timeFeedback"></strong>
+      <p><span lang="en">The process log confirms a restart. The external probe measures the request described in the report. It still received a 503 six seconds after the restart. The first recorded 200 came ten seconds later.</span><span lang="de">Das Prozesslog bestätigt den Neustart. Die externe Probe misst genau den Abruf, den der Bericht beschreibt. Sechs Sekunden nach dem Neustart erhielt sie noch HTTP 503. Erst zehn Sekunden später protokollierte sie HTTP 200.</span></p>
+      <p><span lang="en">The exact recovery time between probes and continuous availability afterwards remain unknown.</span><span lang="de">Wann genau der Dienst zwischen den Proben wieder erreichbar war und ob er danach durchgehend verfügbar blieb, ist offen.</span></p>
+      <div class="row"><del id="previousTime"></del> → <ins id="updatedTime"></ins></div>
+      <button id="reviseTime" class="strong"></button>
+    </div>
+  </aside>
+</div>
+<div class="grid" id="costReport" hidden>
 <article id="paper" class="box stack">
 <div class="row"><p class="tag"><span lang="en">Project report · June 2026</span><span lang="de">Projektbericht · Juni 2026</span></p><b id="edition"></b></div>
 <h2><span lang="en">New lighting in the reading room</span><span lang="de">Neues Licht im Leseraum</span></h2>
@@ -143,12 +178,47 @@ document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
 });
 
 
+const times={restart:"09:14:00", failure:"09:14:06", success:"09:14:16"};
+let incident=true, selectedTime="", revised=false;
+$("incidentCase").onclick=()=>{incident=true;draw()};
+$("costCase").onclick=()=>{incident=false;draw()};
+$("reviseTime").onclick=()=>{revised=!revised;draw()};
+document.querySelectorAll("[data-time]").forEach(button=>{
+  button.onclick=()=>{selectedTime=button.dataset.time;revised=false;draw()};
+});
+function drawIncident(){
+  $("incidentReport").hidden=!incident;
+  $("costReport").hidden=incident;
+  $("incidentCase").setAttribute("aria-pressed",String(incident));
+  $("costCase").setAttribute("aria-pressed",String(!incident));
+  $("caseTitle").textContent=document.title=incident?
+    tr("Which timestamp belongs in the report?","Welche Uhrzeit gehört in den Bericht?"):tr(...titles);
+  for(const [event,time] of Object.entries(times)) $(event).textContent=time;
+  $("reportTime").textContent=revised?times.success:times.restart;
+  $("previousTime").textContent=times.restart;
+  $("updatedTime").textContent=times.success;
+  $("reviseTime").textContent=revised?tr("Restore original","Original anzeigen"):tr("Apply correction","Korrektur übernehmen");
+  document.querySelectorAll("[data-time]").forEach(button=>{
+    button.textContent=times[button.dataset.time]+" UTC";
+    button.setAttribute("aria-pressed",String(selectedTime===button.dataset.time));
+  });
+  const result=$("incidentFinding");
+  result.hidden=!selectedTime;
+  result.className=selectedTime==="success"?"note stack":"note stack warn";
+  $("timeFeedback").textContent={
+    restart:tr("This marks the process restart.","Das ist der Zeitpunkt des Neustarts."),
+    failure:tr("This is a failed request.","Dieser Abruf ist fehlgeschlagen."),
+    success:tr("Correct. This is the first observed success.","Richtig. Das ist der erste beobachtete Erfolg.")
+  }[selectedTime]||"";
+}
+
 const amounts=[96000,58000,30000];
 const reported=148000;
 const approved=amounts.reduce((sum,cents)=>sum+cents,0);
 const views=['original','finding','revision'];
 let stage=0,choice='';
 function draw(){
+  drawIncident();
   const format=new Intl.NumberFormat(tr('en-IE','de-DE'),{style:'currency',currency:'EUR'});
   const euros=cents=>format.format(cents/100);
   const responses={

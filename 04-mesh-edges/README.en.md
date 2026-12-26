@@ -4,6 +4,8 @@
 
 A tetrahedron may look solid even when a triangle is missing, duplicated or reversed. Inspect each edge from the point of view of its neighboring faces.
 
+Select an edge ID in a table row to outline that edge in the diagram. Switching variants preserves the selection.
+
 ![A closed tetrahedron and the same model with three red boundary edges after removing ABC.](preview.svg)
 
 ## How it works

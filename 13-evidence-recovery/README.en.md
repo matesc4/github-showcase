@@ -32,3 +32,9 @@ The tests execute the same browser scripts in Node with a lightweight DOM model,
 All inputs and outputs are invented and kept in memory for the duration of the page. A revision label is not a cryptographic proof. The toy verifier knows the expected results, and demonstrates the general distinction between a progress hint, a completion claim and independent evidence. It does not read or write local files, persist a checkpoint after browser reload, connect to a real service, verify an agent, handle concurrent writers, or provide a production recovery system.
 
 The source is original for this demonstration, following simple general verification principles. See the [repository license](../LICENSE).
+
+## Recovery in a new process
+
+`node --test test.mjs` starts the [test worker](restart-worker.mjs) in a temporary directory. After writing A and checkpoint 1, the worker deliberately exits with code 75. A new process reads the files, reuses A and writes B and C. Despite checkpoint 3, a further restart detects corrupted A, stale B and missing C. After repair, the next run leaves all output files untouched.
+
+The browser demo stays in memory. The test shares its verification logic and does not simulate power loss or partial file writes.

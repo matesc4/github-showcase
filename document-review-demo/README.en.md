@@ -1,6 +1,20 @@
 [Deutsch](README.md) · **English** · [All examples](../README.md)
 
-# Two totals for one project
+# Reviewing conflicting statements in a report
+
+## Incident report · INC-042
+
+The fictional report gives 09:14:00 UTC as the first successful external request after the restart. Which source can support that claim?
+
+| UTC | Source | Observation |
+|---|---|---|
+| 09:14:00 | Process log | Restart complete |
+| 09:14:06 | External probe | `GET /catalog` returned HTTP 503 |
+| 09:14:16 | External probe | `GET /catalog` returned HTTP 200 |
+
+With synchronized clocks and a complete probe log, the first successful **external request at 09:14:16 UTC** settles the claim. The process log only confirms the restart. The exact recovery time between probes remains unknown. In the [demo](index.html?lang=en) you can check the source and undo the correction.
+
+## Second case · Materials report
 
 The report *New lighting in the reading room* is ready for review. The item amounts add up correctly. Is it ready to send?
 

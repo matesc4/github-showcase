@@ -34,3 +34,14 @@ node --test test.mjs
 ~~~
 
 Die Tests prüfen alle fünf Vergleiche, einen bekannten CRC-32-Wert, ein Byte mit veralteter Prüfsumme und mehrere beschädigte Köpfe. Ein nachgebildetes Browserdokument prüft jeden Fall in beiden Sprachen.
+
+## Release-Prüfung in CI
+
+Im [CI-Workflow](../.github/workflows/ci.yml) baut [release.py](release.py) ein temporäres, komprimiertes ZIP mit der eigenständig nutzbaren HTML-Demo, beiden Vorschaubildern und der Lizenz. Erst nach dem Schließen des Archivs liest die Prüfung die separate [Soll-Liste](release-manifest.json). Sie vergleicht Namen, Anzahl und entpackte Bytes mit den Dateien des ausgecheckten Stands. Die vier negativen Tests erzeugen lesbare Archive mit korrekten CRCs und jeweils einem Fehler im Lieferumfang. Das Archiv bleibt lokal und wird anschließend entfernt.
+
+~~~sh
+python -B release.py
+python -B -m unittest -v
+~~~
+
+Dieser Vergleich erkennt Verpackungsfehler. Er prüft weder die Herkunft des Repositorys noch eine Signatur.

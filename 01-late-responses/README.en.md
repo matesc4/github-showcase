@@ -14,6 +14,10 @@ Two requests for A share a name but point to different snapshots. Both panels re
 
 **[Download portfolio ZIP](https://github.com/matesc4/github-showcase/archive/refs/heads/main.zip)** · Extract the archive, open the top-level `index.html` and select **EN**. The demo runs offline. [Source](index.html)
 
+Choose any of six reply orders. The ID check always accepts reply 3. The palette-only check ends on red whenever reply 1 arrives after reply 3.
+
+### Default order 2 → 3 → 1
+
 1. Choose **Start over** and step through A → B → A. Each visit gets a fresh ID.
 2. At step 4, both views ignore the ochre reply for B. At step 5 both show blue for A.
 3. At step 6, the palette-only check turns red. The request check keeps blue because reply 1 cannot update request 3.
@@ -31,3 +35,5 @@ node test.mjs
 ```
 
 Checks include unknown IDs, repeated replies, rapid revisits and the final color. The tests run the JavaScript embedded in the demo and check both languages with a small DOM stub.
+
+**Asynchronous interfaces** · [02 Saving while typing](../02-save-while-typing/README.en.md) · [03 Edge case · copy feedback](../03-copy-feedback/README.en.md)

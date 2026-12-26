@@ -4,6 +4,8 @@
 
 Ein Tetraeder kann geschlossen wirken, obwohl ein Dreieck fehlt, doppelt vorkommt oder verkehrt herum liegt. Prüfe jede Kante aus Sicht ihrer Nachbarflächen.
 
+Wähle die Kantenkennung in einer Tabellenzeile. Die Grafik hebt die zugehörige Kante mit einer dunklen Kontur hervor. Die Auswahl bleibt beim Wechsel der Variante erhalten.
+
 ![Ein geschlossener Tetraeder und dasselbe Modell mit drei roten Randkanten nach Entfernen von ABC.](preview.de.svg)
 
 ## So funktioniert es

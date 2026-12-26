@@ -72,3 +72,34 @@ for (const locale of ['de', 'en']) {
     }
   });
 }
+
+for(const locale of ['de','en']){
+  test(locale+' | a custom snapshot checks the neighbour even when the target succeeds',()=>{
+    const {get,context,language}=openPage(locale);
+    for(const [a,b,ok] of [[true,false,true],[true,true,false],[false,true,false],[false,false,false]]){
+      get("custom17").checked=a;
+      get("custom18").checked=b;
+      get("evaluate").onclick();
+      assert.equal(get("verdict").className.includes("warn"),!ok);
+      assert.match(get("checks").textContent,/A17.*A18/);
+      if(a&&b){
+        language("de");
+        assert.match(get("checks").textContent,/ja.*nein/);
+        language("en");
+        assert.match(get("checks").textContent,/yes.*no/);
+        assert.equal(get("result").textContent,"Neighbour also changed");
+        get("countOnly").checked=true;
+        get("countOnly").onchange();
+        assert.equal(get("result").textContent,"Count differs");
+      }
+    }
+    const before={A17:"Open",A18:"Open"},target={A17:"Done",A18:"Open"};
+    for(const after of [null,{}, {A17:"Done"}, {A17:"Done",A18:"Unknown"}]){
+      const checks=context.checkSnapshot(before,target,after);
+      assert.equal(checks.preserved,null);
+      assert.equal(checks.confirmed,false);
+    }
+    const prior={...before,A18:"Done"};
+    assert.equal(context.checkSnapshot(prior,target,target).preserved,false);
+  });
+}
